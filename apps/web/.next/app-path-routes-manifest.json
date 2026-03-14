@@ -1,0 +1,10 @@
+{
+  "/_global-error/page": "/_global-error",
+  "/_not-found/page": "/_not-found",
+  "/favicon.ico/route": "/favicon.ico",
+  "/init-data/page": "/init-data",
+  "/launch-params/page": "/launch-params",
+  "/page": "/",
+  "/theme-params/page": "/theme-params",
+  "/ton-connect/page": "/ton-connect"
+}

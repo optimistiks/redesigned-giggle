@@ -1,0 +1,35 @@
+{
+  "node": {
+    "003c93301d4c4234a0cd3d536f6ae39c104005b346": {
+      "workers": {
+        "app/page": {
+          "moduleId": 54886,
+          "async": false,
+          "exportedName": "getLocale",
+          "filename": "apps/web/src/core/i18n/locale.ts"
+        }
+      },
+      "layer": {
+        "app/page": "rsc"
+      },
+      "exportedName": "getLocale",
+      "filename": "apps/web/src/core/i18n/locale.ts"
+    },
+    "40f65403cccd703904fe89ef5805727ba25214e6a7": {
+      "workers": {
+        "app/page": {
+          "moduleId": 54886,
+          "async": false,
+          "exportedName": "setLocale",
+          "filename": "apps/web/src/core/i18n/locale.ts"
+        }
+      },
+      "layer": {
+        "app/page": "action-browser"
+      },
+      "exportedName": "setLocale",
+      "filename": "apps/web/src/core/i18n/locale.ts"
+    }
+  },
+  "edge": {}
+}
