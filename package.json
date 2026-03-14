@@ -14,8 +14,10 @@
   },
   "pnpm": {
     "onlyBuiltDependencies": [
+      "@parcel/watcher",
       "@swc/core",
-      "sharp"
+      "sharp",
+      "unrs-resolver"
     ]
   }
 }
