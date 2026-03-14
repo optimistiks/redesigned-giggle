@@ -26,4 +26,4 @@ This is a **Telegram Mini Apps** template built with **Next.js 16**, **TypeScrip
 
 | Skill file | When to use |
 |------------|-------------|
-| `.cursor/skills/writing-tests.md` | Writing or modifying any automated test in this repository |
+| `.agents/skills/writing-tests.md` | Writing or modifying any automated test in this repository |
