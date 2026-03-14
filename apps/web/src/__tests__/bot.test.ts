@@ -1,11 +1,13 @@
 /**
  * Bot handler tests.
  *
- * Strategy:
- *  1. Simulate incoming Telegram updates via `bot.handleUpdate` — no real webhook needed.
- *  2. Block all outgoing Telegram API calls with a transformer function installed on
- *     `bot.api.config.use`, so tests never touch real Telegram servers even if a
- *     handler accidentally calls ctx.reply / ctx.sendMessage / etc.
+ * Pattern follows https://github.com/PavloPoliakov/grammy-with-tests:
+ *  1. A transformer installed on bot.api.config.use() records every outgoing
+ *     Telegram API call and returns a mocked response — no real network traffic.
+ *  2. bot.botInfo is set directly so grammy's bot.init() becomes a no-op
+ *     (skips the getMe call entirely).
+ *  3. Incoming Telegram updates are simulated via bot.handleUpdate().
+ *  4. Tests assert on the collected outgoingRequests payloads.
  *
  * References:
  *  - https://grammy.dev/advanced/deployment#testing
@@ -13,88 +15,87 @@
  *  - https://core.telegram.org/bots/webhooks#testing-your-bot-with-updates
  */
 
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { type ApiCallFn } from "grammy";
 import type { Update } from "grammy/types";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+
 import { createBot } from "@/lib/bot";
 
 // ---------------------------------------------------------------------------
-// Helpers
+// Bot instance shared across all tests (handlers registered once in beforeAll)
 // ---------------------------------------------------------------------------
 
-/** A minimal mock Telegram API response used by the transformer. */
-function mockApiResponse(result: unknown = true) {
-  return { ok: true as const, result };
-}
+const bot = createBot("test-token");
 
-/**
- * Builds a bot wired with:
- *  - A transformer that captures every outgoing API call and returns a mock
- *    response instead of hitting real Telegram servers.
- *  - Calls bot.init() so grammy's botInfo is populated via the mocked getMe.
- *  - Returns the bot and the captured calls array for assertions.
- */
-async function buildTestBot() {
-  const bot = createBot("test-token");
+type ApiFunction = ApiCallFn<typeof bot.api.raw>;
+type ResultType = Awaited<ReturnType<ApiFunction>>;
+type Params = Parameters<ApiFunction>;
+type PayloadType = Params[1];
 
-  const capturedCalls: { method: string; payload: unknown }[] = [];
+const isTextPayload = (p: PayloadType): p is { text: string } => "text" in p;
 
-  // Transformer: intercept all outgoing Bot API requests BEFORE init().
-  bot.api.config.use((prev, method, payload, _signal) => {
-    capturedCalls.push({ method, payload });
-    // Special-case getMe so grammy's init() resolves with a valid bot user.
-    if (method === "getMe") {
-      return mockApiResponse({
-        id: 999,
-        is_bot: true,
-        first_name: "TestBot",
-        username: "test_bot",
-        can_join_groups: true,
-        can_read_all_group_messages: false,
-        supports_inline_queries: false,
-      }) as ReturnType<typeof prev>;
-    }
-    return mockApiResponse() as ReturnType<typeof prev>;
+let outgoingRequests: { method: string; payload: PayloadType }[] = [];
+
+// ---------------------------------------------------------------------------
+// One-time setup: transformer + bot init
+// ---------------------------------------------------------------------------
+
+beforeAll(async () => {
+  // Intercept all outgoing Bot API calls — record them, return a mock success.
+  bot.api.config.use(async (prev, method, payload) => {
+    outgoingRequests.push({ method, payload });
+    return { ok: true, result: true as ResultType };
   });
 
-  // Initialise the bot (calls getMe via transformer — no real network request).
+  // Set botInfo directly so bot.init() below is a no-op (no getMe network call).
+  bot.botInfo = {
+    id: 42,
+    first_name: "Test Bot",
+    is_bot: true,
+    username: "test_bot",
+    can_join_groups: true,
+    can_read_all_group_messages: false,
+    supports_inline_queries: false,
+  };
   await bot.init();
+}, 5000);
 
-  // Clear the init-phase getMe call so assertions only see user-facing calls.
-  capturedCalls.length = 0;
-
-  return { bot, capturedCalls };
-}
+// Reset captured requests before every test.
+beforeEach(() => {
+  outgoingRequests = [];
+});
 
 // ---------------------------------------------------------------------------
-// Test update fixtures (inspired by https://core.telegram.org/bots/webhooks#testing-your-bot-with-updates)
+// Update fixtures (from https://core.telegram.org/bots/webhooks#testing-your-bot-with-updates)
 // ---------------------------------------------------------------------------
 
-function makeMessageUpdate(overrides: {
-  text?: string;
+function makeMessageUpdate(opts: {
+  text: string;
   firstName?: string;
   lastName?: string;
   username?: string;
+  userId?: number;
 }): Update {
-  const { text = "Hello!", firstName = "Alice", lastName, username } = overrides;
+  const { text, firstName = "Alice", lastName, username, userId = 1111111 } = opts;
   return {
     update_id: 10000,
     message: {
-      message_id: 1,
-      from: {
-        id: 1111111,
-        is_bot: false,
-        first_name: firstName,
-        ...(lastName ? { last_name: lastName } : {}),
-        ...(username ? { username } : {}),
-      },
+      date: 1441645532,
       chat: {
-        id: 1111111,
+        id: userId,
         type: "private",
         first_name: firstName,
         ...(lastName ? { last_name: lastName } : {}),
         ...(username ? { username } : {}),
       },
-      date: 1741900000,
+      message_id: 1365,
+      from: {
+        id: userId,
+        is_bot: false,
+        first_name: firstName,
+        ...(lastName ? { last_name: lastName } : {}),
+        ...(username ? { username } : {}),
+      },
       text,
     },
   };
@@ -104,53 +105,38 @@ function makeMessageUpdate(overrides: {
 // Tests
 // ---------------------------------------------------------------------------
 
-describe("createBot — message handler", () => {
-  beforeEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  it("logs sender full name, username and message text for a plain text message", async () => {
-    const { bot, capturedCalls } = await buildTestBot();
-    const consoleSpy = vi.spyOn(console, "log");
-
-    const update = makeMessageUpdate({
-      text: "Hello, world!",
-      firstName: "Test",
-      lastName: "Lastname",
-      username: "testuser",
-    });
-
-    await bot.handleUpdate(update);
-
-    // Primary assertion: the handler logged the right message.
-    expect(consoleSpy).toHaveBeenCalledWith(
-      "[Bot] Message from Test Lastname (@testuser) (id: 1111111):",
-      "Hello, world!"
+describe("bot message handler", () => {
+  it("replies with full name (first + last + @username) and message text", async () => {
+    await bot.handleUpdate(
+      makeMessageUpdate({
+        text: "Hello, world!",
+        firstName: "Test",
+        lastName: "Lastname",
+        username: "testuser",
+      })
     );
 
-    // The transformer confirmed that no sendMessage / sendChatAction / etc.
-    // calls escaped to real Telegram servers after bot.init().
-    expect(capturedCalls).toHaveLength(0);
-  });
-
-  it("logs only first name when sender has no last name or username", async () => {
-    const { bot } = await buildTestBot();
-    const consoleSpy = vi.spyOn(console, "log");
-
-    const update = makeMessageUpdate({ firstName: "Bob", text: "Hi" });
-
-    await bot.handleUpdate(update);
-
-    expect(consoleSpy).toHaveBeenCalledWith(
-      "[Bot] Message from Bob (id: 1111111):",
-      "Hi"
+    expect(outgoingRequests).toHaveLength(1);
+    const { method, payload } = outgoingRequests[0];
+    expect(method).toBe("sendMessage");
+    expect(isTextPayload(payload)).toBe(true);
+    if (!isTextPayload(payload)) throw new Error("not a text payload");
+    expect(payload.text).toBe(
+      "Hello, Test Lastname (@testuser)! You said: Hello, world!"
     );
   });
 
-  it("logs '(no text)' for non-text messages (e.g. stickers)", async () => {
-    const { bot } = await buildTestBot();
-    const consoleSpy = vi.spyOn(console, "log");
+  it("replies with first name only when sender has no last name or username", async () => {
+    await bot.handleUpdate(makeMessageUpdate({ firstName: "Bob", text: "Hi" }));
 
+    expect(outgoingRequests).toHaveLength(1);
+    const { payload } = outgoingRequests[0];
+    expect(isTextPayload(payload)).toBe(true);
+    if (!isTextPayload(payload)) throw new Error("not a text payload");
+    expect(payload.text).toBe("Hello, Bob! You said: Hi");
+  });
+
+  it("replies with '(no text)' for non-text messages (e.g. stickers)", async () => {
     const update: Update = {
       update_id: 10001,
       message: {
@@ -172,9 +158,10 @@ describe("createBot — message handler", () => {
 
     await bot.handleUpdate(update);
 
-    expect(consoleSpy).toHaveBeenCalledWith(
-      "[Bot] Message from Carol (id: 222):",
-      "(no text)"
-    );
+    expect(outgoingRequests).toHaveLength(1);
+    const { payload } = outgoingRequests[0];
+    expect(isTextPayload(payload)).toBe(true);
+    if (!isTextPayload(payload)) throw new Error("not a text payload");
+    expect(payload.text).toBe("Hello, Carol! You said: (no text)");
   });
 });
