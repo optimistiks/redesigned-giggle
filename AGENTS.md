@@ -21,3 +21,9 @@ This is a **Telegram Mini Apps** template built with **Next.js 16**, **TypeScrip
 - `pnpm run dev` starts the dev server on port 3000 via Turborepo. The Telegram SDK environment is automatically mocked in the browser so no Telegram client is needed for local development.
 - `pnpm.onlyBuiltDependencies` in root `package.json` allows `@swc/core` and `sharp` build scripts to run during install (required for Next.js).
 - The Next.js app lives in `apps/web/`; workspace packages are discovered via `pnpm-workspace.yaml`.
+
+## Skills
+
+| Skill file | When to use |
+|------------|-------------|
+| `.agents/skills/writing-tests.md` | Writing or modifying any automated test in this repository |
