@@ -1,7 +1,12 @@
 import { Bot } from "grammy";
 import { NextRequest, NextResponse } from "next/server";
 
-const bot = new Bot(process.env.BOT_TOKEN!);
+const { BOT_TOKEN } = process.env;
+if (!BOT_TOKEN) {
+  throw new Error("BOT_TOKEN environment variable is not set");
+}
+
+const bot = new Bot(BOT_TOKEN);
 
 bot.on("message", (ctx) => {
   const { from } = ctx;
