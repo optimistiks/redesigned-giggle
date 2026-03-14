@@ -58,7 +58,7 @@ beforeAll(async () => {
     supports_inline_queries: false,
   };
   await bot.init();
-}, 5000);
+});
 
 // Reset captured requests before every test.
 beforeEach(() => {
