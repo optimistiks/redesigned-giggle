@@ -20,6 +20,12 @@
     "react": "^19",
     "react-dom": "^19"
   },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@swc/core",
+      "sharp"
+    ]
+  },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.17",
     "@types/node": "^24",
