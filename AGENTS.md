@@ -10,16 +10,15 @@ This is a **Telegram Mini Apps** template built with **Next.js 16**, **TypeScrip
 |---------|---------|------|-------|
 | Next.js Dev Server | `pnpm run dev` | 3000 | Only required service; runs via Turborepo (`turbo run dev`); Telegram env is mocked in dev mode via `apps/web/src/mockEnv.ts` |
 
-### Known Issues
-
-- **Lint**: ESLint peer dependency warnings exist because `eslint-config-next` hasn't declared support for ESLint 10 yet; lint still runs fine via `pnpm run lint` (which calls `turbo run lint`).
-
 ### Build / Dev / Test
 
-- All scripts (`dev`, `build`, `start`, `lint`) are run from the workspace root and dispatched via Turborepo.
-- `pnpm run build` works and produces a production build (`turbo run build`).
-- `pnpm run dev` starts the dev server on port 3000 via Turborepo. The Telegram SDK environment is automatically mocked in the browser so no Telegram client is needed for local development.
-- `pnpm.onlyBuiltDependencies` in root `package.json` allows `@swc/core` and `sharp` build scripts to run during install (required for Next.js).
+- All scripts (`dev`, `build`, `start`, `lint`, `test`, `test:e2e`, `format`, `format:check`) are run from the workspace root and dispatched via Turborepo.
+- **BOT_TOKEN required**: The `/api/bot` route (grammy Telegram bot webhook) throws at module load if `BOT_TOKEN` is unset. This is provided as an environment secret and is available in all environments.
+- `pnpm run dev` starts the dev server on port 3000. The Telegram SDK environment is automatically mocked in the browser so no Telegram client is needed for local development.
+- **Unit tests**: `pnpm run test` runs Vitest (`vitest run` in `apps/web/`). See `.agents/skills/writing-tests.md` for conventions.
+- **E2E tests**: `pnpm run test:e2e` runs Playwright (Chromium only). Playwright auto-starts the dev server via its `webServer` config. Chromium is pre-installed by the update script (`pnpm --filter web exec playwright install chromium`).
+- **Lint**: `pnpm run lint` runs ESLint 10 with flat config (`apps/web/eslint.config.mjs`).
+- **Format**: `pnpm run format:check` / `pnpm run format` runs Prettier.
 - The Next.js app lives in `apps/web/`; workspace packages are discovered via `pnpm-workspace.yaml`.
 
 ## Skills
