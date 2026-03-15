@@ -6,7 +6,7 @@ import {
   miniApp,
   viewport,
   mockTelegramEnv,
-  type ThemeParams,
+  type EventPayload,
   themeParams,
   retrieveLaunchParams,
   emitEvent,
@@ -20,6 +20,8 @@ export async function init(options: {
   eruda: boolean;
   mockForMacOS: boolean;
 }): Promise<void> {
+  type ThemeChangedParams = EventPayload<'theme_changed'>['theme_params'];
+
   // Set @tma.js/sdk-react debug mode and initialize it.
   setDebug(options.debug);
   initSDK();
@@ -40,14 +42,13 @@ export async function init(options: {
     mockTelegramEnv({
       onEvent(event, next) {
         if (event.name === 'web_app_request_theme') {
-          let tp: Partial<ThemeParams> = {};
+          let tp: ThemeChangedParams = {};
           if (firstThemeSent) {
-            const state = themeParams.state;
-            tp = state as Partial<ThemeParams>;
+            tp = themeParams.state as unknown as ThemeChangedParams;
           } else {
             firstThemeSent = true;
             const lp = retrieveLaunchParams();
-            tp = (lp.tgWebAppThemeParams || {}) as Partial<ThemeParams>;
+            tp = (lp.tgWebAppThemeParams || {}) as ThemeChangedParams;
           }
           return emitEvent('theme_changed', { theme_params: tp });
         }
