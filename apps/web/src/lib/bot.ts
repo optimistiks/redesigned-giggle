@@ -1,59 +1,4 @@
 import { Bot } from 'grammy';
-import type {
-  MessageReactionCountUpdated,
-  MessageReactionUpdated,
-  ReactionCount,
-  ReactionType,
-} from 'grammy/types';
-
-function formatReaction(reaction: ReactionType): string {
-  if (reaction.type === 'emoji' && reaction.emoji) {
-    return reaction.emoji;
-  }
-
-  if (reaction.type === 'custom_emoji' && reaction.custom_emoji_id) {
-    return `[custom:${reaction.custom_emoji_id}]`;
-  }
-
-  return `[${reaction.type}]`;
-}
-
-function getAddedReactions(
-  oldReactions: ReactionType[],
-  newReactions: ReactionType[],
-) {
-  const oldSet = new Set(oldReactions.map(formatReaction));
-  return newReactions
-    .map(formatReaction)
-    .filter((reaction) => !oldSet.has(reaction));
-}
-
-function getRemovedReactions(
-  oldReactions: ReactionType[],
-  newReactions: ReactionType[],
-) {
-  const newSet = new Set(newReactions.map(formatReaction));
-  return oldReactions
-    .map(formatReaction)
-    .filter((reaction) => !newSet.has(reaction));
-}
-
-function getReactionActorName(reactionUpdate: MessageReactionUpdated) {
-  if (reactionUpdate.user) {
-    const {
-      first_name: firstName,
-      last_name: lastName,
-      username,
-    } = reactionUpdate.user;
-    return `${firstName}${lastName ? ` ${lastName}` : ''}${username ? ` (@${username})` : ''}`;
-  }
-
-  if (reactionUpdate.actor_chat?.title) {
-    return reactionUpdate.actor_chat.title;
-  }
-
-  return 'Someone';
-}
 
 export function createBot(token: string) {
   const bot = new Bot(token);
@@ -69,12 +14,36 @@ export function createBot(token: string) {
   });
 
   bot.on('message_reaction', async (ctx) => {
-    const reactionUpdate: MessageReactionUpdated = ctx.update.message_reaction;
-    const actor = getReactionActorName(reactionUpdate);
-    const oldReactions = reactionUpdate.old_reaction;
-    const newReactions = reactionUpdate.new_reaction;
-    const addedReactions = getAddedReactions(oldReactions, newReactions);
-    const removedReactions = getRemovedReactions(oldReactions, newReactions);
+    const reactionUpdate = ctx.update.message_reaction;
+    const actor = reactionUpdate.user
+      ? `${reactionUpdate.user.first_name}${reactionUpdate.user.last_name ? ` ${reactionUpdate.user.last_name}` : ''}${reactionUpdate.user.username ? ` (@${reactionUpdate.user.username})` : ''}`
+      : reactionUpdate.actor_chat?.title || 'Someone';
+    const oldReactions = reactionUpdate.old_reaction.map((reaction) => {
+      if (reaction.type === 'emoji' && reaction.emoji) {
+        return reaction.emoji;
+      }
+      if (reaction.type === 'custom_emoji' && reaction.custom_emoji_id) {
+        return `[custom:${reaction.custom_emoji_id}]`;
+      }
+      return `[${reaction.type}]`;
+    });
+    const newReactions = reactionUpdate.new_reaction.map((reaction) => {
+      if (reaction.type === 'emoji' && reaction.emoji) {
+        return reaction.emoji;
+      }
+      if (reaction.type === 'custom_emoji' && reaction.custom_emoji_id) {
+        return `[custom:${reaction.custom_emoji_id}]`;
+      }
+      return `[${reaction.type}]`;
+    });
+    const oldSet = new Set(oldReactions);
+    const newSet = new Set(newReactions);
+    const addedReactions = newReactions.filter(
+      (reaction) => !oldSet.has(reaction),
+    );
+    const removedReactions = oldReactions.filter(
+      (reaction) => !newSet.has(reaction),
+    );
 
     const text =
       addedReactions.length > 0
@@ -87,15 +56,21 @@ export function createBot(token: string) {
   });
 
   bot.on('message_reaction_count', async (ctx) => {
-    const reactionCountUpdate: MessageReactionCountUpdated =
-      ctx.update.message_reaction_count;
-    const reactions: ReactionCount[] = reactionCountUpdate.reactions;
+    const reactionCountUpdate = ctx.update.message_reaction_count;
     const summary =
-      reactions.length > 0
-        ? reactions
+      reactionCountUpdate.reactions.length > 0
+        ? reactionCountUpdate.reactions
             .map(
               (reactionCount) =>
-                `${formatReaction(reactionCount.type)} x${reactionCount.total_count}`,
+                `${
+                  reactionCount.type.type === 'emoji' &&
+                  reactionCount.type.emoji
+                    ? reactionCount.type.emoji
+                    : reactionCount.type.type === 'custom_emoji' &&
+                        reactionCount.type.custom_emoji_id
+                      ? `[custom:${reactionCount.type.custom_emoji_id}]`
+                      : `[${reactionCount.type.type}]`
+                } x${reactionCount.total_count}`,
             )
             .join(', ')
         : 'none';
