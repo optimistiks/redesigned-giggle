@@ -1,9 +1,12 @@
 import { Bot } from 'grammy';
+import type {
+  MessageReactionCountUpdated,
+  MessageReactionUpdated,
+  ReactionCount,
+  ReactionType,
+} from 'grammy/types';
 
-type Reaction = { type: string; emoji?: string; custom_emoji_id?: string };
-type ReactionCount = { type: Reaction; total_count: number };
-
-function formatReaction(reaction: Reaction): string {
+function formatReaction(reaction: ReactionType): string {
   if (reaction.type === 'emoji' && reaction.emoji) {
     return reaction.emoji;
   }
@@ -15,7 +18,10 @@ function formatReaction(reaction: Reaction): string {
   return `[${reaction.type}]`;
 }
 
-function getAddedReactions(oldReactions: Reaction[], newReactions: Reaction[]) {
+function getAddedReactions(
+  oldReactions: ReactionType[],
+  newReactions: ReactionType[],
+) {
   const oldSet = new Set(oldReactions.map(formatReaction));
   return newReactions
     .map(formatReaction)
@@ -23,8 +29,8 @@ function getAddedReactions(oldReactions: Reaction[], newReactions: Reaction[]) {
 }
 
 function getRemovedReactions(
-  oldReactions: Reaction[],
-  newReactions: Reaction[],
+  oldReactions: ReactionType[],
+  newReactions: ReactionType[],
 ) {
   const newSet = new Set(newReactions.map(formatReaction));
   return oldReactions
@@ -32,10 +38,7 @@ function getRemovedReactions(
     .filter((reaction) => !newSet.has(reaction));
 }
 
-function getReactionActorName(reactionUpdate: {
-  user?: { first_name: string; last_name?: string; username?: string };
-  actor_chat?: { title?: string };
-}) {
+function getReactionActorName(reactionUpdate: MessageReactionUpdated) {
   if (reactionUpdate.user) {
     const {
       first_name: firstName,
@@ -66,10 +69,10 @@ export function createBot(token: string) {
   });
 
   bot.on('message_reaction', async (ctx) => {
-    const { message_reaction: reactionUpdate } = ctx.update;
+    const reactionUpdate: MessageReactionUpdated = ctx.update.message_reaction;
     const actor = getReactionActorName(reactionUpdate);
-    const oldReactions = reactionUpdate.old_reaction as Reaction[];
-    const newReactions = reactionUpdate.new_reaction as Reaction[];
+    const oldReactions = reactionUpdate.old_reaction;
+    const newReactions = reactionUpdate.new_reaction;
     const addedReactions = getAddedReactions(oldReactions, newReactions);
     const removedReactions = getRemovedReactions(oldReactions, newReactions);
 
@@ -84,8 +87,9 @@ export function createBot(token: string) {
   });
 
   bot.on('message_reaction_count', async (ctx) => {
-    const { message_reaction_count: reactionCountUpdate } = ctx.update;
-    const reactions = reactionCountUpdate.reactions as ReactionCount[];
+    const reactionCountUpdate: MessageReactionCountUpdated =
+      ctx.update.message_reaction_count;
+    const reactions: ReactionCount[] = reactionCountUpdate.reactions;
     const summary =
       reactions.length > 0
         ? reactions
