@@ -10,17 +10,15 @@ This is a **Telegram Mini Apps** template built with **Next.js 16**, **TypeScrip
 |---------|---------|------|-------|
 | Next.js Dev Server | `pnpm run dev` | 3000 | Only required service; runs via Turborepo (`turbo run dev`); Telegram env is mocked in dev mode via `apps/web/src/mockEnv.ts` |
 
-### Known Issues
-
-- **Lint**: `pnpm run lint` runs via Turborepo and ESLint 10 with flat config. It reports pre-existing code errors (mostly `@typescript-eslint/no-explicit-any`) and exits non-zero, but the tooling itself is functional.
-
 ### Build / Dev / Test
 
-- All scripts (`dev`, `build`, `start`, `lint`) are run from the workspace root and dispatched via Turborepo.
-- **BOT_TOKEN required**: The `/api/bot` route (grammy Telegram bot webhook) throws at module load if `BOT_TOKEN` is unset. For local dev, create `apps/web/.env.local` with `BOT_TOKEN=placeholder_token_for_dev`. Without this, both `build` and `dev` will fail.
-- `pnpm run build` produces a production build (`turbo run build`).
-- `pnpm run dev` starts the dev server on port 3000 via Turborepo. The Telegram SDK environment is automatically mocked in the browser so no Telegram client is needed for local development.
-- `pnpm.onlyBuiltDependencies` in root `package.json` allows `@swc/core`, `sharp`, `@parcel/watcher`, and `unrs-resolver` build scripts to run during install.
+- All scripts (`dev`, `build`, `start`, `lint`, `test`, `test:e2e`, `format`, `format:check`) are run from the workspace root and dispatched via Turborepo.
+- **BOT_TOKEN required**: The `/api/bot` route (grammy Telegram bot webhook) throws at module load if `BOT_TOKEN` is unset. For local dev, create `apps/web/.env.local` with `BOT_TOKEN=placeholder_token_for_dev`. Without this, both `build` and `dev` will fail. The update script creates this file automatically.
+- `pnpm run dev` starts the dev server on port 3000. The Telegram SDK environment is automatically mocked in the browser so no Telegram client is needed for local development.
+- **Unit tests**: `pnpm run test` runs Vitest (`vitest run` in `apps/web/`). See `.agents/skills/writing-tests.md` for conventions.
+- **E2E tests**: `pnpm run test:e2e` runs Playwright (Chromium only). Playwright auto-starts the dev server via its `webServer` config. Chromium is pre-installed by the update script (`pnpm --filter web exec playwright install chromium`).
+- **Lint**: `pnpm run lint` runs ESLint 10 with flat config (`apps/web/eslint.config.mjs`).
+- **Format**: `pnpm run format:check` / `pnpm run format` runs Prettier.
 - The Next.js app lives in `apps/web/`; workspace packages are discovered via `pnpm-workspace.yaml`.
 
 ## Skills
