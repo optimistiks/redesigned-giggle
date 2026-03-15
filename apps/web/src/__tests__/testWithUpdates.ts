@@ -32,7 +32,8 @@ const currentTestsUpdates: Record<string, Update> = {
   message_full_name_and_username: messageFullNameAndUsername as Update,
   message_reaction_added_emoji: messageReactionAddedEmoji as Update,
   message_reaction_count_empty: messageReactionCountEmpty as Update,
-  message_reaction_count_with_reactions: messageReactionCountWithReactions as Update,
+  message_reaction_count_with_reactions:
+    messageReactionCountWithReactions as Update,
   message_reaction_custom_emoji: messageReactionCustomEmoji as Update,
   message_reaction_removed_emoji: messageReactionRemovedEmoji as Update,
   message_sticker_no_text: messageStickerNoText as Update,
@@ -54,8 +55,8 @@ const telegramDocsUpdates: Record<string, Update> = {
 };
 
 export const test = base.extend<{ getUpdates: () => UpdatesMap }>({
-  getUpdates: async ({}, useFixture) => {
-    await useFixture(() => ({
+  getUpdates: async ({}, provideUpdates) => {
+    await provideUpdates(() => ({
       currentTests: currentTestsUpdates,
       telegramDocs: telegramDocsUpdates,
     }));
