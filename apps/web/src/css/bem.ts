@@ -1,11 +1,11 @@
-import { classNames, isRecord } from './classnames';
+import { classNames, isRecord, type ClassNameValue } from './classnames';
 
 export interface BlockFn {
-  (...mods: unknown[]): string;
+  (...mods: ClassNameValue[]): string;
 }
 
 export interface ElemFn {
-  (elem: string, ...mods: unknown[]): string;
+  (elem: string, ...mods: ClassNameValue[]): string;
 }
 
 /**
@@ -13,7 +13,7 @@ export interface ElemFn {
  * @param element - element name.
  * @param mod - mod to apply.
  */
-function applyMods(element: string, mod: unknown): string {
+function applyMods(element: string, mod: ClassNameValue): string {
   if (Array.isArray(mod)) {
     return classNames(mod.map((m) => applyMods(element, m)));
   }
@@ -31,7 +31,7 @@ function applyMods(element: string, mod: unknown): string {
  * @param element - element name.
  * @param mods - mod to apply.
  */
-function computeClassnames(element: string, ...mods: unknown[]): string {
+function computeClassnames(element: string, ...mods: ClassNameValue[]): string {
   return classNames(element, applyMods(element, mods));
 }
 

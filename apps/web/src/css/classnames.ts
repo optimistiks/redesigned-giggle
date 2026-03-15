@@ -2,6 +2,15 @@ export function isRecord(v: unknown): v is Record<string, unknown> {
   return !!v && typeof v === 'object' && !Array.isArray(v);
 }
 
+export type ClassNameDictionary = Record<string, unknown>;
+export type ClassNameValue =
+  | string
+  | null
+  | undefined
+  | false
+  | ClassNameDictionary
+  | ClassNameValue[];
+
 /**
  * Function which joins passed values with space following these rules:
  * 1. If value is non-empty string, it will be added to output.
@@ -13,7 +22,7 @@ export function isRecord(v: unknown): v is Record<string, unknown> {
  * @param values - values array.
  * @returns Final class name.
  */
-export function classNames(...values: unknown[]): string {
+export function classNames(...values: ClassNameValue[]): string {
   return values
     .map((value) => {
       if (typeof value === 'string') {
@@ -29,33 +38,17 @@ export function classNames(...values: unknown[]): string {
       if (Array.isArray(value)) {
         return classNames(...value);
       }
+
+      return undefined;
     })
-    .filter(Boolean)
+    .filter((value): value is string => Boolean(value))
     .join(' ');
 }
-
-type UnionStringKeys<U> = U extends U
-  ? { [K in keyof U]-?: U[K] extends string | undefined ? K : never }[keyof U]
-  : never;
-
-type UnionRequiredKeys<U> = U extends U
-  ? {
-      [K in UnionStringKeys<U>]: object extends Pick<U, K> ? never : K;
-    }[UnionStringKeys<U>]
-  : never;
-
-type UnionOptionalKeys<U> = Exclude<UnionStringKeys<U>, UnionRequiredKeys<U>>;
-
-export type MergeClassNames<Tuple extends unknown[]> =
-  // Removes all types from union that will be ignored by the mergeClassNames function.
-  Exclude<
-    Tuple[number],
-    number | string | null | undefined | unknown[] | boolean
-  > extends infer Union
-    ? { [K in UnionRequiredKeys<Union>]: string } & {
-        [K in UnionOptionalKeys<Union>]?: string;
-      }
-    : never;
+type ClassNamePartials = readonly Record<string, ClassNameValue>[];
+type TupleKeys<Tuple extends ClassNamePartials> = keyof Tuple[number] & string;
+export type MergeClassNames<Tuple extends ClassNamePartials> = Partial<
+  Record<TupleKeys<Tuple>, string>
+>;
 
 /**
  * Merges two sets of classnames.
@@ -65,19 +58,23 @@ export type MergeClassNames<Tuple extends unknown[]> =
  * @returns An object with keys from all objects with merged values.
  * @see classNames
  */
-export function mergeClassNames<T extends unknown[]>(
+export function mergeClassNames<T extends ClassNamePartials>(
   ...partials: T
 ): MergeClassNames<T> {
-  return partials.reduce<MergeClassNames<T>>((acc, partial) => {
+  const result: Partial<Record<TupleKeys<T>, string>> = {};
+
+  partials.forEach((partial) => {
     if (isRecord(partial)) {
-      const accumulator = acc as Record<string, string | undefined>;
       Object.entries(partial).forEach(([key, value]) => {
-        const className = classNames(accumulator[key], value);
+        const typedKey = key as TupleKeys<T>;
+        const className = classNames(result[typedKey], value);
         if (className) {
-          accumulator[key] = className;
+          result[typedKey] = className;
         }
       });
     }
-    return acc;
-  }, {} as MergeClassNames<T>);
+
+  });
+
+  return result as MergeClassNames<T>;
 }
