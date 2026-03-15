@@ -28,7 +28,7 @@ export async function mockEnv(): Promise<void> {
         onEvent(e, next) {
           // Here you can write your own handlers for all known Telegram Mini Apps methods.
           if (e.name === 'web_app_request_theme') {
-            return emitEvent('theme_changed', { theme_params: themeParams as any });
+            return emitEvent('theme_changed', { theme_params: themeParams });
           }
           if (e.name === 'web_app_request_viewport') {
             return emitEvent('viewport_changed', {
