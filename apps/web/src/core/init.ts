@@ -10,7 +10,7 @@ import {
   themeParams,
   retrieveLaunchParams,
   emitEvent,
-} from '@tma.js/sdk-react';
+} from "@tma.js/sdk-react";
 
 /**
  * Initializes the application and configures its dependencies.
@@ -20,7 +20,7 @@ export async function init(options: {
   eruda: boolean;
   mockForMacOS: boolean;
 }): Promise<void> {
-  type ThemeChangedParams = EventPayload<'theme_changed'>['theme_params'];
+  type ThemeChangedParams = EventPayload<"theme_changed">["theme_params"];
 
   // Set @tma.js/sdk-react debug mode and initialize it.
   setDebug(options.debug);
@@ -28,7 +28,7 @@ export async function init(options: {
 
   // Add Eruda if needed.
   if (options.eruda) {
-    void import('eruda').then(({ default: eruda }) => {
+    void import("eruda").then(({ default: eruda }) => {
       eruda.init();
       eruda.position({ x: window.innerWidth - 50, y: 0 });
     });
@@ -41,7 +41,7 @@ export async function init(options: {
     let firstThemeSent = false;
     mockTelegramEnv({
       onEvent(event, next) {
-        if (event.name === 'web_app_request_theme') {
+        if (event.name === "web_app_request_theme") {
           let tp: ThemeChangedParams = {};
           if (firstThemeSent) {
             tp = themeParams.state();
@@ -50,11 +50,11 @@ export async function init(options: {
             const lp = retrieveLaunchParams();
             tp = lp.tgWebAppThemeParams || {};
           }
-          return emitEvent('theme_changed', { theme_params: tp });
+          return emitEvent("theme_changed", { theme_params: tp });
         }
 
-        if (event.name === 'web_app_request_safe_area') {
-          return emitEvent('safe_area_changed', {
+        if (event.name === "web_app_request_safe_area") {
+          return emitEvent("safe_area_changed", {
             left: 0,
             top: 0,
             right: 0,

@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { classNames, isRecord } from './classnames';
+import { classNames, isRecord } from "./classnames";
 
 export interface BlockFn {
   (...mods: any): string;

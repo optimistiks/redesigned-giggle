@@ -15,24 +15,24 @@
  *  - https://core.telegram.org/bots/webhooks#testing-your-bot-with-updates
  */
 
-import { type ApiCallFn } from 'grammy';
-import type { Update } from 'grammy/types';
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { type ApiCallFn } from "grammy";
+import type { Update } from "grammy/types";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { createBot } from '@/lib/bot';
+import { createBot } from "@/lib/bot";
 
 // ---------------------------------------------------------------------------
 // Bot instance shared across all tests (handlers registered once in beforeAll)
 // ---------------------------------------------------------------------------
 
-const bot = createBot('test-token');
+const bot = createBot("test-token");
 
 type ApiFunction = ApiCallFn<typeof bot.api.raw>;
 type ResultType = Awaited<ReturnType<ApiFunction>>;
 type Params = Parameters<ApiFunction>;
 type PayloadType = Params[1];
 
-const isTextPayload = (p: PayloadType): p is { text: string } => 'text' in p;
+const isTextPayload = (p: PayloadType): p is { text: string } => "text" in p;
 
 let outgoingRequests: { method: string; payload: PayloadType }[] = [];
 
@@ -50,9 +50,9 @@ beforeAll(async () => {
   // Set botInfo directly so bot.init() below is a no-op (no getMe network call).
   bot.botInfo = {
     id: 42,
-    first_name: 'Test Bot',
+    first_name: "Test Bot",
     is_bot: true,
-    username: 'test_bot',
+    username: "test_bot",
     can_join_groups: true,
     can_read_all_group_messages: false,
     supports_inline_queries: false,
@@ -78,7 +78,7 @@ function makeMessageUpdate(opts: {
 }): Update {
   const {
     text,
-    firstName = 'Alice',
+    firstName = "Alice",
     lastName,
     username,
     userId = 1111111,
@@ -89,7 +89,7 @@ function makeMessageUpdate(opts: {
       date: 1441645532,
       chat: {
         id: userId,
-        type: 'private',
+        type: "private",
         first_name: firstName,
         ...(lastName ? { last_name: lastName } : {}),
         ...(username ? { username } : {}),
@@ -111,35 +111,35 @@ function makeMessageUpdate(opts: {
 // Tests
 // ---------------------------------------------------------------------------
 
-describe('bot message handler', () => {
-  it('replies with full name (first + last + @username) and message text', async () => {
+describe("bot message handler", () => {
+  it("replies with full name (first + last + @username) and message text", async () => {
     await bot.handleUpdate(
       makeMessageUpdate({
-        text: 'Hello, world!',
-        firstName: 'Test',
-        lastName: 'Lastname',
-        username: 'testuser',
+        text: "Hello, world!",
+        firstName: "Test",
+        lastName: "Lastname",
+        username: "testuser",
       }),
     );
 
     expect(outgoingRequests).toHaveLength(1);
     const { method, payload } = outgoingRequests[0];
-    expect(method).toBe('sendMessage');
+    expect(method).toBe("sendMessage");
     expect(isTextPayload(payload)).toBe(true);
-    if (!isTextPayload(payload)) throw new Error('not a text payload');
+    if (!isTextPayload(payload)) throw new Error("not a text payload");
     expect(payload.text).toBe(
-      'Hello, Test Lastname (@testuser)! You said: Hello, world!',
+      "Hello, Test Lastname (@testuser)! You said: Hello, world!",
     );
   });
 
-  it('replies with first name only when sender has no last name or username', async () => {
-    await bot.handleUpdate(makeMessageUpdate({ firstName: 'Bob', text: 'Hi' }));
+  it("replies with first name only when sender has no last name or username", async () => {
+    await bot.handleUpdate(makeMessageUpdate({ firstName: "Bob", text: "Hi" }));
 
     expect(outgoingRequests).toHaveLength(1);
     const { payload } = outgoingRequests[0];
     expect(isTextPayload(payload)).toBe(true);
-    if (!isTextPayload(payload)) throw new Error('not a text payload');
-    expect(payload.text).toBe('Hello, Bob! You said: Hi');
+    if (!isTextPayload(payload)) throw new Error("not a text payload");
+    expect(payload.text).toBe("Hello, Bob! You said: Hi");
   });
 
   it("replies with '(no text)' for non-text messages (e.g. stickers)", async () => {
@@ -147,13 +147,13 @@ describe('bot message handler', () => {
       update_id: 10001,
       message: {
         message_id: 2,
-        from: { id: 222, is_bot: false, first_name: 'Carol' },
-        chat: { id: 222, type: 'private', first_name: 'Carol' },
+        from: { id: 222, is_bot: false, first_name: "Carol" },
+        chat: { id: 222, type: "private", first_name: "Carol" },
         date: 1741900001,
         sticker: {
-          file_id: 'sticker_file_id',
-          file_unique_id: 'unique_sticker',
-          type: 'regular',
+          file_id: "sticker_file_id",
+          file_unique_id: "unique_sticker",
+          type: "regular",
           width: 512,
           height: 512,
           is_animated: false,
@@ -167,7 +167,7 @@ describe('bot message handler', () => {
     expect(outgoingRequests).toHaveLength(1);
     const { payload } = outgoingRequests[0];
     expect(isTextPayload(payload)).toBe(true);
-    if (!isTextPayload(payload)) throw new Error('not a text payload');
-    expect(payload.text).toBe('Hello, Carol! You said: (no text)');
+    if (!isTextPayload(payload)) throw new Error("not a text payload");
+    expect(payload.text).toBe("Hello, Carol! You said: (no text)");
   });
 });
