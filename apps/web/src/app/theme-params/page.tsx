@@ -15,11 +15,11 @@ export default function ThemeParamsPage() {
   const themeParamsData = useMemo(() => {
     const state = tp || {};
     const hasState = Object.keys(state).length > 0;
-    
+
     if (hasState) {
       return state;
     }
-    
+
     // Fallback to launch params theme params
     return lp.tgWebAppThemeParams || {};
   }, [tp, lp.tgWebAppThemeParams]);
@@ -38,7 +38,13 @@ export default function ThemeParamsPage() {
       <Page>
         <List>
           <DisplayData
-            rows={[{ title: 'No theme parameters available', value: 'Theme parameters are not available in the current environment' }]}
+            rows={[
+              {
+                title: 'No theme parameters available',
+                value:
+                  'Theme parameters are not available in the current environment',
+              },
+            ]}
           />
         </List>
       </Page>

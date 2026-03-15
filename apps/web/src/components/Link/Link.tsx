@@ -10,8 +10,7 @@ import { classNames } from '@/css/classnames';
 import './Link.css';
 
 export interface LinkProps
-  extends NextLinkProps,
-    Omit<JSX.IntrinsicElements['a'], 'href'> {}
+  extends NextLinkProps, Omit<JSX.IntrinsicElements['a'], 'href'> {}
 
 export const Link: FC<LinkProps> = ({
   className,

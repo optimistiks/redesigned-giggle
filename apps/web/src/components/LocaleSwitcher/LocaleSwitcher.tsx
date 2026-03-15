@@ -19,7 +19,9 @@ export const LocaleSwitcher: FC = () => {
   return (
     <Select value={locale} onChange={({ target }) => onChange(target.value)}>
       {localesMap.map((locale) => (
-        <option key={locale.key} value={locale.key}>{locale.title}</option>
+        <option key={locale.key} value={locale.key}>
+          {locale.title}
+        </option>
       ))}
     </Select>
   );
