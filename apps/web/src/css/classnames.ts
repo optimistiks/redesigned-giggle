@@ -31,7 +31,9 @@ export function classNames(...values: ClassNameValue[]): string {
 
       if (isRecord(value)) {
         return classNames(
-          Object.entries(value).map((entry) => entry[1] && entry[0]),
+          Object.entries(value).map(([key, entryValue]) =>
+            entryValue ? key : undefined,
+          ),
         );
       }
 
