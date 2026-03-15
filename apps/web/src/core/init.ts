@@ -7,7 +7,6 @@ import {
   viewport,
   mockTelegramEnv,
   type EventPayload,
-  type ThemeParams,
   themeParams,
   retrieveLaunchParams,
   emitEvent,
@@ -42,16 +41,16 @@ export async function init(options: {
     mockTelegramEnv({
       onEvent(event, next) {
         if (event.name === 'web_app_request_theme') {
-          let tp: Partial<ThemeParams> = {};
+          let tp: ThemeChangedParams = {};
           if (firstThemeSent) {
             const state = themeParams.state;
-            tp = state as Partial<ThemeParams>;
+            tp = state as ThemeChangedParams;
           } else {
             firstThemeSent = true;
             const lp = retrieveLaunchParams();
-            tp = (lp.tgWebAppThemeParams || {}) as Partial<ThemeParams>;
+            tp = lp.tgWebAppThemeParams || {};
           }
-          return emitEvent('theme_changed', { theme_params: tp as ThemeChangedParams });
+          return emitEvent('theme_changed', { theme_params: tp });
         }
 
         if (event.name === 'web_app_request_safe_area') {
