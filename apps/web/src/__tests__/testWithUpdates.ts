@@ -22,37 +22,62 @@ import messageWithReply from './fixtures/updates/telegram_docs/message_with_repl
 import messageWithText from './fixtures/updates/telegram_docs/message_with_text.json';
 import voiceMessage from './fixtures/updates/telegram_docs/voice_message.json';
 
+type CurrentTestsUpdates = {
+  messageFirstNameOnly: Update;
+  messageFullNameAndUsername: Update;
+  messageReactionAddedEmoji: Update;
+  messageReactionCountEmpty: Update;
+  messageReactionCountWithReactions: Update;
+  messageReactionCustomEmoji: Update;
+  messageReactionRemovedEmoji: Update;
+  messageStickerNoText: Update;
+};
+
+type TelegramDocsUpdates = {
+  callbackQuery: Update;
+  chosenInlineQuery: Update;
+  editedMessage: Update;
+  forwardedChannelMessage: Update;
+  forwardedMessage: Update;
+  inlineQuery: Update;
+  messageWithAudio: Update;
+  messageWithDocument: Update;
+  messageWithEntities: Update;
+  messageWithReply: Update;
+  messageWithText: Update;
+  voiceMessage: Update;
+};
+
 export type UpdatesMap = {
-  currentTests: Record<string, Update>;
-  telegramDocs: Record<string, Update>;
+  currentTests: CurrentTestsUpdates;
+  telegramDocs: TelegramDocsUpdates;
 };
 
-const currentTestsUpdates: Record<string, Update> = {
-  message_first_name_only: messageFirstNameOnly as Update,
-  message_full_name_and_username: messageFullNameAndUsername as Update,
-  message_reaction_added_emoji: messageReactionAddedEmoji as Update,
-  message_reaction_count_empty: messageReactionCountEmpty as Update,
-  message_reaction_count_with_reactions:
-    messageReactionCountWithReactions as Update,
-  message_reaction_custom_emoji: messageReactionCustomEmoji as Update,
-  message_reaction_removed_emoji: messageReactionRemovedEmoji as Update,
-  message_sticker_no_text: messageStickerNoText as Update,
-};
+const currentTestsUpdates = {
+  messageFirstNameOnly,
+  messageFullNameAndUsername,
+  messageReactionAddedEmoji,
+  messageReactionCountEmpty,
+  messageReactionCountWithReactions,
+  messageReactionCustomEmoji,
+  messageReactionRemovedEmoji,
+  messageStickerNoText,
+} satisfies CurrentTestsUpdates;
 
-const telegramDocsUpdates: Record<string, Update> = {
-  callback_query: callbackQuery as Update,
-  chosen_inline_query: chosenInlineQuery as Update,
-  edited_message: editedMessage as Update,
-  forwarded_channel_message: forwardedChannelMessage as Update,
-  forwarded_message: forwardedMessage as Update,
-  inline_query: inlineQuery as Update,
-  message_with_audio: messageWithAudio as Update,
-  message_with_document: messageWithDocument as Update,
-  message_with_entities: messageWithEntities as Update,
-  message_with_reply: messageWithReply as Update,
-  message_with_text: messageWithText as Update,
-  voice_message: voiceMessage as Update,
-};
+const telegramDocsUpdates = {
+  callbackQuery,
+  chosenInlineQuery,
+  editedMessage,
+  forwardedChannelMessage,
+  forwardedMessage,
+  inlineQuery,
+  messageWithAudio,
+  messageWithDocument,
+  messageWithEntities,
+  messageWithReply,
+  messageWithText,
+  voiceMessage,
+} satisfies TelegramDocsUpdates;
 
 export const test = baseTest.extend(
   'updateObjects',
