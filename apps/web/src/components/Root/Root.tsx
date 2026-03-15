@@ -25,9 +25,7 @@ function RootInner({ children }: PropsWithChildren) {
 
   // Set the user locale.
   useEffect(() => {
-    if (initDataUser) {
-      setLocale(initDataUser.language_code);
-    }
+    initDataUser && setLocale(initDataUser.language_code);
   }, [initDataUser]);
 
   return (

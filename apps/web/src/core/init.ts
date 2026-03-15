@@ -6,7 +6,7 @@ import {
   miniApp,
   viewport,
   mockTelegramEnv,
-  type EventPayload,
+  type ThemeParams,
   themeParams,
   retrieveLaunchParams,
   emitEvent,
@@ -20,19 +20,16 @@ export async function init(options: {
   eruda: boolean;
   mockForMacOS: boolean;
 }): Promise<void> {
-  type ThemeChangedParams = EventPayload<'theme_changed'>['theme_params'];
-
   // Set @tma.js/sdk-react debug mode and initialize it.
   setDebug(options.debug);
   initSDK();
 
   // Add Eruda if needed.
-  if (options.eruda) {
+  options.eruda &&
     void import('eruda').then(({ default: eruda }) => {
       eruda.init();
       eruda.position({ x: window.innerWidth - 50, y: 0 });
     });
-  }
 
   // Telegram for macOS has a ton of bugs, including cases, when the client doesn't
   // even response to the "web_app_request_theme" method. It also generates an incorrect
@@ -42,15 +39,16 @@ export async function init(options: {
     mockTelegramEnv({
       onEvent(event, next) {
         if (event.name === 'web_app_request_theme') {
-          let tp: ThemeChangedParams = {};
+          let tp: Partial<ThemeParams> = {};
           if (firstThemeSent) {
-            tp = themeParams.state as unknown as ThemeChangedParams;
+            const state = themeParams.state;
+            tp = state as Partial<ThemeParams>;
           } else {
             firstThemeSent = true;
             const lp = retrieveLaunchParams();
-            tp = (lp.tgWebAppThemeParams || {}) as ThemeChangedParams;
+            tp = (lp.tgWebAppThemeParams || {}) as Partial<ThemeParams>;
           }
-          return emitEvent('theme_changed', { theme_params: tp });
+          return emitEvent('theme_changed', { theme_params: tp as any });
         }
 
         if (event.name === 'web_app_request_safe_area') {
@@ -74,7 +72,7 @@ export async function init(options: {
   try {
     miniApp.mount();
     themeParams.bindCssVars();
-  } catch {
+  } catch (e) {
     // miniApp not available
   }
 
@@ -82,7 +80,7 @@ export async function init(options: {
     viewport.mount().then(() => {
       viewport.bindCssVars();
     });
-  } catch {
+  } catch (e) {
     // viewport not available
   }
 }
