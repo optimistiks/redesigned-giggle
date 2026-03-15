@@ -71,10 +71,11 @@ beforeEach(() => {
 
 describe('bot message handler', () => {
   test('replies with full name (first + last + @username) and message text', async ({
-    getUpdates,
+    updateObjects,
   }) => {
-    const updates = getUpdates();
-    await bot.handleUpdate(updates.currentTests.message_full_name_and_username);
+    await bot.handleUpdate(
+      updateObjects.currentTests.message_full_name_and_username,
+    );
 
     expect(outgoingRequests).toHaveLength(1);
     const { method, payload } = outgoingRequests[0];
@@ -87,10 +88,9 @@ describe('bot message handler', () => {
   });
 
   test('replies with first name only when sender has no last name or username', async ({
-    getUpdates,
+    updateObjects,
   }) => {
-    const updates = getUpdates();
-    await bot.handleUpdate(updates.currentTests.message_first_name_only);
+    await bot.handleUpdate(updateObjects.currentTests.message_first_name_only);
 
     expect(outgoingRequests).toHaveLength(1);
     const { payload } = outgoingRequests[0];
@@ -100,10 +100,9 @@ describe('bot message handler', () => {
   });
 
   test("replies with '(no text)' for non-text messages (e.g. stickers)", async ({
-    getUpdates,
+    updateObjects,
   }) => {
-    const updates = getUpdates();
-    await bot.handleUpdate(updates.currentTests.message_sticker_no_text);
+    await bot.handleUpdate(updateObjects.currentTests.message_sticker_no_text);
 
     expect(outgoingRequests).toHaveLength(1);
     const { payload } = outgoingRequests[0];
@@ -114,9 +113,12 @@ describe('bot message handler', () => {
 });
 
 describe('bot message reaction handler', () => {
-  test('acknowledges newly added emoji reactions', async ({ getUpdates }) => {
-    const updates = getUpdates();
-    await bot.handleUpdate(updates.currentTests.message_reaction_added_emoji);
+  test('acknowledges newly added emoji reactions', async ({
+    updateObjects,
+  }) => {
+    await bot.handleUpdate(
+      updateObjects.currentTests.message_reaction_added_emoji,
+    );
 
     expect(outgoingRequests).toHaveLength(1);
     const { method, payload } = outgoingRequests[0];
@@ -128,9 +130,10 @@ describe('bot message reaction handler', () => {
     );
   });
 
-  test('acknowledges removed reactions', async ({ getUpdates }) => {
-    const updates = getUpdates();
-    await bot.handleUpdate(updates.currentTests.message_reaction_removed_emoji);
+  test('acknowledges removed reactions', async ({ updateObjects }) => {
+    await bot.handleUpdate(
+      updateObjects.currentTests.message_reaction_removed_emoji,
+    );
 
     expect(outgoingRequests).toHaveLength(1);
     const { method, payload } = outgoingRequests[0];
@@ -140,9 +143,10 @@ describe('bot message reaction handler', () => {
     expect(payload.text).toBe('Bob removed reaction(s) 👍 from message #99');
   });
 
-  test('formats custom emoji reactions', async ({ getUpdates }) => {
-    const updates = getUpdates();
-    await bot.handleUpdate(updates.currentTests.message_reaction_custom_emoji);
+  test('formats custom emoji reactions', async ({ updateObjects }) => {
+    await bot.handleUpdate(
+      updateObjects.currentTests.message_reaction_custom_emoji,
+    );
 
     expect(outgoingRequests).toHaveLength(1);
     const { method, payload } = outgoingRequests[0];
@@ -157,11 +161,10 @@ describe('bot message reaction handler', () => {
 
 describe('bot message reaction count handler', () => {
   test('summarizes anonymous reaction counts for a message', async ({
-    getUpdates,
+    updateObjects,
   }) => {
-    const updates = getUpdates();
     await bot.handleUpdate(
-      updates.currentTests.message_reaction_count_with_reactions,
+      updateObjects.currentTests.message_reaction_count_with_reactions,
     );
 
     expect(outgoingRequests).toHaveLength(1);
@@ -175,10 +178,11 @@ describe('bot message reaction count handler', () => {
   });
 
   test('handles reaction-count updates with no active reactions', async ({
-    getUpdates,
+    updateObjects,
   }) => {
-    const updates = getUpdates();
-    await bot.handleUpdate(updates.currentTests.message_reaction_count_empty);
+    await bot.handleUpdate(
+      updateObjects.currentTests.message_reaction_count_empty,
+    );
 
     expect(outgoingRequests).toHaveLength(1);
     const { method, payload } = outgoingRequests[0];
@@ -192,9 +196,12 @@ describe('bot message reaction count handler', () => {
 });
 
 describe('telegram docs fixtures availability', () => {
-  test('loads webhook testing example updates in context', ({ getUpdates }) => {
-    const updates = getUpdates();
-    expect(Object.keys(updates.telegramDocs)).toContain('message_with_text');
-    expect(Object.keys(updates.telegramDocs)).toContain('callback_query');
+  test('loads webhook testing example updates in context', ({
+    updateObjects,
+  }) => {
+    expect(Object.keys(updateObjects.telegramDocs)).toContain(
+      'message_with_text',
+    );
+    expect(Object.keys(updateObjects.telegramDocs)).toContain('callback_query');
   });
 });

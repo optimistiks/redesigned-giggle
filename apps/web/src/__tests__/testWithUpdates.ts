@@ -1,5 +1,5 @@
 import type { Update } from 'grammy/types';
-import { test as base } from 'vitest';
+import { test as baseTest } from 'vitest';
 
 import messageFirstNameOnly from './fixtures/updates/current_tests/message_first_name_only.json';
 import messageFullNameAndUsername from './fixtures/updates/current_tests/message_full_name_and_username.json';
@@ -54,11 +54,10 @@ const telegramDocsUpdates: Record<string, Update> = {
   voice_message: voiceMessage as Update,
 };
 
-export const test = base.extend<{ getUpdates: () => UpdatesMap }>({
-  getUpdates: async ({}, provideUpdates) => {
-    await provideUpdates(() => ({
-      currentTests: currentTestsUpdates,
-      telegramDocs: telegramDocsUpdates,
-    }));
-  },
-});
+export const test = baseTest.extend(
+  'updateObjects',
+  async (): Promise<UpdatesMap> => ({
+    currentTests: currentTestsUpdates,
+    telegramDocs: telegramDocsUpdates,
+  }),
+);
