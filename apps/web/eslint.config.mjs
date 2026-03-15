@@ -13,6 +13,9 @@ const eslintConfig = defineConfig([
     'out/**',
     'build/**',
     'next-env.d.ts',
+    // Playwright artifacts:
+    'playwright-report/**',
+    'test-results/**',
   ]),
   {
     settings: {
