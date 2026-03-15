@@ -19,7 +19,9 @@ function applyMods(element: string, mod: ClassNameValue): string {
   }
   if (isRecord(mod)) {
     return classNames(
-      Object.entries(mod).map(([mod, v]) => v && applyMods(element, mod)),
+      Object.entries(mod).map(([mod, value]) =>
+        value ? applyMods(element, mod) : undefined,
+      ),
     );
   }
   const v = classNames(mod);
