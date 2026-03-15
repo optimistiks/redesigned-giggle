@@ -16,13 +16,10 @@
  */
 
 import { type ApiCallFn } from 'grammy';
-import type { Update } from 'grammy/types';
-import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { beforeAll, beforeEach, describe, expect, test as base } from 'vitest';
+import { beforeAll, beforeEach, describe, expect } from 'vitest';
 
 import { createBot } from '@/lib/bot';
+import { test } from './testWithUpdates';
 
 // ---------------------------------------------------------------------------
 // Bot instance shared across all tests (handlers registered once in beforeAll)
@@ -38,37 +35,6 @@ type PayloadType = Params[1];
 const isTextPayload = (p: PayloadType): p is { text: string } => 'text' in p;
 
 let outgoingRequests: { method: string; payload: PayloadType }[] = [];
-const updatesFixturesDir = join(
-  dirname(fileURLToPath(import.meta.url)),
-  'fixtures',
-  'updates',
-);
-
-type UpdateFixtures = {
-  currentTests: Record<string, Update>;
-  telegramDocs: Record<string, Update>;
-};
-
-function loadUpdateFixturesFromDir(dirName: string): Record<string, Update> {
-  const dir = join(updatesFixturesDir, dirName);
-  return readdirSync(dir)
-    .filter((fileName) => fileName.endsWith('.json'))
-    .reduce<Record<string, Update>>((acc, fileName) => {
-      const fixtureName = fileName.replace(/\.json$/, '');
-      const raw = readFileSync(join(dir, fileName), 'utf8');
-      acc[fixtureName] = JSON.parse(raw) as Update;
-      return acc;
-    }, {});
-}
-
-const test = base.extend<{ updates: UpdateFixtures }>({
-  updates: async ({}, provideUpdates) => {
-    await provideUpdates({
-      currentTests: loadUpdateFixturesFromDir('current_tests'),
-      telegramDocs: loadUpdateFixturesFromDir('telegram_docs'),
-    });
-  },
-});
 
 // ---------------------------------------------------------------------------
 // One-time setup: transformer + bot init
@@ -105,8 +71,9 @@ beforeEach(() => {
 
 describe('bot message handler', () => {
   test('replies with full name (first + last + @username) and message text', async ({
-    updates,
+    getUpdates,
   }) => {
+    const updates = getUpdates();
     await bot.handleUpdate(updates.currentTests.message_full_name_and_username);
 
     expect(outgoingRequests).toHaveLength(1);
@@ -120,8 +87,9 @@ describe('bot message handler', () => {
   });
 
   test('replies with first name only when sender has no last name or username', async ({
-    updates,
+    getUpdates,
   }) => {
+    const updates = getUpdates();
     await bot.handleUpdate(updates.currentTests.message_first_name_only);
 
     expect(outgoingRequests).toHaveLength(1);
@@ -132,8 +100,9 @@ describe('bot message handler', () => {
   });
 
   test("replies with '(no text)' for non-text messages (e.g. stickers)", async ({
-    updates,
+    getUpdates,
   }) => {
+    const updates = getUpdates();
     await bot.handleUpdate(updates.currentTests.message_sticker_no_text);
 
     expect(outgoingRequests).toHaveLength(1);
@@ -145,7 +114,8 @@ describe('bot message handler', () => {
 });
 
 describe('bot message reaction handler', () => {
-  test('acknowledges newly added emoji reactions', async ({ updates }) => {
+  test('acknowledges newly added emoji reactions', async ({ getUpdates }) => {
+    const updates = getUpdates();
     await bot.handleUpdate(updates.currentTests.message_reaction_added_emoji);
 
     expect(outgoingRequests).toHaveLength(1);
@@ -158,7 +128,8 @@ describe('bot message reaction handler', () => {
     );
   });
 
-  test('acknowledges removed reactions', async ({ updates }) => {
+  test('acknowledges removed reactions', async ({ getUpdates }) => {
+    const updates = getUpdates();
     await bot.handleUpdate(updates.currentTests.message_reaction_removed_emoji);
 
     expect(outgoingRequests).toHaveLength(1);
@@ -169,7 +140,8 @@ describe('bot message reaction handler', () => {
     expect(payload.text).toBe('Bob removed reaction(s) 👍 from message #99');
   });
 
-  test('formats custom emoji reactions', async ({ updates }) => {
+  test('formats custom emoji reactions', async ({ getUpdates }) => {
+    const updates = getUpdates();
     await bot.handleUpdate(updates.currentTests.message_reaction_custom_emoji);
 
     expect(outgoingRequests).toHaveLength(1);
@@ -185,8 +157,9 @@ describe('bot message reaction handler', () => {
 
 describe('bot message reaction count handler', () => {
   test('summarizes anonymous reaction counts for a message', async ({
-    updates,
+    getUpdates,
   }) => {
+    const updates = getUpdates();
     await bot.handleUpdate(
       updates.currentTests.message_reaction_count_with_reactions,
     );
@@ -202,8 +175,9 @@ describe('bot message reaction count handler', () => {
   });
 
   test('handles reaction-count updates with no active reactions', async ({
-    updates,
+    getUpdates,
   }) => {
+    const updates = getUpdates();
     await bot.handleUpdate(updates.currentTests.message_reaction_count_empty);
 
     expect(outgoingRequests).toHaveLength(1);
@@ -218,7 +192,8 @@ describe('bot message reaction count handler', () => {
 });
 
 describe('telegram docs fixtures availability', () => {
-  test('loads webhook testing example updates in context', ({ updates }) => {
+  test('loads webhook testing example updates in context', ({ getUpdates }) => {
+    const updates = getUpdates();
     expect(Object.keys(updates.telegramDocs)).toContain('message_with_text');
     expect(Object.keys(updates.telegramDocs)).toContain('callback_query');
   });
