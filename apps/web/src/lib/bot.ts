@@ -16,12 +16,19 @@ function formatReaction(reaction: Reaction): string {
 
 function getAddedReactions(oldReactions: Reaction[], newReactions: Reaction[]) {
   const oldSet = new Set(oldReactions.map(formatReaction));
-  return newReactions.map(formatReaction).filter((reaction) => !oldSet.has(reaction));
+  return newReactions
+    .map(formatReaction)
+    .filter((reaction) => !oldSet.has(reaction));
 }
 
-function getRemovedReactions(oldReactions: Reaction[], newReactions: Reaction[]) {
+function getRemovedReactions(
+  oldReactions: Reaction[],
+  newReactions: Reaction[],
+) {
   const newSet = new Set(newReactions.map(formatReaction));
-  return oldReactions.map(formatReaction).filter((reaction) => !newSet.has(reaction));
+  return oldReactions
+    .map(formatReaction)
+    .filter((reaction) => !newSet.has(reaction));
 }
 
 function getReactionActorName(reactionUpdate: {
@@ -29,7 +36,11 @@ function getReactionActorName(reactionUpdate: {
   actor_chat?: { title?: string };
 }) {
   if (reactionUpdate.user) {
-    const { first_name: firstName, last_name: lastName, username } = reactionUpdate.user;
+    const {
+      first_name: firstName,
+      last_name: lastName,
+      username,
+    } = reactionUpdate.user;
     return `${firstName}${lastName ? ` ${lastName}` : ''}${username ? ` (@${username})` : ''}`;
   }
 

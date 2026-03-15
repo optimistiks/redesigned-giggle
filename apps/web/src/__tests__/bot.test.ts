@@ -108,8 +108,16 @@ function makeMessageUpdate(opts: {
 }
 
 function makeMessageReactionUpdate(opts: {
-  oldReaction?: Array<{ type: string; emoji?: string; custom_emoji_id?: string }>;
-  newReaction?: Array<{ type: string; emoji?: string; custom_emoji_id?: string }>;
+  oldReaction?: Array<{
+    type: string;
+    emoji?: string;
+    custom_emoji_id?: string;
+  }>;
+  newReaction?: Array<{
+    type: string;
+    emoji?: string;
+    custom_emoji_id?: string;
+  }>;
   messageId?: number;
   chatId?: number;
   firstName?: string;
@@ -255,9 +263,7 @@ describe('bot message reaction handler', () => {
     expect(method).toBe('sendMessage');
     expect(isTextPayload(payload)).toBe(true);
     if (!isTextPayload(payload)) throw new Error('not a text payload');
-    expect(payload.text).toBe(
-      'Bob removed reaction(s) 👍 from message #99',
-    );
+    expect(payload.text).toBe('Bob removed reaction(s) 👍 from message #99');
   });
 
   it('formats custom emoji reactions', async () => {
