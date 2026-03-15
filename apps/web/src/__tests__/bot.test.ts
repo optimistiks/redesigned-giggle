@@ -107,6 +107,52 @@ function makeMessageUpdate(opts: {
   };
 }
 
+function makeMessageReactionUpdate(opts: {
+  oldReaction?: Array<{ type: string; emoji?: string; custom_emoji_id?: string }>;
+  newReaction?: Array<{ type: string; emoji?: string; custom_emoji_id?: string }>;
+  messageId?: number;
+  chatId?: number;
+  firstName?: string;
+  lastName?: string;
+  username?: string;
+  userId?: number;
+}): Update {
+  const {
+    oldReaction = [],
+    newReaction = [],
+    messageId = 777,
+    chatId = 1111111,
+    firstName = 'Alice',
+    lastName,
+    username,
+    userId = 1111111,
+  } = opts;
+
+  return {
+    update_id: 10002,
+    message_reaction: {
+      chat: {
+        id: chatId,
+        type: 'private',
+        first_name: firstName,
+        ...(lastName ? { last_name: lastName } : {}),
+        ...(username ? { username } : {}),
+      },
+      message_id: messageId,
+      date: 1741900100,
+      old_reaction: oldReaction,
+      new_reaction: newReaction,
+      user: {
+        id: userId,
+        is_bot: false,
+        first_name: firstName,
+        ...(lastName ? { last_name: lastName } : {}),
+        ...(username ? { username } : {}),
+      },
+    },
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Tests
 // ---------------------------------------------------------------------------
@@ -169,5 +215,68 @@ describe('bot message handler', () => {
     expect(isTextPayload(payload)).toBe(true);
     if (!isTextPayload(payload)) throw new Error('not a text payload');
     expect(payload.text).toBe('Hello, Carol! You said: (no text)');
+  });
+});
+
+describe('bot message reaction handler', () => {
+  it('acknowledges newly added emoji reactions', async () => {
+    await bot.handleUpdate(
+      makeMessageReactionUpdate({
+        messageId: 42,
+        firstName: 'Test',
+        username: 'testuser',
+        oldReaction: [],
+        newReaction: [{ type: 'emoji', emoji: '🔥' }],
+      }),
+    );
+
+    expect(outgoingRequests).toHaveLength(1);
+    const { method, payload } = outgoingRequests[0];
+    expect(method).toBe('sendMessage');
+    expect(isTextPayload(payload)).toBe(true);
+    if (!isTextPayload(payload)) throw new Error('not a text payload');
+    expect(payload.text).toBe(
+      'Test (@testuser) reacted to message #42 with 🔥',
+    );
+  });
+
+  it('acknowledges removed reactions', async () => {
+    await bot.handleUpdate(
+      makeMessageReactionUpdate({
+        messageId: 99,
+        firstName: 'Bob',
+        oldReaction: [{ type: 'emoji', emoji: '👍' }],
+        newReaction: [],
+      }),
+    );
+
+    expect(outgoingRequests).toHaveLength(1);
+    const { method, payload } = outgoingRequests[0];
+    expect(method).toBe('sendMessage');
+    expect(isTextPayload(payload)).toBe(true);
+    if (!isTextPayload(payload)) throw new Error('not a text payload');
+    expect(payload.text).toBe(
+      'Bob removed reaction(s) 👍 from message #99',
+    );
+  });
+
+  it('formats custom emoji reactions', async () => {
+    await bot.handleUpdate(
+      makeMessageReactionUpdate({
+        messageId: 13,
+        firstName: 'Carol',
+        oldReaction: [],
+        newReaction: [{ type: 'custom_emoji', custom_emoji_id: 'ce_123' }],
+      }),
+    );
+
+    expect(outgoingRequests).toHaveLength(1);
+    const { method, payload } = outgoingRequests[0];
+    expect(method).toBe('sendMessage');
+    expect(isTextPayload(payload)).toBe(true);
+    if (!isTextPayload(payload)) throw new Error('not a text payload');
+    expect(payload.text).toBe(
+      'Carol reacted to message #13 with [custom:ce_123]',
+    );
   });
 });
