@@ -161,6 +161,31 @@ function makeMessageReactionUpdate(opts: {
   };
 }
 
+function makeMessageReactionCountUpdate(opts: {
+  messageId?: number;
+  chatId?: number;
+  reactions?: Array<{
+    type: { type: string; emoji?: string; custom_emoji_id?: string };
+    total_count: number;
+  }>;
+}): Update {
+  const { messageId = 555, chatId = 1111111, reactions = [] } = opts;
+
+  return {
+    update_id: 10003,
+    message_reaction_count: {
+      chat: {
+        id: chatId,
+        type: 'private',
+        first_name: 'Anonymous',
+      },
+      message_id: messageId,
+      date: 1741900200,
+      reactions,
+    },
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Tests
 // ---------------------------------------------------------------------------
@@ -283,6 +308,45 @@ describe('bot message reaction handler', () => {
     if (!isTextPayload(payload)) throw new Error('not a text payload');
     expect(payload.text).toBe(
       'Carol reacted to message #13 with [custom:ce_123]',
+    );
+  });
+});
+
+describe('bot message reaction count handler', () => {
+  it('summarizes anonymous reaction counts for a message', async () => {
+    await bot.handleUpdate(
+      makeMessageReactionCountUpdate({
+        messageId: 321,
+        reactions: [
+          { type: { type: 'emoji', emoji: '🔥' }, total_count: 3 },
+          {
+            type: { type: 'custom_emoji', custom_emoji_id: 'ce_999' },
+            total_count: 2,
+          },
+        ],
+      }),
+    );
+
+    expect(outgoingRequests).toHaveLength(1);
+    const { method, payload } = outgoingRequests[0];
+    expect(method).toBe('sendMessage');
+    expect(isTextPayload(payload)).toBe(true);
+    if (!isTextPayload(payload)) throw new Error('not a text payload');
+    expect(payload.text).toBe(
+      'Anonymous reactions updated for message #321: 🔥 x3, [custom:ce_999] x2',
+    );
+  });
+
+  it('handles reaction-count updates with no active reactions', async () => {
+    await bot.handleUpdate(makeMessageReactionCountUpdate({ messageId: 322 }));
+
+    expect(outgoingRequests).toHaveLength(1);
+    const { method, payload } = outgoingRequests[0];
+    expect(method).toBe('sendMessage');
+    expect(isTextPayload(payload)).toBe(true);
+    if (!isTextPayload(payload)) throw new Error('not a text payload');
+    expect(payload.text).toBe(
+      'Anonymous reactions updated for message #322: none',
     );
   });
 });

@@ -1,6 +1,7 @@
 import { Bot } from 'grammy';
 
 type Reaction = { type: string; emoji?: string; custom_emoji_id?: string };
+type ReactionCount = { type: Reaction; total_count: number };
 
 function formatReaction(reaction: Reaction): string {
   if (reaction.type === 'emoji' && reaction.emoji) {
@@ -80,6 +81,25 @@ export function createBot(token: string) {
           : `${actor} updated reactions on message #${reactionUpdate.message_id}`;
 
     await ctx.api.sendMessage(reactionUpdate.chat.id, text);
+  });
+
+  bot.on('message_reaction_count', async (ctx) => {
+    const { message_reaction_count: reactionCountUpdate } = ctx.update;
+    const reactions = reactionCountUpdate.reactions as ReactionCount[];
+    const summary =
+      reactions.length > 0
+        ? reactions
+            .map(
+              (reactionCount) =>
+                `${formatReaction(reactionCount.type)} x${reactionCount.total_count}`,
+            )
+            .join(', ')
+        : 'none';
+
+    await ctx.api.sendMessage(
+      reactionCountUpdate.chat.id,
+      `Anonymous reactions updated for message #${reactionCountUpdate.message_id}: ${summary}`,
+    );
   });
 
   return bot;
