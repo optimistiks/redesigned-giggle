@@ -17,10 +17,16 @@
 
 import { type ApiCallFn } from 'grammy';
 import type { Update } from 'grammy/types';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import {
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  test as base,
+} from 'vitest';
 
 import { createBot } from '@/lib/bot';
 
@@ -42,13 +48,33 @@ const updatesFixturesDir = join(
   dirname(fileURLToPath(import.meta.url)),
   'fixtures',
   'updates',
-  'current_tests',
 );
 
-function loadUpdateFixture(name: string): Update {
-  const raw = readFileSync(join(updatesFixturesDir, `${name}.json`), 'utf8');
-  return JSON.parse(raw) as Update;
+type UpdateFixtures = {
+  currentTests: Record<string, Update>;
+  telegramDocs: Record<string, Update>;
+};
+
+function loadUpdateFixturesFromDir(dirName: string): Record<string, Update> {
+  const dir = join(updatesFixturesDir, dirName);
+  return readdirSync(dir)
+    .filter((fileName) => fileName.endsWith('.json'))
+    .reduce<Record<string, Update>>((acc, fileName) => {
+      const fixtureName = fileName.replace(/\.json$/, '');
+      const raw = readFileSync(join(dir, fileName), 'utf8');
+      acc[fixtureName] = JSON.parse(raw) as Update;
+      return acc;
+    }, {});
 }
+
+const test = base.extend<{ updates: UpdateFixtures }>({
+  updates: async ({}, use) => {
+    await use({
+      currentTests: loadUpdateFixturesFromDir('current_tests'),
+      telegramDocs: loadUpdateFixturesFromDir('telegram_docs'),
+    });
+  },
+});
 
 // ---------------------------------------------------------------------------
 // One-time setup: transformer + bot init
@@ -84,8 +110,10 @@ beforeEach(() => {
 // ---------------------------------------------------------------------------
 
 describe('bot message handler', () => {
-  it('replies with full name (first + last + @username) and message text', async () => {
-    await bot.handleUpdate(loadUpdateFixture('message_full_name_and_username'));
+  test('replies with full name (first + last + @username) and message text', async ({
+    updates,
+  }) => {
+    await bot.handleUpdate(updates.currentTests.message_full_name_and_username);
 
     expect(outgoingRequests).toHaveLength(1);
     const { method, payload } = outgoingRequests[0];
@@ -97,8 +125,10 @@ describe('bot message handler', () => {
     );
   });
 
-  it('replies with first name only when sender has no last name or username', async () => {
-    await bot.handleUpdate(loadUpdateFixture('message_first_name_only'));
+  test('replies with first name only when sender has no last name or username', async ({
+    updates,
+  }) => {
+    await bot.handleUpdate(updates.currentTests.message_first_name_only);
 
     expect(outgoingRequests).toHaveLength(1);
     const { payload } = outgoingRequests[0];
@@ -107,8 +137,10 @@ describe('bot message handler', () => {
     expect(payload.text).toBe('Hello, Bob! You said: Hi');
   });
 
-  it("replies with '(no text)' for non-text messages (e.g. stickers)", async () => {
-    await bot.handleUpdate(loadUpdateFixture('message_sticker_no_text'));
+  test("replies with '(no text)' for non-text messages (e.g. stickers)", async ({
+    updates,
+  }) => {
+    await bot.handleUpdate(updates.currentTests.message_sticker_no_text);
 
     expect(outgoingRequests).toHaveLength(1);
     const { payload } = outgoingRequests[0];
@@ -119,8 +151,8 @@ describe('bot message handler', () => {
 });
 
 describe('bot message reaction handler', () => {
-  it('acknowledges newly added emoji reactions', async () => {
-    await bot.handleUpdate(loadUpdateFixture('message_reaction_added_emoji'));
+  test('acknowledges newly added emoji reactions', async ({ updates }) => {
+    await bot.handleUpdate(updates.currentTests.message_reaction_added_emoji);
 
     expect(outgoingRequests).toHaveLength(1);
     const { method, payload } = outgoingRequests[0];
@@ -132,8 +164,8 @@ describe('bot message reaction handler', () => {
     );
   });
 
-  it('acknowledges removed reactions', async () => {
-    await bot.handleUpdate(loadUpdateFixture('message_reaction_removed_emoji'));
+  test('acknowledges removed reactions', async ({ updates }) => {
+    await bot.handleUpdate(updates.currentTests.message_reaction_removed_emoji);
 
     expect(outgoingRequests).toHaveLength(1);
     const { method, payload } = outgoingRequests[0];
@@ -143,8 +175,8 @@ describe('bot message reaction handler', () => {
     expect(payload.text).toBe('Bob removed reaction(s) 👍 from message #99');
   });
 
-  it('formats custom emoji reactions', async () => {
-    await bot.handleUpdate(loadUpdateFixture('message_reaction_custom_emoji'));
+  test('formats custom emoji reactions', async ({ updates }) => {
+    await bot.handleUpdate(updates.currentTests.message_reaction_custom_emoji);
 
     expect(outgoingRequests).toHaveLength(1);
     const { method, payload } = outgoingRequests[0];
@@ -158,9 +190,11 @@ describe('bot message reaction handler', () => {
 });
 
 describe('bot message reaction count handler', () => {
-  it('summarizes anonymous reaction counts for a message', async () => {
+  test('summarizes anonymous reaction counts for a message', async ({
+    updates,
+  }) => {
     await bot.handleUpdate(
-      loadUpdateFixture('message_reaction_count_with_reactions'),
+      updates.currentTests.message_reaction_count_with_reactions,
     );
 
     expect(outgoingRequests).toHaveLength(1);
@@ -173,8 +207,10 @@ describe('bot message reaction count handler', () => {
     );
   });
 
-  it('handles reaction-count updates with no active reactions', async () => {
-    await bot.handleUpdate(loadUpdateFixture('message_reaction_count_empty'));
+  test('handles reaction-count updates with no active reactions', async ({
+    updates,
+  }) => {
+    await bot.handleUpdate(updates.currentTests.message_reaction_count_empty);
 
     expect(outgoingRequests).toHaveLength(1);
     const { method, payload } = outgoingRequests[0];
@@ -184,5 +220,12 @@ describe('bot message reaction count handler', () => {
     expect(payload.text).toBe(
       'Anonymous reactions updated for message #322: none',
     );
+  });
+});
+
+describe('telegram docs fixtures availability', () => {
+  test('loads webhook testing example updates in context', ({ updates }) => {
+    expect(Object.keys(updates.telegramDocs)).toContain('message_with_text');
+    expect(Object.keys(updates.telegramDocs)).toContain('callback_query');
   });
 });
