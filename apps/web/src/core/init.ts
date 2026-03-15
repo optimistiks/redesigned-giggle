@@ -43,8 +43,7 @@ export async function init(options: {
         if (event.name === 'web_app_request_theme') {
           let tp: ThemeChangedParams = {};
           if (firstThemeSent) {
-            const state = themeParams.state;
-            tp = state as ThemeChangedParams;
+            tp = themeParams.state();
           } else {
             firstThemeSent = true;
             const lp = retrieveLaunchParams();
