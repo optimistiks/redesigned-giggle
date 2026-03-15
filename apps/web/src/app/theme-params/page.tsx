@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import { themeParams, useSignal, useLaunchParams } from "@tma.js/sdk-react";
-import { List } from "@telegram-apps/telegram-ui";
-import { useMemo } from "react";
+import { themeParams, useSignal, useLaunchParams } from '@tma.js/sdk-react';
+import { List } from '@telegram-apps/telegram-ui';
+import { useMemo } from 'react';
 
-import { DisplayData } from "@/components/DisplayData/DisplayData";
-import { Page } from "@/components/Page";
+import { DisplayData } from '@/components/DisplayData/DisplayData';
+import { Page } from '@/components/Page';
 
 export default function ThemeParamsPage() {
   const tp = useSignal(themeParams.state);
@@ -28,7 +28,7 @@ export default function ThemeParamsPage() {
     return Object.entries(themeParamsData).map(([title, value]) => ({
       title: title
         .replace(/[A-Z]/g, (m) => `_${m.toLowerCase()}`)
-        .replace(/background/, "bg"),
+        .replace(/background/, 'bg'),
       value,
     }));
   }, [themeParamsData]);
@@ -40,9 +40,9 @@ export default function ThemeParamsPage() {
           <DisplayData
             rows={[
               {
-                title: "No theme parameters available",
+                title: 'No theme parameters available',
                 value:
-                  "Theme parameters are not available in the current environment",
+                  'Theme parameters are not available in the current environment',
               },
             ]}
           />
