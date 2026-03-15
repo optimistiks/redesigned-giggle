@@ -20,13 +20,7 @@ import type { Update } from 'grammy/types';
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  test as base,
-} from 'vitest';
+import { beforeAll, beforeEach, describe, expect, test as base } from 'vitest';
 
 import { createBot } from '@/lib/bot';
 
@@ -68,8 +62,8 @@ function loadUpdateFixturesFromDir(dirName: string): Record<string, Update> {
 }
 
 const test = base.extend<{ updates: UpdateFixtures }>({
-  updates: async ({}, use) => {
-    await use({
+  updates: async ({}, provideUpdates) => {
+    await provideUpdates({
       currentTests: loadUpdateFixturesFromDir('current_tests'),
       telegramDocs: loadUpdateFixturesFromDir('telegram_docs'),
     });
