@@ -17,6 +17,9 @@
 
 import { type ApiCallFn } from 'grammy';
 import type { Update } from 'grammy/types';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { createBot } from '@/lib/bot';
@@ -35,6 +38,17 @@ type PayloadType = Params[1];
 const isTextPayload = (p: PayloadType): p is { text: string } => 'text' in p;
 
 let outgoingRequests: { method: string; payload: PayloadType }[] = [];
+const updatesFixturesDir = join(
+  dirname(fileURLToPath(import.meta.url)),
+  'fixtures',
+  'updates',
+  'current_tests',
+);
+
+function loadUpdateFixture(name: string): Update {
+  const raw = readFileSync(join(updatesFixturesDir, `${name}.json`), 'utf8');
+  return JSON.parse(raw) as Update;
+}
 
 // ---------------------------------------------------------------------------
 // One-time setup: transformer + bot init
@@ -66,140 +80,12 @@ beforeEach(() => {
 });
 
 // ---------------------------------------------------------------------------
-// Update fixtures (from https://core.telegram.org/bots/webhooks#testing-your-bot-with-updates)
-// ---------------------------------------------------------------------------
-
-function makeMessageUpdate(opts: {
-  text: string;
-  firstName?: string;
-  lastName?: string;
-  username?: string;
-  userId?: number;
-}): Update {
-  const {
-    text,
-    firstName = 'Alice',
-    lastName,
-    username,
-    userId = 1111111,
-  } = opts;
-  return {
-    update_id: 10000,
-    message: {
-      date: 1441645532,
-      chat: {
-        id: userId,
-        type: 'private',
-        first_name: firstName,
-        ...(lastName ? { last_name: lastName } : {}),
-        ...(username ? { username } : {}),
-      },
-      message_id: 1365,
-      from: {
-        id: userId,
-        is_bot: false,
-        first_name: firstName,
-        ...(lastName ? { last_name: lastName } : {}),
-        ...(username ? { username } : {}),
-      },
-      text,
-    },
-  };
-}
-
-function makeMessageReactionUpdate(opts: {
-  oldReaction?: Array<{
-    type: string;
-    emoji?: string;
-    custom_emoji_id?: string;
-  }>;
-  newReaction?: Array<{
-    type: string;
-    emoji?: string;
-    custom_emoji_id?: string;
-  }>;
-  messageId?: number;
-  chatId?: number;
-  firstName?: string;
-  lastName?: string;
-  username?: string;
-  userId?: number;
-}): Update {
-  const {
-    oldReaction = [],
-    newReaction = [],
-    messageId = 777,
-    chatId = 1111111,
-    firstName = 'Alice',
-    lastName,
-    username,
-    userId = 1111111,
-  } = opts;
-
-  return {
-    update_id: 10002,
-    message_reaction: {
-      chat: {
-        id: chatId,
-        type: 'private',
-        first_name: firstName,
-        ...(lastName ? { last_name: lastName } : {}),
-        ...(username ? { username } : {}),
-      },
-      message_id: messageId,
-      date: 1741900100,
-      old_reaction: oldReaction,
-      new_reaction: newReaction,
-      user: {
-        id: userId,
-        is_bot: false,
-        first_name: firstName,
-        ...(lastName ? { last_name: lastName } : {}),
-        ...(username ? { username } : {}),
-      },
-    },
-  };
-}
-
-function makeMessageReactionCountUpdate(opts: {
-  messageId?: number;
-  chatId?: number;
-  reactions?: Array<{
-    type: { type: string; emoji?: string; custom_emoji_id?: string };
-    total_count: number;
-  }>;
-}): Update {
-  const { messageId = 555, chatId = 1111111, reactions = [] } = opts;
-
-  return {
-    update_id: 10003,
-    message_reaction_count: {
-      chat: {
-        id: chatId,
-        type: 'private',
-        first_name: 'Anonymous',
-      },
-      message_id: messageId,
-      date: 1741900200,
-      reactions,
-    },
-  };
-}
-
-// ---------------------------------------------------------------------------
 // Tests
 // ---------------------------------------------------------------------------
 
 describe('bot message handler', () => {
   it('replies with full name (first + last + @username) and message text', async () => {
-    await bot.handleUpdate(
-      makeMessageUpdate({
-        text: 'Hello, world!',
-        firstName: 'Test',
-        lastName: 'Lastname',
-        username: 'testuser',
-      }),
-    );
+    await bot.handleUpdate(loadUpdateFixture('message_full_name_and_username'));
 
     expect(outgoingRequests).toHaveLength(1);
     const { method, payload } = outgoingRequests[0];
@@ -212,7 +98,7 @@ describe('bot message handler', () => {
   });
 
   it('replies with first name only when sender has no last name or username', async () => {
-    await bot.handleUpdate(makeMessageUpdate({ firstName: 'Bob', text: 'Hi' }));
+    await bot.handleUpdate(loadUpdateFixture('message_first_name_only'));
 
     expect(outgoingRequests).toHaveLength(1);
     const { payload } = outgoingRequests[0];
@@ -222,26 +108,7 @@ describe('bot message handler', () => {
   });
 
   it("replies with '(no text)' for non-text messages (e.g. stickers)", async () => {
-    const update: Update = {
-      update_id: 10001,
-      message: {
-        message_id: 2,
-        from: { id: 222, is_bot: false, first_name: 'Carol' },
-        chat: { id: 222, type: 'private', first_name: 'Carol' },
-        date: 1741900001,
-        sticker: {
-          file_id: 'sticker_file_id',
-          file_unique_id: 'unique_sticker',
-          type: 'regular',
-          width: 512,
-          height: 512,
-          is_animated: false,
-          is_video: false,
-        },
-      },
-    };
-
-    await bot.handleUpdate(update);
+    await bot.handleUpdate(loadUpdateFixture('message_sticker_no_text'));
 
     expect(outgoingRequests).toHaveLength(1);
     const { payload } = outgoingRequests[0];
@@ -253,15 +120,7 @@ describe('bot message handler', () => {
 
 describe('bot message reaction handler', () => {
   it('acknowledges newly added emoji reactions', async () => {
-    await bot.handleUpdate(
-      makeMessageReactionUpdate({
-        messageId: 42,
-        firstName: 'Test',
-        username: 'testuser',
-        oldReaction: [],
-        newReaction: [{ type: 'emoji', emoji: '🔥' }],
-      }),
-    );
+    await bot.handleUpdate(loadUpdateFixture('message_reaction_added_emoji'));
 
     expect(outgoingRequests).toHaveLength(1);
     const { method, payload } = outgoingRequests[0];
@@ -274,14 +133,7 @@ describe('bot message reaction handler', () => {
   });
 
   it('acknowledges removed reactions', async () => {
-    await bot.handleUpdate(
-      makeMessageReactionUpdate({
-        messageId: 99,
-        firstName: 'Bob',
-        oldReaction: [{ type: 'emoji', emoji: '👍' }],
-        newReaction: [],
-      }),
-    );
+    await bot.handleUpdate(loadUpdateFixture('message_reaction_removed_emoji'));
 
     expect(outgoingRequests).toHaveLength(1);
     const { method, payload } = outgoingRequests[0];
@@ -292,14 +144,7 @@ describe('bot message reaction handler', () => {
   });
 
   it('formats custom emoji reactions', async () => {
-    await bot.handleUpdate(
-      makeMessageReactionUpdate({
-        messageId: 13,
-        firstName: 'Carol',
-        oldReaction: [],
-        newReaction: [{ type: 'custom_emoji', custom_emoji_id: 'ce_123' }],
-      }),
-    );
+    await bot.handleUpdate(loadUpdateFixture('message_reaction_custom_emoji'));
 
     expect(outgoingRequests).toHaveLength(1);
     const { method, payload } = outgoingRequests[0];
@@ -315,16 +160,7 @@ describe('bot message reaction handler', () => {
 describe('bot message reaction count handler', () => {
   it('summarizes anonymous reaction counts for a message', async () => {
     await bot.handleUpdate(
-      makeMessageReactionCountUpdate({
-        messageId: 321,
-        reactions: [
-          { type: { type: 'emoji', emoji: '🔥' }, total_count: 3 },
-          {
-            type: { type: 'custom_emoji', custom_emoji_id: 'ce_999' },
-            total_count: 2,
-          },
-        ],
-      }),
+      loadUpdateFixture('message_reaction_count_with_reactions'),
     );
 
     expect(outgoingRequests).toHaveLength(1);
@@ -338,7 +174,7 @@ describe('bot message reaction count handler', () => {
   });
 
   it('handles reaction-count updates with no active reactions', async () => {
-    await bot.handleUpdate(makeMessageReactionCountUpdate({ messageId: 322 }));
+    await bot.handleUpdate(loadUpdateFixture('message_reaction_count_empty'));
 
     expect(outgoingRequests).toHaveLength(1);
     const { method, payload } = outgoingRequests[0];
