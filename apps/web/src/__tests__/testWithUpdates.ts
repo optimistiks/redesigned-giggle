@@ -1,26 +1,26 @@
 import type { Update } from 'grammy/types';
 import { test as baseTest } from 'vitest';
 
-import messageFirstNameOnly from './fixtures/updates/current_tests/message_first_name_only.json';
-import messageFullNameAndUsername from './fixtures/updates/current_tests/message_full_name_and_username.json';
-import messageReactionAddedEmoji from './fixtures/updates/current_tests/message_reaction_added_emoji.json';
-import messageReactionCountEmpty from './fixtures/updates/current_tests/message_reaction_count_empty.json';
-import messageReactionCountWithReactions from './fixtures/updates/current_tests/message_reaction_count_with_reactions.json';
-import messageReactionCustomEmoji from './fixtures/updates/current_tests/message_reaction_custom_emoji.json';
-import messageReactionRemovedEmoji from './fixtures/updates/current_tests/message_reaction_removed_emoji.json';
-import messageStickerNoText from './fixtures/updates/current_tests/message_sticker_no_text.json';
-import callbackQuery from './fixtures/updates/telegram_docs/callback_query.json';
-import chosenInlineQuery from './fixtures/updates/telegram_docs/chosen_inline_query.json';
-import editedMessage from './fixtures/updates/telegram_docs/edited_message.json';
-import forwardedChannelMessage from './fixtures/updates/telegram_docs/forwarded_channel_message.json';
-import forwardedMessage from './fixtures/updates/telegram_docs/forwarded_message.json';
-import inlineQuery from './fixtures/updates/telegram_docs/inline_query.json';
-import messageWithAudio from './fixtures/updates/telegram_docs/message_with_audio.json';
-import messageWithDocument from './fixtures/updates/telegram_docs/message_with_document.json';
-import messageWithEntities from './fixtures/updates/telegram_docs/message_with_entities.json';
-import messageWithReply from './fixtures/updates/telegram_docs/message_with_reply.json';
-import messageWithText from './fixtures/updates/telegram_docs/message_with_text.json';
-import voiceMessage from './fixtures/updates/telegram_docs/voice_message.json';
+import messageFirstNameOnly from './fixtures/updates/current_tests/messageFirstNameOnly.json';
+import messageFullNameAndUsername from './fixtures/updates/current_tests/messageFullNameAndUsername.json';
+import messageReactionAddedEmoji from './fixtures/updates/current_tests/messageReactionAddedEmoji.json';
+import messageReactionCountEmpty from './fixtures/updates/current_tests/messageReactionCountEmpty.json';
+import messageReactionCountWithReactions from './fixtures/updates/current_tests/messageReactionCountWithReactions.json';
+import messageReactionCustomEmoji from './fixtures/updates/current_tests/messageReactionCustomEmoji.json';
+import messageReactionRemovedEmoji from './fixtures/updates/current_tests/messageReactionRemovedEmoji.json';
+import messageStickerNoText from './fixtures/updates/current_tests/messageStickerNoText.json';
+import callbackQuery from './fixtures/updates/telegram_docs/callbackQuery.json';
+import chosenInlineQuery from './fixtures/updates/telegram_docs/chosenInlineQuery.json';
+import editedMessage from './fixtures/updates/telegram_docs/editedMessage.json';
+import forwardedChannelMessage from './fixtures/updates/telegram_docs/forwardedChannelMessage.json';
+import forwardedMessage from './fixtures/updates/telegram_docs/forwardedMessage.json';
+import inlineQuery from './fixtures/updates/telegram_docs/inlineQuery.json';
+import messageWithAudio from './fixtures/updates/telegram_docs/messageWithAudio.json';
+import messageWithDocument from './fixtures/updates/telegram_docs/messageWithDocument.json';
+import messageWithEntities from './fixtures/updates/telegram_docs/messageWithEntities.json';
+import messageWithReply from './fixtures/updates/telegram_docs/messageWithReply.json';
+import messageWithText from './fixtures/updates/telegram_docs/messageWithText.json';
+import voiceMessage from './fixtures/updates/telegram_docs/voiceMessage.json';
 
 type CurrentTestsUpdates = {
   messageFirstNameOnly: Update;
