@@ -12,6 +12,7 @@ This is a **Telegram Mini Apps** template built with **Next.js 16**, **TypeScrip
 
 ### Build / Dev / Test
 
+- **Node.js 24** is required (`"engines": { "node": "24.x" }` in root `package.json`). The update script runs `nvm use 24` to activate it.
 - All scripts (`dev`, `build`, `start`, `lint`, `test`, `test:e2e`, `format`, `format:check`) are run from the workspace root and dispatched via Turborepo.
 - **BOT_TOKEN required**: The `/api/bot` route (grammy Telegram bot webhook) throws at module load if `BOT_TOKEN` is unset. This is provided as an environment secret and is available in all environments.
 - `pnpm run dev` starts the dev server on port 3000. The Telegram SDK environment is automatically mocked in the browser so no Telegram client is needed for local development.
