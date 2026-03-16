@@ -16,10 +16,10 @@
  */
 
 import { type ApiCallFn } from 'grammy';
-import type { Update } from 'grammy/types';
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { beforeAll, beforeEach, describe, expect } from 'vitest';
 
 import { createBot } from '@/lib/bot';
+import { test } from './testWithUpdates';
 
 // ---------------------------------------------------------------------------
 // Bot instance shared across all tests (handlers registered once in beforeAll)
@@ -66,60 +66,15 @@ beforeEach(() => {
 });
 
 // ---------------------------------------------------------------------------
-// Update fixtures (from https://core.telegram.org/bots/webhooks#testing-your-bot-with-updates)
-// ---------------------------------------------------------------------------
-
-function makeMessageUpdate(opts: {
-  text: string;
-  firstName?: string;
-  lastName?: string;
-  username?: string;
-  userId?: number;
-}): Update {
-  const {
-    text,
-    firstName = 'Alice',
-    lastName,
-    username,
-    userId = 1111111,
-  } = opts;
-  return {
-    update_id: 10000,
-    message: {
-      date: 1441645532,
-      chat: {
-        id: userId,
-        type: 'private',
-        first_name: firstName,
-        ...(lastName ? { last_name: lastName } : {}),
-        ...(username ? { username } : {}),
-      },
-      message_id: 1365,
-      from: {
-        id: userId,
-        is_bot: false,
-        first_name: firstName,
-        ...(lastName ? { last_name: lastName } : {}),
-        ...(username ? { username } : {}),
-      },
-      text,
-    },
-  };
-}
-
-// ---------------------------------------------------------------------------
 // Tests
 // ---------------------------------------------------------------------------
 
 describe('bot message handler', () => {
-  it('replies with full name (first + last + @username) and message text', async () => {
+  test('replies with full name (first + last + @username) and message text', async ({
+    updateObjects,
+  }) => {
     await bot.handleUpdate(
-      makeMessageUpdate({
-        text: 'Hello, world!',
-        firstName: 'Test',
-        lastName: 'Lastname',
-        username: 'testuser',
-      }),
+      updateObjects.currentTests.messageFullNameAndUsername,
     );
 
     expect(outgoingRequests).toHaveLength(1);
@@ -132,8 +87,10 @@ describe('bot message handler', () => {
     );
   });
 
-  it('replies with first name only when sender has no last name or username', async () => {
-    await bot.handleUpdate(makeMessageUpdate({ firstName: 'Bob', text: 'Hi' }));
+  test('replies with first name only when sender has no last name or username', async ({
+    updateObjects,
+  }) => {
+    await bot.handleUpdate(updateObjects.currentTests.messageFirstNameOnly);
 
     expect(outgoingRequests).toHaveLength(1);
     const { payload } = outgoingRequests[0];
@@ -142,32 +99,109 @@ describe('bot message handler', () => {
     expect(payload.text).toBe('Hello, Bob! You said: Hi');
   });
 
-  it("replies with '(no text)' for non-text messages (e.g. stickers)", async () => {
-    const update: Update = {
-      update_id: 10001,
-      message: {
-        message_id: 2,
-        from: { id: 222, is_bot: false, first_name: 'Carol' },
-        chat: { id: 222, type: 'private', first_name: 'Carol' },
-        date: 1741900001,
-        sticker: {
-          file_id: 'sticker_file_id',
-          file_unique_id: 'unique_sticker',
-          type: 'regular',
-          width: 512,
-          height: 512,
-          is_animated: false,
-          is_video: false,
-        },
-      },
-    };
-
-    await bot.handleUpdate(update);
+  test("replies with '(no text)' for non-text messages (e.g. stickers)", async ({
+    updateObjects,
+  }) => {
+    await bot.handleUpdate(updateObjects.currentTests.messageStickerNoText);
 
     expect(outgoingRequests).toHaveLength(1);
     const { payload } = outgoingRequests[0];
     expect(isTextPayload(payload)).toBe(true);
     if (!isTextPayload(payload)) throw new Error('not a text payload');
     expect(payload.text).toBe('Hello, Carol! You said: (no text)');
+  });
+});
+
+describe('bot message reaction handler', () => {
+  test('acknowledges newly added emoji reactions', async ({
+    updateObjects,
+  }) => {
+    await bot.handleUpdate(
+      updateObjects.currentTests.messageReactionAddedEmoji,
+    );
+
+    expect(outgoingRequests).toHaveLength(1);
+    const { method, payload } = outgoingRequests[0];
+    expect(method).toBe('sendMessage');
+    expect(isTextPayload(payload)).toBe(true);
+    if (!isTextPayload(payload)) throw new Error('not a text payload');
+    expect(payload.text).toBe(
+      'Test (@testuser) reacted to message #42 with 🔥',
+    );
+  });
+
+  test('acknowledges removed reactions', async ({ updateObjects }) => {
+    await bot.handleUpdate(
+      updateObjects.currentTests.messageReactionRemovedEmoji,
+    );
+
+    expect(outgoingRequests).toHaveLength(1);
+    const { method, payload } = outgoingRequests[0];
+    expect(method).toBe('sendMessage');
+    expect(isTextPayload(payload)).toBe(true);
+    if (!isTextPayload(payload)) throw new Error('not a text payload');
+    expect(payload.text).toBe('Bob removed reaction(s) 👍 from message #99');
+  });
+
+  test('formats custom emoji reactions', async ({ updateObjects }) => {
+    await bot.handleUpdate(
+      updateObjects.currentTests.messageReactionCustomEmoji,
+    );
+
+    expect(outgoingRequests).toHaveLength(1);
+    const { method, payload } = outgoingRequests[0];
+    expect(method).toBe('sendMessage');
+    expect(isTextPayload(payload)).toBe(true);
+    if (!isTextPayload(payload)) throw new Error('not a text payload');
+    expect(payload.text).toBe(
+      'Carol reacted to message #13 with [custom:ce_123]',
+    );
+  });
+});
+
+describe('bot message reaction count handler', () => {
+  test('summarizes anonymous reaction counts for a message', async ({
+    updateObjects,
+  }) => {
+    await bot.handleUpdate(
+      updateObjects.currentTests.messageReactionCountWithReactions,
+    );
+
+    expect(outgoingRequests).toHaveLength(1);
+    const { method, payload } = outgoingRequests[0];
+    expect(method).toBe('sendMessage');
+    expect(isTextPayload(payload)).toBe(true);
+    if (!isTextPayload(payload)) throw new Error('not a text payload');
+    expect(payload.text).toBe(
+      'Anonymous reactions updated for message #321: 🔥 x3, [custom:ce_999] x2',
+    );
+  });
+
+  test('handles reaction-count updates with no active reactions', async ({
+    updateObjects,
+  }) => {
+    await bot.handleUpdate(
+      updateObjects.currentTests.messageReactionCountEmpty,
+    );
+
+    expect(outgoingRequests).toHaveLength(1);
+    const { method, payload } = outgoingRequests[0];
+    expect(method).toBe('sendMessage');
+    expect(isTextPayload(payload)).toBe(true);
+    if (!isTextPayload(payload)) throw new Error('not a text payload');
+    expect(payload.text).toBe(
+      'Anonymous reactions updated for message #322: none',
+    );
+  });
+});
+
+describe('telegram docs fixtures availability', () => {
+  test('loads webhook testing example updates in context', ({
+    updateObjects,
+  }) => {
+    expect(Object.keys(updateObjects.telegramDocs)).toContain(
+      'messageWithText',
+    );
+    expect(Object.keys(updateObjects.telegramDocs)).toContain('callbackQuery');
   });
 });
