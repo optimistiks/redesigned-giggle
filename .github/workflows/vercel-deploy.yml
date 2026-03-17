@@ -72,7 +72,7 @@ jobs:
           echo "preview_url=${preview_url}" >> "$GITHUB_OUTPUT"
 
       - name: Publish preview URL
-        run: echo "Preview URL: ${{ steps.deploy_preview.outputs.preview_url }}" >> "$GITHUB_STEP_SUMMARY"
+        run: 'echo "Preview URL: ${{ steps.deploy_preview.outputs.preview_url }}" >> "$GITHUB_STEP_SUMMARY"'
 
   deploy-production:
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
@@ -124,4 +124,4 @@ jobs:
           echo "production_url=${production_url}" >> "$GITHUB_OUTPUT"
 
       - name: Publish production URL
-        run: echo "Production URL: ${{ steps.deploy_production.outputs.production_url }}" >> "$GITHUB_STEP_SUMMARY"
+        run: 'echo "Production URL: ${{ steps.deploy_production.outputs.production_url }}" >> "$GITHUB_STEP_SUMMARY"'
