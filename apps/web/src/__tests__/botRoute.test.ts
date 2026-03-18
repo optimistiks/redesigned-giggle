@@ -6,7 +6,7 @@ const mocks = vi.hoisted(() => {
     init: vi.fn(async () => {
       mockBot.botInfo = { id: 1 };
     }),
-    handleUpdate: vi.fn(async (_update: unknown) => undefined),
+    handleUpdate: vi.fn(async () => undefined),
   };
 
   return {
