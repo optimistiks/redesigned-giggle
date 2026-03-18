@@ -83,3 +83,8 @@ export function createBot(token: string) {
 
   return bot;
 }
+
+const { BOT_TOKEN: token = '' } = process.env;
+
+// Export a singleton bot instance for serverless webhook handlers.
+export const bot = createBot(token);
