@@ -1,15 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => {
+  let inited = false;
   const mockBot = {
-    botInfo: undefined as { id: number } | undefined,
+    isInited: vi.fn(() => inited),
     init: vi.fn(async () => {
-      mockBot.botInfo = { id: 1 };
+      inited = true;
     }),
     handleUpdate: vi.fn(async () => undefined),
   };
 
   return {
+    getInited: () => inited,
+    setInited: (value: boolean) => {
+      inited = value;
+    },
     mockBot,
     createBot: vi.fn(() => mockBot),
   };
@@ -30,9 +35,10 @@ describe('/api/bot route', () => {
   beforeEach(() => {
     vi.resetModules();
     vi.clearAllMocks();
-    mocks.mockBot.botInfo = undefined;
+    mocks.setInited(false);
+    mocks.mockBot.isInited.mockImplementation(() => mocks.getInited());
     mocks.mockBot.init.mockImplementation(async () => {
-      mocks.mockBot.botInfo = { id: 1 };
+      mocks.setInited(true);
     });
     process.env.BOT_TOKEN = 'test-token';
   });
@@ -64,7 +70,7 @@ describe('/api/bot route', () => {
     mocks.mockBot.init
       .mockRejectedValueOnce(initError)
       .mockImplementationOnce(async () => {
-        mocks.mockBot.botInfo = { id: 1 };
+        mocks.setInited(true);
       });
 
     await expect(POST(createWebhookRequest(firstUpdate))).rejects.toThrow(

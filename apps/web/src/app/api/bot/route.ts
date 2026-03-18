@@ -10,7 +10,7 @@ const bot = createBot(BOT_TOKEN);
 let botInitPromise: Promise<void> | null = null;
 
 async function ensureBotInitialized() {
-  if (bot.botInfo) {
+  if (bot.isInited()) {
     return;
   }
 
