@@ -1,29 +1,20 @@
 /**
  * Bot handler tests.
  *
- * Pattern follows https://github.com/PavloPoliakov/grammy-with-tests:
+ * Pattern:
  *  1. A transformer installed on bot.api.config.use() records every outgoing
  *     Telegram API call and returns a mocked response — no real network traffic.
- *  2. bot.botInfo is set directly so grammy's bot.init() becomes a no-op
- *     (skips the getMe call entirely).
+ *  2. bot.botInfo is set directly so bot.init() does not call the network.
  *  3. Incoming Telegram updates are simulated via bot.handleUpdate().
  *  4. Tests assert on the collected outgoingRequests payloads.
- *
- * References:
- *  - https://grammy.dev/advanced/deployment#testing
- *  - https://grammy.dev/advanced/transformers
- *  - https://core.telegram.org/bots/webhooks#testing-your-bot-with-updates
  */
 
 import { type ApiCallFn } from 'grammy';
+import type { Update } from 'grammy/types';
 import { beforeAll, beforeEach, describe, expect } from 'vitest';
 
 import { createBot } from '@/lib/bot';
 import { test } from './testWithUpdates';
-
-// ---------------------------------------------------------------------------
-// Bot instance shared across all tests (handlers registered once in beforeAll)
-// ---------------------------------------------------------------------------
 
 const bot = createBot('test-token');
 
@@ -36,18 +27,12 @@ const isTextPayload = (p: PayloadType): p is { text: string } => 'text' in p;
 
 let outgoingRequests: { method: string; payload: PayloadType }[] = [];
 
-// ---------------------------------------------------------------------------
-// One-time setup: transformer + bot init
-// ---------------------------------------------------------------------------
-
 beforeAll(async () => {
-  // Intercept all outgoing Bot API calls — record them, return a mock success.
-  bot.api.config.use(async (prev, method, payload) => {
+  bot.api.config.use(async (_prev, method, payload) => {
     outgoingRequests.push({ method, payload });
     return { ok: true, result: true as ResultType };
   });
 
-  // Set botInfo directly so bot.init() below is a no-op (no getMe network call).
   bot.botInfo = {
     id: 42,
     first_name: 'Test Bot',
@@ -60,138 +45,45 @@ beforeAll(async () => {
   await bot.init();
 });
 
-// Reset captured requests before every test.
 beforeEach(() => {
   outgoingRequests = [];
 });
 
-// ---------------------------------------------------------------------------
-// Tests
-// ---------------------------------------------------------------------------
+describe('bot command handlers', () => {
+  test('replies to /start with welcome text', async () => {
+    const startUpdate = {
+      update_id: 1,
+      message: {
+        message_id: 1,
+        date: 1,
+        text: '/start',
+        entities: [{ type: 'bot_command', offset: 0, length: 6 }],
+        chat: { id: 111, type: 'private', first_name: 'Test' },
+        from: { id: 111, is_bot: false, first_name: 'Test' },
+      },
+    } satisfies Update;
 
-describe('bot message handler', () => {
-  test('replies with full name (first + last + @username) and message text', async ({
-    updateObjects,
-  }) => {
-    await bot.handleUpdate(
-      updateObjects.currentTests.messageFullNameAndUsername,
-    );
-
-    expect(outgoingRequests).toHaveLength(1);
-    const { method, payload } = outgoingRequests[0];
-    expect(method).toBe('sendMessage');
-    expect(isTextPayload(payload)).toBe(true);
-    if (!isTextPayload(payload)) throw new Error('not a text payload');
-    expect(payload.text).toBe(
-      'Hello, Test Lastname (@testuser)! You said: Hello, world!',
-    );
-  });
-
-  test('replies with first name only when sender has no last name or username', async ({
-    updateObjects,
-  }) => {
-    await bot.handleUpdate(updateObjects.currentTests.messageFirstNameOnly);
-
-    expect(outgoingRequests).toHaveLength(1);
-    const { payload } = outgoingRequests[0];
-    expect(isTextPayload(payload)).toBe(true);
-    if (!isTextPayload(payload)) throw new Error('not a text payload');
-    expect(payload.text).toBe('Hello, Bob! You said: Hi');
-  });
-
-  test("replies with '(no text)' for non-text messages (e.g. stickers)", async ({
-    updateObjects,
-  }) => {
-    await bot.handleUpdate(updateObjects.currentTests.messageStickerNoText);
-
-    expect(outgoingRequests).toHaveLength(1);
-    const { payload } = outgoingRequests[0];
-    expect(isTextPayload(payload)).toBe(true);
-    if (!isTextPayload(payload)) throw new Error('not a text payload');
-    expect(payload.text).toBe('Hello, Carol! You said: (no text)');
-  });
-});
-
-describe('bot message reaction handler', () => {
-  test('acknowledges newly added emoji reactions', async ({
-    updateObjects,
-  }) => {
-    await bot.handleUpdate(
-      updateObjects.currentTests.messageReactionAddedEmoji,
-    );
+    await bot.handleUpdate(startUpdate);
 
     expect(outgoingRequests).toHaveLength(1);
     const { method, payload } = outgoingRequests[0];
     expect(method).toBe('sendMessage');
     expect(isTextPayload(payload)).toBe(true);
     if (!isTextPayload(payload)) throw new Error('not a text payload');
-    expect(payload.text).toBe(
-      'Test (@testuser) reacted to message #42 with 🔥',
-    );
+    expect(payload.text).toBe('Welcome! Up and running.');
   });
 
-  test('acknowledges removed reactions', async ({ updateObjects }) => {
-    await bot.handleUpdate(
-      updateObjects.currentTests.messageReactionRemovedEmoji,
-    );
-
-    expect(outgoingRequests).toHaveLength(1);
-    const { method, payload } = outgoingRequests[0];
-    expect(method).toBe('sendMessage');
-    expect(isTextPayload(payload)).toBe(true);
-    if (!isTextPayload(payload)) throw new Error('not a text payload');
-    expect(payload.text).toBe('Bob removed reaction(s) 👍 from message #99');
-  });
-
-  test('formats custom emoji reactions', async ({ updateObjects }) => {
-    await bot.handleUpdate(
-      updateObjects.currentTests.messageReactionCustomEmoji,
-    );
-
-    expect(outgoingRequests).toHaveLength(1);
-    const { method, payload } = outgoingRequests[0];
-    expect(method).toBe('sendMessage');
-    expect(isTextPayload(payload)).toBe(true);
-    if (!isTextPayload(payload)) throw new Error('not a text payload');
-    expect(payload.text).toBe(
-      'Carol reacted to message #13 with [custom:ce_123]',
-    );
-  });
-});
-
-describe('bot message reaction count handler', () => {
-  test('summarizes anonymous reaction counts for a message', async ({
+  test('replies to regular messages with generic text', async ({
     updateObjects,
   }) => {
-    await bot.handleUpdate(
-      updateObjects.currentTests.messageReactionCountWithReactions,
-    );
+    await bot.handleUpdate(updateObjects.currentTests.messageFullNameAndUsername);
 
     expect(outgoingRequests).toHaveLength(1);
     const { method, payload } = outgoingRequests[0];
     expect(method).toBe('sendMessage');
     expect(isTextPayload(payload)).toBe(true);
     if (!isTextPayload(payload)) throw new Error('not a text payload');
-    expect(payload.text).toBe(
-      'Anonymous reactions updated for message #321: 🔥 x3, [custom:ce_999] x2',
-    );
-  });
-
-  test('handles reaction-count updates with no active reactions', async ({
-    updateObjects,
-  }) => {
-    await bot.handleUpdate(
-      updateObjects.currentTests.messageReactionCountEmpty,
-    );
-
-    expect(outgoingRequests).toHaveLength(1);
-    const { method, payload } = outgoingRequests[0];
-    expect(method).toBe('sendMessage');
-    expect(isTextPayload(payload)).toBe(true);
-    if (!isTextPayload(payload)) throw new Error('not a text payload');
-    expect(payload.text).toBe(
-      'Anonymous reactions updated for message #322: none',
-    );
+    expect(payload.text).toBe('Got another message!');
   });
 });
 

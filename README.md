@@ -42,6 +42,19 @@ pnpm run {script}
 # Example: pnpm run build
 ```
 
+### Enable grammY debug logs
+
+```bash
+export DEBUG="grammy*"
+pnpm run dev
+```
+
+or run:
+
+```bash
+pnpm run dev:grammy-debug
+```
+
 ## Create Bot and Mini App
 
 Before you start, make sure you have already created a Telegram Bot. Here is
