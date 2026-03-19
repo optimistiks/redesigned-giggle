@@ -1,23 +1,45 @@
 import { Bot } from 'grammy';
 
+function formatUserName(user: {
+  first_name: string;
+  last_name?: string;
+  username?: string;
+}) {
+  return `${user.first_name}${user.last_name ? ` ${user.last_name}` : ''}${user.username ? ` (@${user.username})` : ''}`;
+}
+
+function formatActorName(
+  user:
+    | {
+        first_name: string;
+        last_name?: string;
+        username?: string;
+      }
+    | undefined,
+  fallback = 'Someone',
+) {
+  return user ? formatUserName(user) : fallback;
+}
+
 export function createBot(token: string) {
   const bot = new Bot(token);
 
   bot.on('message', async (ctx) => {
+    console.log('[bot:event] message', ctx.update.message);
     const { from } = ctx;
-    const name = from
-      ? `${from.first_name}${from.last_name ? ` ${from.last_name}` : ''}${from.username ? ` (@${from.username})` : ''}`
-      : 'unknown';
+    const name = from ? formatUserName(from) : 'unknown';
     await ctx.reply(
       `Hello, ${name}! You said: ${ctx.message.text ?? '(no text)'}`,
     );
   });
 
   bot.on('message_reaction', async (ctx) => {
+    console.log('[bot:event] message_reaction', ctx.update.message_reaction);
     const reactionUpdate = ctx.update.message_reaction;
-    const actor = reactionUpdate.user
-      ? `${reactionUpdate.user.first_name}${reactionUpdate.user.last_name ? ` ${reactionUpdate.user.last_name}` : ''}${reactionUpdate.user.username ? ` (@${reactionUpdate.user.username})` : ''}`
-      : reactionUpdate.actor_chat?.title || 'Someone';
+    const actor = formatActorName(
+      reactionUpdate.user,
+      reactionUpdate.actor_chat?.title || 'Someone',
+    );
     const oldReactions = reactionUpdate.old_reaction.map((reaction) => {
       if (reaction.type === 'emoji' && reaction.emoji) {
         return reaction.emoji;
@@ -56,6 +78,10 @@ export function createBot(token: string) {
   });
 
   bot.on('message_reaction_count', async (ctx) => {
+    console.log(
+      '[bot:event] message_reaction_count',
+      ctx.update.message_reaction_count,
+    );
     const reactionCountUpdate = ctx.update.message_reaction_count;
     const summary =
       reactionCountUpdate.reactions.length > 0
@@ -78,6 +104,26 @@ export function createBot(token: string) {
     await ctx.api.sendMessage(
       reactionCountUpdate.chat.id,
       `Anonymous reactions updated for message #${reactionCountUpdate.message_id}: ${summary}`,
+    );
+  });
+
+  bot.on('edited_message', async (ctx) => {
+    console.log('[bot:event] edited_message', ctx.update.edited_message);
+    const editedMessage = ctx.update.edited_message;
+    const actor = formatActorName(editedMessage.from, 'Someone');
+    await ctx.api.sendMessage(
+      editedMessage.chat.id,
+      `${actor} edited message #${editedMessage.message_id}: ${editedMessage.text ?? '(no text)'}`,
+    );
+  });
+
+  bot.on('my_chat_member', async (ctx) => {
+    console.log('[bot:event] my_chat_member', ctx.update.my_chat_member);
+    const chatMemberUpdate = ctx.update.my_chat_member;
+    const actor = formatActorName(chatMemberUpdate.from);
+    await ctx.api.sendMessage(
+      chatMemberUpdate.chat.id,
+      `${actor} changed bot chat-member status: ${chatMemberUpdate.old_chat_member.status} -> ${chatMemberUpdate.new_chat_member.status}`,
     );
   });
 

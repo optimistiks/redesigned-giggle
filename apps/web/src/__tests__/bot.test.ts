@@ -16,7 +16,7 @@
  */
 
 import { type ApiCallFn } from 'grammy';
-import { beforeAll, beforeEach, describe, expect } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, vi } from 'vitest';
 
 import { createBot } from '@/lib/bot';
 import { test } from './testWithUpdates';
@@ -35,6 +35,7 @@ type PayloadType = Params[1];
 const isTextPayload = (p: PayloadType): p is { text: string } => 'text' in p;
 
 let outgoingRequests: { method: string; payload: PayloadType }[] = [];
+let consoleLogSpy: ReturnType<typeof vi.spyOn>;
 
 // ---------------------------------------------------------------------------
 // One-time setup: transformer + bot init
@@ -63,6 +64,11 @@ beforeAll(async () => {
 // Reset captured requests before every test.
 beforeEach(() => {
   outgoingRequests = [];
+  consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+});
+
+afterEach(() => {
+  consoleLogSpy.mockRestore();
 });
 
 // ---------------------------------------------------------------------------
@@ -191,6 +197,80 @@ describe('bot message reaction count handler', () => {
     if (!isTextPayload(payload)) throw new Error('not a text payload');
     expect(payload.text).toBe(
       'Anonymous reactions updated for message #322: none',
+    );
+  });
+});
+
+describe('bot edited message handler', () => {
+  test('acknowledges edited message events', async ({ updateObjects }) => {
+    await bot.handleUpdate(updateObjects.telegramDocs.editedMessage);
+
+    expect(outgoingRequests).toHaveLength(1);
+    const { method, payload } = outgoingRequests[0];
+    expect(method).toBe('sendMessage');
+    expect(isTextPayload(payload)).toBe(true);
+    if (!isTextPayload(payload)) throw new Error('not a text payload');
+    expect(payload.text).toBe(
+      'Test Firstname Test Lastname (@Testusername) edited message #1365: Edited text',
+    );
+  });
+});
+
+describe('bot my_chat_member handler', () => {
+  test('acknowledges my_chat_member status changes', async ({ updateObjects }) => {
+    await bot.handleUpdate(updateObjects.currentTests.myChatMemberStatusChanged);
+
+    expect(outgoingRequests).toHaveLength(1);
+    const { method, payload } = outgoingRequests[0];
+    expect(method).toBe('sendMessage');
+    expect(isTextPayload(payload)).toBe(true);
+    if (!isTextPayload(payload)) throw new Error('not a text payload');
+    expect(payload.text).toBe(
+      'Admin (@adminuser) changed bot chat-member status: member -> administrator',
+    );
+  });
+});
+
+describe('bot event logging', () => {
+  test('logs message events', async ({ updateObjects }) => {
+    await bot.handleUpdate(updateObjects.currentTests.messageFirstNameOnly);
+    expect(consoleLogSpy).toHaveBeenCalledWith(
+      '[bot:event] message',
+      expect.objectContaining({ message_id: expect.any(Number) }),
+    );
+  });
+
+  test('logs message_reaction events', async ({ updateObjects }) => {
+    await bot.handleUpdate(updateObjects.currentTests.messageReactionAddedEmoji);
+    expect(consoleLogSpy).toHaveBeenCalledWith(
+      '[bot:event] message_reaction',
+      expect.objectContaining({ message_id: expect.any(Number) }),
+    );
+  });
+
+  test('logs message_reaction_count events', async ({ updateObjects }) => {
+    await bot.handleUpdate(
+      updateObjects.currentTests.messageReactionCountWithReactions,
+    );
+    expect(consoleLogSpy).toHaveBeenCalledWith(
+      '[bot:event] message_reaction_count',
+      expect.objectContaining({ message_id: expect.any(Number) }),
+    );
+  });
+
+  test('logs edited_message events', async ({ updateObjects }) => {
+    await bot.handleUpdate(updateObjects.telegramDocs.editedMessage);
+    expect(consoleLogSpy).toHaveBeenCalledWith(
+      '[bot:event] edited_message',
+      expect.objectContaining({ message_id: expect.any(Number) }),
+    );
+  });
+
+  test('logs my_chat_member events', async ({ updateObjects }) => {
+    await bot.handleUpdate(updateObjects.currentTests.myChatMemberStatusChanged);
+    expect(consoleLogSpy).toHaveBeenCalledWith(
+      '[bot:event] my_chat_member',
+      expect.objectContaining({ date: expect.any(Number) }),
     );
   });
 });
