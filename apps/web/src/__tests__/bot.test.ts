@@ -217,8 +217,12 @@ describe('bot edited message handler', () => {
 });
 
 describe('bot my_chat_member handler', () => {
-  test('acknowledges my_chat_member status changes', async ({ updateObjects }) => {
-    await bot.handleUpdate(updateObjects.currentTests.myChatMemberStatusChanged);
+  test('acknowledges my_chat_member status changes', async ({
+    updateObjects,
+  }) => {
+    await bot.handleUpdate(
+      updateObjects.currentTests.myChatMemberStatusChanged,
+    );
 
     expect(outgoingRequests).toHaveLength(1);
     const { method, payload } = outgoingRequests[0];
@@ -241,7 +245,9 @@ describe('bot event logging', () => {
   });
 
   test('logs message_reaction events', async ({ updateObjects }) => {
-    await bot.handleUpdate(updateObjects.currentTests.messageReactionAddedEmoji);
+    await bot.handleUpdate(
+      updateObjects.currentTests.messageReactionAddedEmoji,
+    );
     expect(consoleLogSpy).toHaveBeenCalledWith(
       '[bot:event] message_reaction',
       expect.objectContaining({ message_id: expect.any(Number) }),
@@ -267,7 +273,9 @@ describe('bot event logging', () => {
   });
 
   test('logs my_chat_member events', async ({ updateObjects }) => {
-    await bot.handleUpdate(updateObjects.currentTests.myChatMemberStatusChanged);
+    await bot.handleUpdate(
+      updateObjects.currentTests.myChatMemberStatusChanged,
+    );
     expect(consoleLogSpy).toHaveBeenCalledWith(
       '[bot:event] my_chat_member',
       expect.objectContaining({ date: expect.any(Number) }),
