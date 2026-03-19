@@ -14,7 +14,6 @@
     "test": "turbo run test",
     "test:e2e": "turbo run test:e2e",
     "format": "turbo run format",
-    "format:fix": "turbo run format",
     "format:check": "turbo run format:check"
   },
   "devDependencies": {
