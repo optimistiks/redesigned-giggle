@@ -14,7 +14,7 @@ This is a **Telegram Mini Apps** template built with **Next.js 16**, **TypeScrip
 
 - **Node.js 24** is required (`"engines": { "node": "24.x" }` in root `package.json`). The update script runs `nvm use 24` to activate it.
 - All scripts (`dev`, `build`, `start`, `lint`, `test`, `test:e2e`, `format`, `format:check`) are run from the workspace root and dispatched via Turborepo.
-- **BOT_TOKEN required**: The `/api/bot` route (grammy Telegram bot webhook) throws at module load if `BOT_TOKEN` is unset. This is provided as an environment secret and is available in all environments.
+- **Environment variables**: `apps/web/.env.local` is pulled from Vercel by the update script (`vercel env pull`). This provides `BOT_TOKEN` and other secrets. The `/api/bot` route throws at module load if `BOT_TOKEN` is unset.
 - `pnpm run dev` starts the dev server on port 3000. The Telegram SDK environment is automatically mocked in the browser so no Telegram client is needed for local development.
 - **Unit tests**: `pnpm run test` runs Vitest (`vitest run` in `apps/web/`). See `.agents/skills/writing-tests.md` for conventions.
 - **E2E tests**: `pnpm run test:e2e` runs Playwright (Chromium only). Playwright auto-starts the dev server via its `webServer` config. Chromium is pre-installed by the update script (`pnpm --filter web exec playwright install chromium`).
