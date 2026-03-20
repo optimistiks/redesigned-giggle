@@ -1,15 +1,29 @@
 {
   "$schema": "https://turborepo.dev/schema.json",
-  "globalEnv": ["BOT_TOKEN", "BOT_WEBHOOK_SECRET"],
-  "globalDependencies": ["apps/web/.env.local"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**"]
+      "outputs": [".next/**", "!.next/cache/**"],
+      "env": ["BOT_TOKEN", "BOT_WEBHOOK_SECRET"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        ".env.production.local",
+        ".env.local",
+        ".env.production",
+        ".env"
+      ]
     },
     "dev": {
       "persistent": true,
-      "cache": false
+      "cache": false,
+      "env": ["BOT_TOKEN", "BOT_WEBHOOK_SECRET"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        ".env.development.local",
+        ".env.local",
+        ".env.development",
+        ".env"
+      ]
     },
     "start": {
       "persistent": true,
@@ -25,6 +39,7 @@
       "cache": false
     },
     "test": {
+      "env": ["BOT_TOKEN", "BOT_WEBHOOK_SECRET"],
       "cache": false
     },
     "test:e2e": {
