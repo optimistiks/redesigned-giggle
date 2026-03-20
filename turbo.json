@@ -16,7 +16,6 @@
     "dev": {
       "persistent": true,
       "cache": false,
-      "env": ["BOT_TOKEN", "BOT_WEBHOOK_SECRET"],
       "inputs": [
         "$TURBO_DEFAULT$",
         ".env.development.local",
