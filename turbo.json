@@ -1,6 +1,7 @@
 {
   "$schema": "https://turborepo.dev/schema.json",
-  "globalEnv": ["BOT_TOKEN"],
+  "globalEnv": ["BOT_TOKEN", "BOT_WEBHOOK_SECRET", "VERCEL_OIDC_TOKEN"],
+  "globalDependencies": ["apps/web/.env", "apps/web/.env.local"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
