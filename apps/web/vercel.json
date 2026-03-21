@@ -1,0 +1,4 @@
+{
+  "framework": "nextjs",
+  "buildCommand": "pnpm exec tsx scripts/build.ts && next build"
+}
