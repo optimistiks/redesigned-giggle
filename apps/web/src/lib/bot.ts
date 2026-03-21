@@ -1,4 +1,5 @@
 import { Bot } from 'grammy';
+import { env } from '@/lib/env';
 
 function formatUserName(user: {
   first_name: string;
@@ -130,11 +131,5 @@ export function createBot(token: string) {
   return bot;
 }
 
-const { BOT_TOKEN: token } = process.env;
-
-if (!token) {
-  throw new Error('BOT_TOKEN environment variable is not set');
-}
-
 // Export a singleton bot instance for serverless webhook handlers.
-export const bot = createBot(token);
+export const bot = createBot(env.BOT_TOKEN);
