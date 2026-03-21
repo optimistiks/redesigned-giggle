@@ -13,7 +13,7 @@ async function main() {
 
   if (!webhook) {
     console.warn(
-      '[scripts/build.ts] Skipping setWebhook: set WEBHOOK or deploy with VERCEL_URL.',
+      '[scripts/build.mts] Skipping setWebhook: set WEBHOOK or deploy with VERCEL_URL.',
     );
     return;
   }
