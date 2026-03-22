@@ -63,4 +63,4 @@ jobs:
       - name: 'notify vercel'
         uses: 'vercel/repository-dispatch/actions/status@v1'
         with:
-          name: Vercel - redesigned-giggle-web: ci
+          name: 'Vercel - redesigned-giggle-web: ci'
