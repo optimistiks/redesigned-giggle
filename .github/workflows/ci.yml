@@ -10,6 +10,11 @@ jobs:
     env:
       CI: "true"
     steps:
+      - name: 'notify vercel'
+        uses: 'vercel/repository-dispatch/actions/status@v1'
+        with:
+          name: 'Vercel - redesigned-giggle-web: ci'
+
       - name: Checkout repository
         uses: actions/checkout@v6
 
@@ -59,8 +64,3 @@ jobs:
 
       - name: Run e2e tests
         run: pnpm run test:e2e
-
-      - name: 'notify vercel'
-        uses: 'vercel/repository-dispatch/actions/status@v1'
-        with:
-          name: 'Vercel - redesigned-giggle-web: ci'
