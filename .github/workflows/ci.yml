@@ -36,7 +36,7 @@ jobs:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: vercel env pull .env.local --environment production --yes
+        run: vercel env pull .env.local --environment production --yes --non-interactive --token "$VERCEL_TOKEN"
 
       - name: Run format
         run: pnpm run format && git diff --exit-code
