@@ -20,6 +20,7 @@ async function main() {
   });
 
   const info = await bot.api.getWebhookInfo();
+  console.log(info);
 
   const sameUrl = info.url === webhookUrl;
   const sameUpdates =
