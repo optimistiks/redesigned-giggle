@@ -25,9 +25,7 @@ This is a **Telegram Mini Apps** template built with **Next.js 16**, **TypeScrip
 
 ### Conventional commits
 
-- Humans can use **`pnpm commit`** (Commitizen / `git-cz`) for an interactive prompt.
-- **Agents** should not rely on that flow (it is interactive). Use **`git commit`** with a message that follows [Conventional Commits](https://www.conventionalcommits.org/): e.g. `feat(web): add loading state`, `fix: correct webhook validation`, `chore: update dependencies`. Use `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `ci`, `build`, etc., with an optional scope in parentheses. For breaking changes, add a footer `BREAKING CHANGE: description` or use `feat!:` / `fix!:`.
-- See **`.agents/skills/conventional-commit/SKILL.md`** for fuller guidance.
+- Humans: **`pnpm commit`** (interactive). Agents: use **`git commit`** with conventional messages—follow **`.agents/skills/conventional-commit/SKILL.md`**.
 
 ### Changesets
 
