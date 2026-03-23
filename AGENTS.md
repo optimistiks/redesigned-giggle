@@ -12,12 +12,13 @@ This is a **Telegram Mini Apps** template built with **Next.js 16**, **TypeScrip
 
 ### Build / Dev / Test
 
-- **Node.js 24** is required (`"engines": { "node": "24.x" }` in root `package.json`). The update script runs `nvm use 24` to activate it.
+- **Node.js 24** is required (`"engines": { "node": "24.x" }`). Installed as the nvm default by the update script — future agents get it automatically.
+- **pnpm** is managed via **corepack** (reads `"packageManager": "pnpm@10.32.0"` from root `package.json`). No global pnpm install needed.
 - All scripts (`dev`, `build`, `start`, `lint`, `test`, `test:e2e`, `format`, `format:check`) are run from the workspace root and dispatched via Turborepo.
-- **Environment variables**: `apps/web/.env.local` is pulled from Vercel by the update script (`vercel env pull`). This provides `BOT_TOKEN` and other secrets. The `/api/bot` route throws at module load if `BOT_TOKEN` is unset.
+- **Environment variables**: The update script runs `vercel env pull apps/web/.env.local` using `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID` secrets (no `vercel link` needed). It also copies to `.env.test` for Vitest `--mode test`. The `/api/bot` route throws at module load if `BOT_TOKEN` is unset.
 - `pnpm run dev` starts the dev server on port 3000. The Telegram SDK environment is automatically mocked in the browser so no Telegram client is needed for local development.
-- **Unit tests**: `pnpm run test` runs Vitest (`vitest run` in `apps/web/`). See `.agents/skills/writing-tests.md` for conventions.
-- **E2E tests**: `pnpm run test:e2e` runs Playwright (Chromium only). Playwright auto-starts the dev server via its `webServer` config. Chromium is pre-installed by the update script (`pnpm --filter web exec playwright install chromium`).
+- **Unit tests**: `pnpm run test` runs Vitest (`vitest run --mode test` in `apps/web/`). See `.agents/skills/writing-tests.md` for conventions.
+- **E2E tests**: `pnpm run test:e2e` runs Playwright (Chromium only). Playwright auto-starts the dev server via its `webServer` config. Chromium is pre-installed by the update script.
 - **Lint**: `pnpm run lint` runs ESLint 10 with flat config (`apps/web/eslint.config.mjs`).
 - **Format**: `pnpm run format:check` / `pnpm run format` runs Prettier.
 - The Next.js app lives in `apps/web/`; workspace packages are discovered via `pnpm-workspace.yaml`.
@@ -27,3 +28,6 @@ This is a **Telegram Mini Apps** template built with **Next.js 16**, **TypeScrip
 | Skill file | When to use |
 |------------|-------------|
 | `.agents/skills/writing-tests.md` | Writing or modifying any automated test in this repository |
+| `.agents/skills/vercel-cli-with-tokens/SKILL.md` | Deploying or managing Vercel projects with token-based auth |
+| `.agents/skills/turborepo/SKILL.md` | Working with Turborepo configuration or pipelines |
+| `.agents/skills/find-skills/SKILL.md` | Discovering available agent skills |
