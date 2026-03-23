@@ -23,6 +23,19 @@ This is a **Telegram Mini Apps** template built with **Next.js 16**, **TypeScrip
 - **Format**: `pnpm run format:check` / `pnpm run format` runs Prettier.
 - The Next.js app lives in `apps/web/`; workspace packages are discovered via `pnpm-workspace.yaml`.
 
+### Conventional commits
+
+- Humans can use **`pnpm commit`** (Commitizen / `git-cz`) for an interactive prompt.
+- **Agents** should not rely on that flow (it is interactive). Use **`git commit`** with a message that follows [Conventional Commits](https://www.conventionalcommits.org/): e.g. `feat(web): add loading state`, `fix: correct webhook validation`, `chore: update dependencies`. Use `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `ci`, `build`, etc., with an optional scope in parentheses. For breaking changes, add a footer `BREAKING CHANGE: description` or use `feat!:` / `fix!:`.
+- See **`.agents/skills/conventional-commit/SKILL.md`** for fuller guidance.
+
+### Changesets
+
+- This repo uses [**Changesets**](https://github.com/changesets/changesets) for release notes and semver bumps on **`web`** (`apps/web/`).
+- After changes that should appear in the app changelog or trigger a version bump, run **`pnpm changeset`** from the repo root and complete the prompts, **or** add a new markdown file under **`.changeset/`** with the usual front matter (package name + bump type) and a summary body—same as Changesets would generate.
+- **Accumulate** changesets on the branch; they remain until release.
+- **Do not** run **`pnpm changeset version`**, **`pnpm version-packages`**, or otherwise bump versions or rewrite **`apps/web/CHANGELOG.md`** unless the user **explicitly** asks for a version bump or release. Maintainers trigger that when ready.
+
 ## Skills
 
 | Skill file | When to use |
@@ -31,3 +44,4 @@ This is a **Telegram Mini Apps** template built with **Next.js 16**, **TypeScrip
 | `.agents/skills/vercel-cli-with-tokens/SKILL.md` | Deploying or managing Vercel projects with token-based auth |
 | `.agents/skills/turborepo/SKILL.md` | Working with Turborepo configuration or pipelines |
 | `.agents/skills/find-skills/SKILL.md` | Discovering available agent skills |
+| `.agents/skills/conventional-commit/SKILL.md` | Conventional commit message format and examples |
