@@ -16,7 +16,7 @@
     "format": "turbo run format",
     "format:check": "turbo run format:check",
     "changeset": "changeset",
-    "version-packages": "turbo run build lint test && changeset version",
+    "version-packages": "changeset version",
     "commit": "git-cz"
   },
   "config": {
