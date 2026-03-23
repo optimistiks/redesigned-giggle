@@ -14,9 +14,20 @@
     "test": "turbo run test",
     "test:e2e": "turbo run test:e2e",
     "format": "turbo run format",
-    "format:check": "turbo run format:check"
+    "format:check": "turbo run format:check",
+    "changeset": "changeset",
+    "version-packages": "turbo run build lint test && changeset version",
+    "commit": "git-cz"
+  },
+  "config": {
+    "commitizen": {
+      "path": "cz-conventional-changelog"
+    }
   },
   "devDependencies": {
+    "@changesets/cli": "^2.30.0",
+    "commitizen": "^4.3.1",
+    "cz-conventional-changelog": "^3.3.0",
     "prettier": "^3.8.1",
     "turbo": "latest"
   },
