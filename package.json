@@ -16,7 +16,6 @@
     "format": "turbo run format",
     "format:check": "turbo run format:check",
     "changeset": "changeset",
-    "changeset:from-commits": "changeset-conventional",
     "version-packages": "turbo run build lint test && changeset version",
     "commit": "git-cz"
   },
@@ -27,7 +26,6 @@
   },
   "devDependencies": {
     "@changesets/cli": "^2.30.0",
-    "changeset-conventional-commits": "^1.0.3",
     "commitizen": "^4.3.1",
     "cz-conventional-changelog": "^3.3.0",
     "prettier": "^3.8.1",
