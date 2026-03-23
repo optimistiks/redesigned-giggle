@@ -28,6 +28,10 @@ async function main() {
 
   if (sameUrl && sameUpdates) {
     console.log('Webhook set and verified via getWebhookInfo.');
+  } else {
+    throw new Error(
+      'getWebhookInfo did not match the configured webhook URL or allowed_updates.',
+    );
   }
 }
 
