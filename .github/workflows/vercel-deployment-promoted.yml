@@ -6,13 +6,39 @@ on:
       - vercel.deployment.promoted
 
 jobs:
-  log:
+  set-webhook:
     runs-on: ubuntu-latest
+    env:
+      CI: "true"
     steps:
-      - name: Log Vercel promotion event
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.32.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Vercel CLI
+        run: npm install -g vercel@latest
+
+      - name: Pull Vercel production environment
+        working-directory: apps/web
         env:
-          EVENT_JSON: ${{ toJson(github.event) }}
-        run: |
-          echo "Received repository_dispatch: vercel.deployment.promoted"
-          echo "Full github.event payload:"
-          echo "$EVENT_JSON"
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: vercel env pull .env.production.local --environment production --yes --non-interactive --token "$VERCEL_TOKEN"
+
+      - name: Set Telegram webhook
+        working-directory: apps/web
+        run: pnpm dlx tsx --env-file=.env.production.local ./scripts/set-webhook.ts ${{ github.event.repository.homepage }}/api/bot
