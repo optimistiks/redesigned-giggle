@@ -41,8 +41,4 @@ jobs:
 
       - name: Set Telegram webhook
         working-directory: apps/web
-        env:
-          REPO_HOMEPAGE: ${{ github.event.repository.homepage }}
-        run: |
-          base="${REPO_HOMEPAGE%/}"
-          pnpm dlx tsx --env-file=.env.production.local ./scripts/set-webhook.ts "${base}/api/bot"
+        run: pnpm dlx tsx --env-file=.env.production.local ./scripts/set-webhook.ts ${{ github.event.repository.homepage }}/api/bot
