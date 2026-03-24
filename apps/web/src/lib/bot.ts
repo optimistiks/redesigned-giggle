@@ -1,4 +1,7 @@
 import { Bot } from 'grammy';
+
+import { db } from '@/lib/db';
+import { insertIncomingTelegramMessage } from '@/lib/db/insert-incoming-telegram-message';
 import { env } from '@/lib/env';
 
 function formatUserName(user: {
@@ -27,6 +30,13 @@ export function createBot(token: string) {
 
   bot.on('message', async (ctx) => {
     console.log('[bot:event] message', ctx.update.message);
+    const msg = ctx.message;
+    await insertIncomingTelegramMessage(db, {
+      userId: msg.from ? BigInt(msg.from.id) : null,
+      chatId: BigInt(msg.chat.id),
+      messageId: msg.message_id,
+      messageAt: new Date(msg.date * 1000),
+    });
     const { from } = ctx;
     const name = from ? formatUserName(from) : 'unknown';
     await ctx.reply(

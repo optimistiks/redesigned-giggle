@@ -19,6 +19,7 @@ import { type ApiCallFn } from 'grammy';
 import { afterEach, beforeAll, beforeEach, describe, expect, vi } from 'vitest';
 
 import { createBot } from '@/lib/bot';
+import * as incomingMessage from '@/lib/db/insert-incoming-telegram-message';
 import { test } from './testWithUpdates';
 
 // ---------------------------------------------------------------------------
@@ -42,6 +43,10 @@ let consoleLogSpy: ReturnType<typeof vi.spyOn>;
 // ---------------------------------------------------------------------------
 
 beforeAll(async () => {
+  vi.spyOn(incomingMessage, 'insertIncomingTelegramMessage').mockResolvedValue(
+    undefined,
+  );
+
   // Intercept all outgoing Bot API calls — record them, return a mock success.
   bot.api.config.use(async (prev, method, payload) => {
     outgoingRequests.push({ method, payload });
