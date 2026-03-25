@@ -1,11 +1,16 @@
-import { bot } from '@/lib/bot';
-import { env } from '@/lib/env';
+import { Bot } from 'grammy';
 
 async function main() {
   const webhookUrl = process.argv[2];
   if (!webhookUrl) {
     throw new Error('Webhook URL is required as the first CLI argument.');
   }
+
+  if (!process.env.BOT_TOKEN || !process.env.BOT_WEBHOOK_SECRET) {
+    throw new Error('BOT_TOKEN and BOT_WEBHOOK_SECRET must be set.');
+  }
+
+  const bot = new Bot(process.env.BOT_TOKEN);
 
   const allowedUpdates = [
     'message',
@@ -15,7 +20,7 @@ async function main() {
   ] as const;
 
   await bot.api.setWebhook(webhookUrl, {
-    secret_token: env.BOT_WEBHOOK_SECRET,
+    secret_token: process.env.BOT_WEBHOOK_SECRET,
     allowed_updates: [...allowedUpdates],
   });
 
