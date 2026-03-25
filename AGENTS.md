@@ -2,7 +2,7 @@
 
 ## Cursor Cloud specific instructions
 
-This is a **Telegram Mini Apps** template built with **Next.js 16**, **TypeScript**, **pnpm**, and **Turborepo**. It is a frontend-only app with no database or backend services. The repository is structured as a Turborepo monorepo with the Next.js app located in `apps/web/`.
+This is a **Telegram Mini Apps** template built with **Next.js 16**, **TypeScript**, **pnpm**, and **Turborepo**. The repository is structured as a Turborepo monorepo with the Next.js app located in `apps/web/`. It uses **Neon Postgres** (serverless) via **Drizzle ORM** for persistence and **grammY** for the Telegram bot webhook.
 
 ### Services
 
