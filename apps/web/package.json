@@ -23,7 +23,7 @@
     "drizzle-orm": "^0.45.1",
     "eruda": "^3.4.3",
     "grammy": "^1.41.1",
-    "next": "^16.1.6",
+    "next": "^16.2.1",
     "next-intl": "^4.8.3",
     "normalize.css": "^8.0.1",
     "react": "^19.2.4",
@@ -32,20 +32,20 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.4.1",
+    "@electric-sql/pglite": "^0.4.2",
     "@playwright/test": "^1.58.2",
-    "@tailwindcss/postcss": "^4.2.1",
+    "@tailwindcss/postcss": "^4.2.2",
     "@types/node": "^25",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "drizzle-kit": "^0.31.10",
-    "eslint": "^10",
-    "eslint-config-next": "^16.1.6",
+    "eslint": "^10.1.0",
+    "eslint-config-next": "^16.2.1",
     "eslint-config-prettier": "^10.1.8",
     "postcss": "^8.5.8",
-    "tailwindcss": "^4.2.1",
-    "typescript": "^5.9.3",
-    "vite": "^8.0.0",
-    "vitest": "^4.1.0"
+    "tailwindcss": "^4.2.2",
+    "typescript": "^6.0.2",
+    "vite": "^8.0.2",
+    "vitest": "^4.1.1"
   }
 }
