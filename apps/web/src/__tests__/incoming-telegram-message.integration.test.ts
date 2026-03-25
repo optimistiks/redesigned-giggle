@@ -1,29 +1,12 @@
-import { resolve } from 'path';
-import { PGlite } from '@electric-sql/pglite';
 import { eq } from 'drizzle-orm';
-import { drizzle } from 'drizzle-orm/pglite';
-import type { PgliteDatabase } from 'drizzle-orm/pglite';
-import { migrate } from 'drizzle-orm/pglite/migrator';
-import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test } from 'vitest';
 
-import { insertIncomingTelegramMessage } from '@/lib/db/insert-incoming-telegram-message';
-import * as schema from '@/lib/db/schema';
-import { incomingTelegramMessages } from '@/lib/db/schema';
+import { insertIncomingTelegramMessage } from '@/features/insert-incoming-telegram-message/insert-incoming-telegram-message';
+import { db, incomingTelegramMessages } from '@/lib/db';
 
-describe('insertIncomingTelegramMessage (PGlite)', () => {
-  let client: PGlite;
-  let db: PgliteDatabase<typeof schema>;
-
-  beforeAll(async () => {
-    client = new PGlite();
-    db = drizzle({ client, schema });
-    await migrate(db, {
-      migrationsFolder: resolve(__dirname, '../../drizzle'),
-    });
-  });
-
-  afterAll(async () => {
-    await client.close();
+describe('insertIncomingTelegramMessage', () => {
+  afterEach(async () => {
+    await db.delete(incomingTelegramMessages);
   });
 
   test('persists user id, chat id, message id, and message time', async () => {
@@ -32,7 +15,7 @@ describe('insertIncomingTelegramMessage (PGlite)', () => {
     const messageId = 333;
     const messageAt = new Date('2025-03-24T12:00:00.000Z');
 
-    await insertIncomingTelegramMessage(db, {
+    await insertIncomingTelegramMessage({
       userId,
       chatId,
       messageId,
@@ -54,7 +37,7 @@ describe('insertIncomingTelegramMessage (PGlite)', () => {
   test('allows null user id', async () => {
     const messageId = 444;
 
-    await insertIncomingTelegramMessage(db, {
+    await insertIncomingTelegramMessage({
       userId: null,
       chatId: 999n,
       messageId,

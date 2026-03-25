@@ -37,10 +37,20 @@ export default defineConfig(({ mode }) => {
       ],
     },
     resolve: {
-      alias: {
-        '@': resolve(rootDir, './src'),
-        'server-only': resolve(rootDir, './src/__tests__/mocks/server-only.ts'),
-      },
+      alias: [
+        {
+          find: /^@\/lib\/db$/,
+          replacement: resolve(rootDir, './src/__tests__/mocks/lib-db.ts'),
+        },
+        {
+          find: '@',
+          replacement: resolve(rootDir, './src'),
+        },
+        {
+          find: 'server-only',
+          replacement: resolve(rootDir, './src/__tests__/mocks/server-only.ts'),
+        },
+      ],
     },
   };
 });

@@ -1,10 +1,6 @@
-import type { PgDatabase } from 'drizzle-orm/pg-core';
-import type { PgQueryResultHKT } from 'drizzle-orm/pg-core/session';
+import { db } from '@/lib/db';
 
 import { incomingTelegramMessages } from './schema';
-import * as schema from './schema';
-
-export type TelegramMessagesDb = PgDatabase<PgQueryResultHKT, typeof schema>;
 
 export type IncomingTelegramMessageInput = {
   userId: bigint | null;
@@ -14,10 +10,9 @@ export type IncomingTelegramMessageInput = {
 };
 
 export async function insertIncomingTelegramMessage(
-  database: TelegramMessagesDb,
   input: IncomingTelegramMessageInput,
 ) {
-  await database.insert(incomingTelegramMessages).values({
+  await db.insert(incomingTelegramMessages).values({
     userId: input.userId,
     chatId: input.chatId,
     messageId: input.messageId,
