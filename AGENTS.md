@@ -39,7 +39,18 @@ This is a **Telegram Mini Apps** template built with **Next.js 16**, **TypeScrip
 | Skill file | When to use |
 |------------|-------------|
 | `.agents/skills/writing-tests.md` | Writing or modifying any automated test in this repository |
-| `.agents/skills/vercel-cli-with-tokens/SKILL.md` | Deploying or managing Vercel projects with token-based auth |
-| `.agents/skills/turborepo/SKILL.md` | Working with Turborepo configuration or pipelines |
-| `.agents/skills/find-skills/SKILL.md` | Discovering available agent skills |
 | `.agents/skills/conventional-commit/SKILL.md` | Conventional commit message format and examples |
+| `.agents/skills/find-skills/SKILL.md` | Discovering available agent skills |
+| `.agents/skills/neon-drizzle/SKILL.md` | Setting up or modifying Drizzle ORM with Neon database |
+| `.agents/skills/neon-postgres/SKILL.md` | Neon Serverless Postgres guidance, connection methods, CLI, APIs |
+| `.agents/skills/next-best-practices/SKILL.md` | Next.js best practices — RSC, data patterns, metadata, error handling |
+| `.agents/skills/next-cache-components/SKILL.md` | Next.js 16 Cache Components — PPR, `use cache`, cacheLife, cacheTag |
+| `.agents/skills/next-upgrade/SKILL.md` | Upgrading Next.js to a new version |
+| `.agents/skills/playwright-best-practices/SKILL.md` | Writing or fixing Playwright tests, Page Object Model, CI config |
+| `.agents/skills/playwright-cli/SKILL.md` | Automating browser interactions for testing, screenshots, data extraction |
+| `.agents/skills/postgres-best-practices/SKILL.md` | Postgres schema design, indexing, query optimization, migrations |
+| `.agents/skills/turborepo/SKILL.md` | Turborepo configuration, task pipelines, caching, CI optimization |
+| `.agents/skills/vercel-cli-with-tokens/SKILL.md` | Deploying or managing Vercel projects with token-based auth |
+| `.agents/skills/vercel-composition-patterns/SKILL.md` | React composition patterns — refactoring boolean-prop components |
+| `.agents/skills/vercel-react-best-practices/SKILL.md` | React/Next.js performance optimization from Vercel Engineering |
+| `.agents/skills/web-design-guidelines/SKILL.md` | UI review, accessibility audit, UX/design best practices |
