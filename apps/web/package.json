@@ -16,6 +16,7 @@
     "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
+    "@grammyjs/storage-psql": "^2.5.1",
     "@neondatabase/serverless": "^1.0.2",
     "@telegram-apps/telegram-ui": "^2.1.13",
     "@tma.js/sdk-react": "^3.0.16",

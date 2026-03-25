@@ -1,7 +1,28 @@
-import { Bot } from 'grammy';
+import {
+  Bot,
+  type Context,
+  session,
+  type SessionFlavor,
+  type StorageAdapter,
+} from 'grammy';
 
 import { insertIncomingTelegramMessage } from '@/features/insert-incoming-telegram-message/insert-incoming-telegram-message';
 import { env } from '@/lib/env';
+import {
+  createEnhancedSessionStorage,
+  createNeonPsqlSessionStorage,
+  type PocSessionFragment,
+} from '@/lib/grammy-session';
+
+/**
+ * One multi fragment (`poc`). grammY does not support `lazySession` with
+ * `type: "multi"` (runtime: "Cannot use lazy multi sessions!").
+ */
+export type SessionData = {
+  poc: PocSessionFragment;
+};
+
+export type BotContext = Context & SessionFlavor<SessionData>;
 
 function formatUserName(user: {
   first_name: string;
@@ -24,9 +45,7 @@ function formatActorName(
   return user ? formatUserName(user) : fallback;
 }
 
-export function createBot(token: string) {
-  const bot = new Bot(token);
-
+function registerBotHandlers(bot: Bot<BotContext>) {
   bot.on('message', async (ctx) => {
     console.log('[bot:event] message', ctx.update.message);
     const msg = ctx.message;
@@ -38,8 +57,20 @@ export function createBot(token: string) {
     });
     const { from } = ctx;
     const name = from ? formatUserName(from) : 'unknown';
+
+    const prevId =
+      from !== undefined
+        ? ctx.session.poc.lastMessageIdByUser[String(from.id)]
+        : undefined;
+    if (from !== undefined) {
+      ctx.session.poc.lastMessageIdByUser[String(from.id)] = msg.message_id;
+    }
+
+    const prevHint =
+      prevId !== undefined ? ` (previous message id for you: ${prevId})` : '';
+
     await ctx.reply(
-      `Hello, ${name}! You said: ${ctx.message.text ?? '(no text)'}`,
+      `Hello, ${name}! You said: ${ctx.message.text ?? '(no text)'}${prevHint}`,
     );
   });
 
@@ -136,9 +167,56 @@ export function createBot(token: string) {
       `${actor} changed bot chat-member status: ${chatMemberUpdate.old_chat_member.status} -> ${chatMemberUpdate.new_chat_member.status}`,
     );
   });
+}
 
+function pocInitial(): PocSessionFragment {
+  return { lastMessageIdByUser: {} };
+}
+
+export type CreateBotOptions = {
+  /**
+   * Raw session storage for the `poc` fragment (wrapped with `enhanceStorage` in `createBot`).
+   * Tests should pass `new MemorySessionStorage()`. Production omits this and uses Neon.
+   */
+  pocSessionStorage?: StorageAdapter<PocSessionFragment>;
+};
+
+export async function createBot(
+  token: string,
+  options: CreateBotOptions = {},
+): Promise<Bot<BotContext>> {
+  const pocStorage = options.pocSessionStorage
+    ? createEnhancedSessionStorage(options.pocSessionStorage)
+    : await createNeonPsqlSessionStorage();
+
+  const bot = new Bot<BotContext>(token);
+
+  bot.use(
+    session({
+      type: 'multi',
+      poc: {
+        initial: pocInitial,
+        storage: pocStorage,
+      },
+    }),
+  );
+
+  registerBotHandlers(bot);
   return bot;
 }
 
-// Export a singleton bot instance for serverless webhook handlers.
-export const bot = createBot(env.BOT_TOKEN);
+let botSingleton: Bot<BotContext> | undefined;
+let botSingletonPromise: Promise<Bot<BotContext>> | undefined;
+
+export async function getBot(): Promise<Bot<BotContext>> {
+  if (botSingleton) {
+    return botSingleton;
+  }
+  if (botSingletonPromise === undefined) {
+    botSingletonPromise = createBot(env.BOT_TOKEN).then((b) => {
+      botSingleton = b;
+      return b;
+    });
+  }
+  return botSingletonPromise;
+}

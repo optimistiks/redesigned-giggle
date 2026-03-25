@@ -15,10 +15,11 @@
  *  - https://core.telegram.org/bots/webhooks#testing-your-bot-with-updates
  */
 
-import { type ApiCallFn } from 'grammy';
+import { type ApiCallFn, MemorySessionStorage } from 'grammy';
 import { afterEach, beforeAll, beforeEach, describe, expect, vi } from 'vitest';
 
 import { createBot } from '@/lib/bot';
+import { type PocSessionFragment } from '@/lib/grammy-session';
 import { db } from '@/lib/db/client';
 import { incomingTelegramMessages } from '@/lib/db/schema';
 import { test } from './testWithUpdates';
@@ -27,7 +28,8 @@ import { test } from './testWithUpdates';
 // Bot instance shared across all tests (handlers registered once in beforeAll)
 // ---------------------------------------------------------------------------
 
-const bot = createBot('test-token');
+const pocSessionStorage = new MemorySessionStorage<PocSessionFragment>();
+const bot = await createBot('test-token', { pocSessionStorage });
 
 type ApiFunction = ApiCallFn<typeof bot.api.raw>;
 type ResultType = Awaited<ReturnType<ApiFunction>>;
@@ -72,6 +74,9 @@ beforeEach(() => {
 afterEach(async () => {
   consoleLogSpy.mockRestore();
   await db.delete(incomingTelegramMessages);
+  for (const key of pocSessionStorage.readAllKeys()) {
+    pocSessionStorage.delete(key);
+  }
 });
 
 // ---------------------------------------------------------------------------
@@ -79,6 +84,20 @@ afterEach(async () => {
 // ---------------------------------------------------------------------------
 
 describe('bot message handler', () => {
+  test('persists last message id per user in session and echoes previous id on next message', async ({
+    updateObjects,
+  }) => {
+    await bot.handleUpdate(updateObjects.currentTests.messageFirstNameOnly);
+    await bot.handleUpdate(updateObjects.currentTests.messageFirstNameOnly);
+
+    expect(outgoingRequests).toHaveLength(2);
+    const second = outgoingRequests[1];
+    expect(second.method).toBe('sendMessage');
+    expect(isTextPayload(second.payload)).toBe(true);
+    if (!isTextPayload(second.payload)) throw new Error('not a text payload');
+    expect(second.payload.text).toContain('previous message id for you: 1365');
+  });
+
   test('replies with full name (first + last + @username) and message text', async ({
     updateObjects,
   }) => {
