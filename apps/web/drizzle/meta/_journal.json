@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1774391243861,
+      "tag": "0000_incoming_telegram_messages",
+      "breakpoints": true
+    }
+  ]
+}
