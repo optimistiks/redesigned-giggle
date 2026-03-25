@@ -11,5 +11,3 @@ export const db = drizzle({ client, schema });
 await migrate(db, {
   migrationsFolder: resolve(process.cwd(), 'drizzle'),
 });
-
-export { incomingTelegramMessages } from '@/features/insert-incoming-telegram-message/schema';

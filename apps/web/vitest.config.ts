@@ -39,8 +39,8 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: [
         {
-          find: /^@\/lib\/db$/,
-          replacement: resolve(rootDir, './src/__tests__/mocks/lib-db.ts'),
+          find: /^@\/lib\/db\/client$/,
+          replacement: resolve(rootDir, './src/__tests__/mocks/db-client.ts'),
         },
         {
           find: '@',

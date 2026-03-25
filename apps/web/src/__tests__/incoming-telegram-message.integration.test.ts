@@ -2,7 +2,8 @@ import { eq } from 'drizzle-orm';
 import { afterEach, describe, expect, test } from 'vitest';
 
 import { insertIncomingTelegramMessage } from '@/features/insert-incoming-telegram-message/insert-incoming-telegram-message';
-import { db, incomingTelegramMessages } from '@/lib/db';
+import { db } from '@/lib/db/client';
+import { incomingTelegramMessages } from '@/lib/db/schema';
 
 describe('insertIncomingTelegramMessage', () => {
   afterEach(async () => {

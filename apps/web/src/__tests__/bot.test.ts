@@ -19,7 +19,8 @@ import { type ApiCallFn } from 'grammy';
 import { afterEach, beforeAll, beforeEach, describe, expect, vi } from 'vitest';
 
 import { createBot } from '@/lib/bot';
-import { db, incomingTelegramMessages } from '@/lib/db';
+import { db } from '@/lib/db/client';
+import { incomingTelegramMessages } from '@/lib/db/schema';
 import { test } from './testWithUpdates';
 
 // ---------------------------------------------------------------------------
