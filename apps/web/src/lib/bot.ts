@@ -1,28 +1,21 @@
 import {
   Bot,
   type Context,
-  session,
-  type SessionFlavor,
+  lazySession,
+  type LazySessionFlavor,
   type StorageAdapter,
 } from 'grammy';
 
 import { insertIncomingTelegramMessage } from '@/features/insert-incoming-telegram-message/insert-incoming-telegram-message';
 import { env } from '@/lib/env';
 import {
-  createEnhancedSessionStorage,
   createNeonPsqlSessionStorage,
-  type PocSessionFragment,
+  type SessionData,
 } from '@/lib/grammy-session';
 
-/**
- * One multi fragment (`poc`). grammY does not support `lazySession` with
- * `type: "multi"` (runtime: "Cannot use lazy multi sessions!").
- */
-export type SessionData = {
-  poc: PocSessionFragment;
-};
+export type { SessionData } from '@/lib/grammy-session';
 
-export type BotContext = Context & SessionFlavor<SessionData>;
+export type BotContext = Context & LazySessionFlavor<SessionData>;
 
 function formatUserName(user: {
   first_name: string;
@@ -58,12 +51,13 @@ function registerBotHandlers(bot: Bot<BotContext>) {
     const { from } = ctx;
     const name = from ? formatUserName(from) : 'unknown';
 
+    const session = await ctx.session;
     const prevId =
       from !== undefined
-        ? ctx.session.poc.lastMessageIdByUser[String(from.id)]
+        ? session.lastMessageIdByUser[String(from.id)]
         : undefined;
     if (from !== undefined) {
-      ctx.session.poc.lastMessageIdByUser[String(from.id)] = msg.message_id;
+      session.lastMessageIdByUser[String(from.id)] = msg.message_id;
     }
 
     const prevHint =
@@ -169,35 +163,30 @@ function registerBotHandlers(bot: Bot<BotContext>) {
   });
 }
 
-function pocInitial(): PocSessionFragment {
+function initialSession(): SessionData {
   return { lastMessageIdByUser: {} };
 }
 
 export type CreateBotOptions = {
   /**
-   * Raw session storage for the `poc` fragment (wrapped with `enhanceStorage` in `createBot`).
-   * Tests should pass `new MemorySessionStorage()`. Production omits this and uses Neon.
+   * In-memory storage for tests. Production omits this and uses Neon + PsqlAdapter.
    */
-  pocSessionStorage?: StorageAdapter<PocSessionFragment>;
+  sessionStorage?: StorageAdapter<SessionData>;
 };
 
 export async function createBot(
   token: string,
   options: CreateBotOptions = {},
 ): Promise<Bot<BotContext>> {
-  const pocStorage = options.pocSessionStorage
-    ? createEnhancedSessionStorage(options.pocSessionStorage)
-    : await createNeonPsqlSessionStorage();
+  const storage =
+    options.sessionStorage ?? (await createNeonPsqlSessionStorage());
 
   const bot = new Bot<BotContext>(token);
 
   bot.use(
-    session({
-      type: 'multi',
-      poc: {
-        initial: pocInitial,
-        storage: pocStorage,
-      },
+    lazySession({
+      initial: initialSession,
+      storage,
     }),
   );
 

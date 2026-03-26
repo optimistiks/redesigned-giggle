@@ -18,8 +18,7 @@
 import { type ApiCallFn, MemorySessionStorage } from 'grammy';
 import { afterEach, beforeAll, beforeEach, describe, expect, vi } from 'vitest';
 
-import { createBot } from '@/lib/bot';
-import { type PocSessionFragment } from '@/lib/grammy-session';
+import { createBot, type SessionData } from '@/lib/bot';
 import { db } from '@/lib/db/client';
 import { incomingTelegramMessages } from '@/lib/db/schema';
 import { test } from './testWithUpdates';
@@ -28,8 +27,8 @@ import { test } from './testWithUpdates';
 // Bot instance shared across all tests (handlers registered once in beforeAll)
 // ---------------------------------------------------------------------------
 
-const pocSessionStorage = new MemorySessionStorage<PocSessionFragment>();
-const bot = await createBot('test-token', { pocSessionStorage });
+const sessionStorage = new MemorySessionStorage<SessionData>();
+const bot = await createBot('test-token', { sessionStorage });
 
 type ApiFunction = ApiCallFn<typeof bot.api.raw>;
 type ResultType = Awaited<ReturnType<ApiFunction>>;
@@ -74,8 +73,8 @@ beforeEach(() => {
 afterEach(async () => {
   consoleLogSpy.mockRestore();
   await db.delete(incomingTelegramMessages);
-  for (const key of pocSessionStorage.readAllKeys()) {
-    pocSessionStorage.delete(key);
+  for (const key of sessionStorage.readAllKeys()) {
+    sessionStorage.delete(key);
   }
 });
 
