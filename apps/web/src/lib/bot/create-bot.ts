@@ -1,6 +1,10 @@
 import { Bot, lazySession } from 'grammy';
 
-import type { Bot as AppBot, BotContext, SessionData } from '@/lib/bot/bot-types';
+import type {
+  Bot as AppBot,
+  BotContext,
+  SessionData,
+} from '@/lib/bot/bot-types';
 import { createSessionStorage } from '@/lib/bot/grammy-session-storage';
 
 function initialSession(): SessionData {
