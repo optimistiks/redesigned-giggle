@@ -20,7 +20,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, vi } from 'vitest';
 
 import { createBot } from '@/lib/bot';
 import { db } from '@/lib/db/client';
-import { incomingTelegramMessages } from '@/lib/db/schema';
+import { grammySessions, incomingTelegramMessages } from '@/lib/db/schema';
 import { test } from './testWithUpdates';
 
 // ---------------------------------------------------------------------------
@@ -71,6 +71,7 @@ beforeEach(() => {
 
 afterEach(async () => {
   consoleLogSpy.mockRestore();
+  await db.delete(grammySessions);
   await db.delete(incomingTelegramMessages);
 });
 

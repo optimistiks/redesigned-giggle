@@ -22,7 +22,6 @@ export default defineConfig(({ mode }) => {
             ],
             environment: 'node',
             env,
-            setupFiles: [resolve(rootDir, './src/__tests__/setup-unit.ts')],
           },
         },
         {
@@ -42,13 +41,6 @@ export default defineConfig(({ mode }) => {
         {
           find: /^@\/lib\/db\/client$/,
           replacement: resolve(rootDir, './src/__tests__/mocks/db-client.ts'),
-        },
-        {
-          find: /^@\/lib\/grammy-storage$/,
-          replacement: resolve(
-            rootDir,
-            './src/__tests__/mocks/grammy-storage.ts',
-          ),
         },
         {
           find: '@',

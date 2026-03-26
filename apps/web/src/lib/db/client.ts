@@ -1,9 +1,14 @@
 import 'server-only';
 
-import { drizzle } from 'drizzle-orm/neon-http';
+import { attachDatabasePool } from '@vercel/functions';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { Pool } from 'pg';
 
-import { client } from '@/lib/db/neon-http-client';
+import { env } from '@/lib/env';
 
 import * as schema from './schema';
 
-export const db = drizzle({ client, schema });
+const pool = new Pool({ connectionString: env.DATABASE_URL });
+attachDatabasePool(pool);
+
+export const db = drizzle({ client: pool, schema });

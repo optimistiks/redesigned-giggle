@@ -2,7 +2,7 @@
 
 ## Cursor Cloud specific instructions
 
-This is a **Telegram Mini Apps** template built with **Next.js 16**, **TypeScript**, **pnpm**, and **Turborepo**. The repository is structured as a Turborepo monorepo with the Next.js app located in `apps/web/`. It uses **Neon Postgres** (serverless) via **Drizzle ORM** for persistence and **grammY** for the Telegram bot webhook.
+This is a **Telegram Mini Apps** template built with **Next.js 16**, **TypeScript**, **pnpm**, and **Turborepo**. The repository is structured as a Turborepo monorepo with the Next.js app located in `apps/web/`. It uses **Neon Postgres** via **Drizzle ORM** with **`pg` + `attachDatabasePool` from `@vercel/functions`** (Vercel Fluid-friendly TCP pooling per [Neon’s Vercel guide](https://neon.com/docs/guides/vercel-connection-methods)) and **grammY** for the Telegram bot webhook.
 
 ### Services
 
