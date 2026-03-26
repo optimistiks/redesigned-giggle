@@ -1,8 +1,7 @@
 import { Bot, lazySession } from 'grammy';
 
-import type { Bot as AppBot, BotContext } from '@/lib/bot-types';
-import { createSessionStorage } from '@/lib/grammy-storage';
-import type { SessionData } from '@/lib/grammy-session-data';
+import type { Bot as AppBot, BotContext, SessionData } from '@/lib/bot/bot-types';
+import { createSessionStorage } from '@/lib/bot/grammy-session-storage';
 
 function initialSession(): SessionData {
   return { lastMessageIdByUser: {} };

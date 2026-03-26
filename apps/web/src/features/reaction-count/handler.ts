@@ -1,4 +1,4 @@
-import type { Bot } from '@/lib/bot-types';
+import type { Bot } from '@/lib/bot/bot-types';
 
 export function registerMessageReactionCountHandler(bot: Bot) {
   bot.on('message_reaction_count', async (ctx) => {

@@ -1,5 +1,5 @@
-import type { Bot } from '@/lib/bot-types';
-import { formatActorName } from '@/lib/telegram-user-name';
+import type { Bot } from '@/lib/bot/bot-types';
+import { formatActorName } from '@/lib/utils/telegram-user-name';
 
 export function registerEditedMessageHandler(bot: Bot) {
   bot.on('edited_message', async (ctx) => {

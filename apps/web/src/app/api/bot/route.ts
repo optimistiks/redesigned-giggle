@@ -1,6 +1,6 @@
-import { createBot } from '@/lib/create-bot';
+import { createBot } from '@/lib/bot/create-bot';
+import { registerBotHandlers } from '@/lib/bot/register-bot-handlers';
 import { env } from '@/lib/env';
-import { registerBotHandlers } from '@/lib/register-bot-handlers';
 import { webhookCallback } from 'grammy';
 
 const bot = createBot(env.BOT_TOKEN);

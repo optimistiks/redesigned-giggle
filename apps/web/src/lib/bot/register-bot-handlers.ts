@@ -4,7 +4,7 @@ import { registerEditedMessageHandler } from '@/features/edited-message/handler'
 import { registerMessageReactionCountHandler } from '@/features/reaction-count/handler';
 import { registerMessageReactionHandler } from '@/features/reaction/handler';
 
-import type { Bot } from '@/lib/bot-types';
+import type { Bot } from '@/lib/bot/bot-types';
 
 export function registerBotHandlers(bot: Bot) {
   registerMessageHandler(bot);
