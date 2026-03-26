@@ -6,17 +6,6 @@ import type { StorageAdapter } from 'grammy';
 
 import type { SessionData } from '@/lib/bot/bot-types';
 
-function isSessionData(value: unknown): value is SessionData {
-  if (value == null || typeof value !== 'object') {
-    return false;
-  }
-  if (!('lastMessageIdByUser' in value)) {
-    return false;
-  }
-  const map = Reflect.get(value, 'lastMessageIdByUser');
-  return map != null && typeof map === 'object';
-}
-
 export const grammySessions = pgTable('grammy_sessions', {
   key: varchar('key', { length: 512 }).primaryKey(),
   value: text('value').notNull(),
@@ -43,11 +32,8 @@ export function createGrammySessionStorageAdapter(
       if (row == null) {
         return undefined;
       }
-      const parsed: unknown = JSON.parse(row.value);
-      if (!isSessionData(parsed)) {
-        return undefined;
-      }
-      return parsed;
+      // We only ever write SessionData-shaped JSON from this adapter.
+      return JSON.parse(row.value) as SessionData;
     },
 
     write: async (key: string, value: SessionData) => {
