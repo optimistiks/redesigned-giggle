@@ -18,7 +18,8 @@
 import { type ApiCallFn } from 'grammy';
 import { afterEach, beforeAll, beforeEach, describe, expect, vi } from 'vitest';
 
-import { createBot } from '@/lib/bot';
+import { createBot } from '@/lib/create-bot';
+import { registerBotHandlers } from '@/lib/register-bot-handlers';
 import { db } from '@/lib/db/client';
 import { grammySessions, incomingTelegramMessages } from '@/lib/db/schema';
 import { test } from './testWithUpdates';
@@ -28,6 +29,7 @@ import { test } from './testWithUpdates';
 // ---------------------------------------------------------------------------
 
 const bot = createBot('test-token');
+registerBotHandlers(bot);
 
 type ApiFunction = ApiCallFn<typeof bot.api.raw>;
 type ResultType = Awaited<ReturnType<ApiFunction>>;

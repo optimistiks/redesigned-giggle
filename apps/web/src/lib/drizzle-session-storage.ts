@@ -1,21 +1,27 @@
 import { eq } from 'drizzle-orm';
+import type { AnyPgColumn } from 'drizzle-orm/pg-core/columns/common';
 import type { PgDatabase } from 'drizzle-orm/pg-core/db';
 import type { PgQueryResultHKT } from 'drizzle-orm/pg-core/session';
+import type { AnyPgTable } from 'drizzle-orm/pg-core/table';
 import type { StorageAdapter } from 'grammy';
 
-import type { grammySessions } from '@/features/grammy-session-storage/schema';
+/** A Postgres table with string `key` and `value` columns (JSON in `value`). */
+export type PgSessionKeyValueTable = AnyPgTable & {
+  key: AnyPgColumn;
+  value: AnyPgColumn;
+};
 
 /**
- * grammY {@link StorageAdapter} backed by a Drizzle table with `key` (PK) and `value` (JSON text).
- * The table must exist (apply migrations); no runtime DDL.
+ * grammY {@link StorageAdapter} for a Drizzle PG table with `key` (PK) and `value` (JSON text).
+ * No DDL — migrate the table in your app.
  *
- * For a missing row, `read` returns `undefined` so lazy session can run `initial()` (grammY only treats `undefined` as “no session”, not `null`).
+ * Missing row → `undefined` so grammY lazy session runs `initial()` (only `undefined` means “no session”).
  */
 export function drizzleSessionStorage<
   TSession,
   TFullSchema extends Record<string, unknown> = Record<string, unknown>,
 >(
-  table: typeof grammySessions,
+  table: PgSessionKeyValueTable,
   db: PgDatabase<PgQueryResultHKT, TFullSchema>,
 ): StorageAdapter<TSession> {
   return {
@@ -29,17 +35,17 @@ export function drizzleSessionStorage<
       if (row == null) {
         return undefined;
       }
-      return JSON.parse(row.value) as TSession;
+      return JSON.parse(row.value as string) as TSession;
     },
 
     write: async (key: string, value: TSession) => {
       const encoded = JSON.stringify(value);
       await db
         .insert(table)
-        .values({ key, value: encoded })
+        .values({ key, value: encoded } as Record<string, unknown>)
         .onConflictDoUpdate({
           target: table.key,
-          set: { value: encoded },
+          set: { value: encoded } as Record<string, unknown>,
         });
     },
 
