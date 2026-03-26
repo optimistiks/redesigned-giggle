@@ -3,17 +3,16 @@ import {
   type Context,
   lazySession,
   type LazySessionFlavor,
-  type StorageAdapter,
 } from 'grammy';
 
 import { insertIncomingTelegramMessage } from '@/features/insert-incoming-telegram-message/insert-incoming-telegram-message';
 import { env } from '@/lib/env';
 import {
-  createNeonPsqlSessionStorage,
+  createSessionStorage,
   type SessionData,
-} from '@/lib/grammy-session';
+} from '@/lib/grammy-storage';
 
-export type { SessionData } from '@/lib/grammy-session';
+export type { SessionData } from '@/lib/grammy-storage';
 
 export type BotContext = Context & LazySessionFlavor<SessionData>;
 
@@ -167,19 +166,8 @@ function initialSession(): SessionData {
   return { lastMessageIdByUser: {} };
 }
 
-export type CreateBotOptions = {
-  /**
-   * In-memory storage for tests. Production omits this and uses Neon + PsqlAdapter.
-   */
-  sessionStorage?: StorageAdapter<SessionData>;
-};
-
-export async function createBot(
-  token: string,
-  options: CreateBotOptions = {},
-): Promise<Bot<BotContext>> {
-  const storage =
-    options.sessionStorage ?? (await createNeonPsqlSessionStorage());
+export async function createBot(token: string): Promise<Bot<BotContext>> {
+  const storage = await createSessionStorage();
 
   const bot = new Bot<BotContext>(token);
 

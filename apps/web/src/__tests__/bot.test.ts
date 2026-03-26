@@ -15,10 +15,10 @@
  *  - https://core.telegram.org/bots/webhooks#testing-your-bot-with-updates
  */
 
-import { type ApiCallFn, MemorySessionStorage } from 'grammy';
+import { type ApiCallFn } from 'grammy';
 import { afterEach, beforeAll, beforeEach, describe, expect, vi } from 'vitest';
 
-import { createBot, type SessionData } from '@/lib/bot';
+import { createBot } from '@/lib/bot';
 import { db } from '@/lib/db/client';
 import { incomingTelegramMessages } from '@/lib/db/schema';
 import { test } from './testWithUpdates';
@@ -27,8 +27,7 @@ import { test } from './testWithUpdates';
 // Bot instance shared across all tests (handlers registered once in beforeAll)
 // ---------------------------------------------------------------------------
 
-const sessionStorage = new MemorySessionStorage<SessionData>();
-const bot = await createBot('test-token', { sessionStorage });
+const bot = await createBot('test-token');
 
 type ApiFunction = ApiCallFn<typeof bot.api.raw>;
 type ResultType = Awaited<ReturnType<ApiFunction>>;
@@ -73,9 +72,6 @@ beforeEach(() => {
 afterEach(async () => {
   consoleLogSpy.mockRestore();
   await db.delete(incomingTelegramMessages);
-  for (const key of sessionStorage.readAllKeys()) {
-    sessionStorage.delete(key);
-  }
 });
 
 // ---------------------------------------------------------------------------
