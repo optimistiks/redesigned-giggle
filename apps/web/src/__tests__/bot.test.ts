@@ -18,9 +18,10 @@
 import { type ApiCallFn } from 'grammy';
 import { afterEach, beforeAll, beforeEach, describe, expect, vi } from 'vitest';
 
-import { createBot } from '@/lib/bot';
+import { createBot } from '@/lib/bot/create-bot';
+import { registerBotHandlers } from '@/lib/bot/register-bot-handlers';
 import { db } from '@/lib/db/client';
-import { incomingTelegramMessages } from '@/lib/db/schema';
+import { grammySessions, incomingTelegramMessages } from '@/lib/db/schema';
 import { test } from './testWithUpdates';
 
 // ---------------------------------------------------------------------------
@@ -28,6 +29,7 @@ import { test } from './testWithUpdates';
 // ---------------------------------------------------------------------------
 
 const bot = createBot('test-token');
+registerBotHandlers(bot);
 
 type ApiFunction = ApiCallFn<typeof bot.api.raw>;
 type ResultType = Awaited<ReturnType<ApiFunction>>;
@@ -71,6 +73,7 @@ beforeEach(() => {
 
 afterEach(async () => {
   consoleLogSpy.mockRestore();
+  await db.delete(grammySessions);
   await db.delete(incomingTelegramMessages);
 });
 
@@ -79,6 +82,20 @@ afterEach(async () => {
 // ---------------------------------------------------------------------------
 
 describe('bot message handler', () => {
+  test('persists last message id per user in session and echoes previous id on next message', async ({
+    updateObjects,
+  }) => {
+    await bot.handleUpdate(updateObjects.currentTests.messageFirstNameOnly);
+    await bot.handleUpdate(updateObjects.currentTests.messageFirstNameOnly);
+
+    expect(outgoingRequests).toHaveLength(2);
+    const second = outgoingRequests[1];
+    expect(second.method).toBe('sendMessage');
+    expect(isTextPayload(second.payload)).toBe(true);
+    if (!isTextPayload(second.payload)) throw new Error('not a text payload');
+    expect(second.payload.text).toContain('previous message id for you: 1365');
+  });
+
   test('replies with full name (first + last + @username) and message text', async ({
     updateObjects,
   }) => {
