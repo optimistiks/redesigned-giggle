@@ -3,7 +3,6 @@ import type { AnyPgColumn } from 'drizzle-orm/pg-core/columns/common';
 import type { PgDatabase } from 'drizzle-orm/pg-core/db';
 import type { PgQueryResultHKT } from 'drizzle-orm/pg-core/session';
 import type { AnyPgTable, PgTable } from 'drizzle-orm/pg-core/table';
-import { pgTable, text, varchar } from 'drizzle-orm/pg-core';
 import type { StorageAdapter } from 'grammy';
 
 import type { SessionData } from '@/lib/bot/bot-types';
@@ -16,13 +15,8 @@ type TablesFromSchema<S extends Record<string, unknown>> = {
 /** Table must expose `key` and `value` columns (session JSON in `value`). */
 type SessionKvTable = PgTable & { key: AnyPgColumn; value: AnyPgColumn };
 
-export const grammySessions = pgTable('grammy_sessions', {
-  key: varchar('key', { length: 512 }).primaryKey(),
-  value: text('value').notNull(),
-});
-
 /**
- * grammY session storage for Postgres (Drizzle). Table DDL is your responsibility (migrations).
+ * grammY session storage for Postgres (Drizzle). Define `table` in your app (e.g. `pgTable`) and migrate it.
  * `table` must belong to the same `schema` object used to construct `db`.
  */
 export function createGrammySessionStorageAdapter<
