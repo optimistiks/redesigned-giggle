@@ -6,7 +6,7 @@ import { Pool } from 'pg';
 
 import { env } from '@/lib/env';
 
-import * as schema from './schema';
+import { schema } from './schema';
 
 const pool = new Pool({ connectionString: env.DATABASE_URL });
 attachDatabasePool(pool);

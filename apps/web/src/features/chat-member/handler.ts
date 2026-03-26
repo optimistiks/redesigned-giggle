@@ -1,10 +1,7 @@
-import type { Bot } from 'grammy';
+import type { Bot } from '@/lib/bot-types';
+import { formatActorName } from '@/lib/telegram-user-name';
 
-import { formatActorName } from '@/features/telegram-format/user-name';
-
-import type { BotContext } from '@/lib/bot-types';
-
-export function registerMyChatMemberHandler(bot: Bot<BotContext>) {
+export function registerMyChatMemberHandler(bot: Bot) {
   bot.on('my_chat_member', async (ctx) => {
     console.log('[bot:event] my_chat_member', ctx.update.my_chat_member);
     const chatMemberUpdate = ctx.update.my_chat_member;

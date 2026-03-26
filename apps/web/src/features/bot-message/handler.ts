@@ -1,11 +1,9 @@
-import type { Bot } from 'grammy';
-
 import { insertIncomingTelegramMessage } from '@/features/insert-incoming-telegram-message/insert-incoming-telegram-message';
-import { formatUserName } from '@/features/telegram-format/user-name';
 
-import type { BotContext } from '@/lib/bot-types';
+import type { Bot } from '@/lib/bot-types';
+import { formatUserName } from '@/lib/telegram-user-name';
 
-export function registerMessageHandler(bot: Bot<BotContext>) {
+export function registerMessageHandler(bot: Bot) {
   bot.on('message', async (ctx) => {
     console.log('[bot:event] message', ctx.update.message);
     const msg = ctx.message;

@@ -1,8 +1,6 @@
-import type { Bot } from 'grammy';
+import type { Bot } from '@/lib/bot-types';
 
-import type { BotContext } from '@/lib/bot-types';
-
-export function registerMessageReactionCountHandler(bot: Bot<BotContext>) {
+export function registerMessageReactionCountHandler(bot: Bot) {
   bot.on('message_reaction_count', async (ctx) => {
     console.log(
       '[bot:event] message_reaction_count',

@@ -1,10 +1,7 @@
-import type { Bot } from 'grammy';
+import type { Bot } from '@/lib/bot-types';
+import { formatActorName } from '@/lib/telegram-user-name';
 
-import { formatActorName } from '@/features/telegram-format/user-name';
-
-import type { BotContext } from '@/lib/bot-types';
-
-export function registerMessageReactionHandler(bot: Bot<BotContext>) {
+export function registerMessageReactionHandler(bot: Bot) {
   bot.on('message_reaction', async (ctx) => {
     console.log('[bot:event] message_reaction', ctx.update.message_reaction);
     const reactionUpdate = ctx.update.message_reaction;

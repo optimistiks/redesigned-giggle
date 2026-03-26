@@ -1,10 +1,7 @@
-import type { Bot } from 'grammy';
+import type { Bot } from '@/lib/bot-types';
+import { formatActorName } from '@/lib/telegram-user-name';
 
-import { formatActorName } from '@/features/telegram-format/user-name';
-
-import type { BotContext } from '@/lib/bot-types';
-
-export function registerEditedMessageHandler(bot: Bot<BotContext>) {
+export function registerEditedMessageHandler(bot: Bot) {
   bot.on('edited_message', async (ctx) => {
     console.log('[bot:event] edited_message', ctx.update.edited_message);
     const editedMessage = ctx.update.edited_message;
