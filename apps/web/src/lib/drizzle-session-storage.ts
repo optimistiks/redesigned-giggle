@@ -8,11 +8,16 @@ import type { grammySessions } from '@/features/grammy-session-storage/schema';
 /**
  * grammY {@link StorageAdapter} backed by a Drizzle table with `key` (PK) and `value` (JSON text).
  * The table must exist (apply migrations); no runtime DDL.
+ *
+ * For a missing row, `read` returns `undefined` so lazy session can run `initial()` (grammY only treats `undefined` as “no session”, not `null`).
  */
-export function drizzleSessionStorage<T>(
+export function drizzleSessionStorage<
+  TSession,
+  TFullSchema extends Record<string, unknown> = Record<string, unknown>,
+>(
   table: typeof grammySessions,
-  db: PgDatabase<PgQueryResultHKT, Record<string, unknown>>,
-): StorageAdapter<T> {
+  db: PgDatabase<PgQueryResultHKT, TFullSchema>,
+): StorageAdapter<TSession> {
   return {
     read: async (key: string) => {
       const rows = await db
@@ -21,13 +26,13 @@ export function drizzleSessionStorage<T>(
         .where(eq(table.key, key))
         .limit(1);
       const row = rows[0];
-      if (row === undefined) {
+      if (row == null) {
         return undefined;
       }
-      return JSON.parse(row.value) as T;
+      return JSON.parse(row.value) as TSession;
     },
 
-    write: async (key: string, value: T) => {
+    write: async (key: string, value: TSession) => {
       const encoded = JSON.stringify(value);
       await db
         .insert(table)
