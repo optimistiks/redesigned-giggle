@@ -1,2 +1,2 @@
-export { grammySessions } from '@/features/grammy-session-storage/schema';
+export { grammySessions } from '@/lib/drizzle-session-storage';
 export { incomingTelegramMessages } from '@/features/insert-incoming-telegram-message/schema';
