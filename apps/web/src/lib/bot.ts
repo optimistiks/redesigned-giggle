@@ -166,15 +166,13 @@ function initialSession(): SessionData {
   return { lastMessageIdByUser: {} };
 }
 
-export async function createBot(token: string): Promise<Bot<BotContext>> {
-  const storage = await createSessionStorage();
-
+export function createBot(token: string): Bot<BotContext> {
   const bot = new Bot<BotContext>(token);
 
   bot.use(
     lazySession({
       initial: initialSession,
-      storage,
+      storage: createSessionStorage(),
     }),
   );
 
@@ -182,18 +180,4 @@ export async function createBot(token: string): Promise<Bot<BotContext>> {
   return bot;
 }
 
-let botSingleton: Bot<BotContext> | undefined;
-let botSingletonPromise: Promise<Bot<BotContext>> | undefined;
-
-export async function getBot(): Promise<Bot<BotContext>> {
-  if (botSingleton) {
-    return botSingleton;
-  }
-  if (botSingletonPromise === undefined) {
-    botSingletonPromise = createBot(env.BOT_TOKEN).then((b) => {
-      botSingleton = b;
-      return b;
-    });
-  }
-  return botSingletonPromise;
-}
+export const bot = createBot(env.BOT_TOKEN);

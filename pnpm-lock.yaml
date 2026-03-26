@@ -26,9 +26,6 @@ importers:
 
   apps/web:
     dependencies:
-      '@grammyjs/storage-psql':
-        specifier: ^2.5.1
-        version: 2.5.1
       '@neondatabase/serverless':
         specifier: ^1.0.2
         version: 1.0.2
@@ -796,9 +793,6 @@ packages:
 
   '@formatjs/intl-localematcher@0.8.1':
     resolution: {integrity: sha512-xwEuwQFdtSq1UKtQnyTZWC+eHdv7Uygoa+H2k/9uzBVQjDyp9r20LNDNKedWXll7FssT3GRHvqsdJGYSUWqYFA==}
-
-  '@grammyjs/storage-psql@2.5.1':
-    resolution: {integrity: sha512-60O5UJQ7pmsQULp5yQ7dDdYvqOJqTpTqfY9Kk5pfldPMc8RA/3OvKMvLBbH/xfxfA5//RpDU+Psl7K2VxN2OcQ==}
 
   '@grammyjs/types@3.25.0':
     resolution: {integrity: sha512-iN9i5p+8ZOu9OMxWNcguojQfz4K/PDyMPOnL7PPCON+SoA/F8OKMH3uR7CVUkYfdNe0GCz8QOzAWrnqusQYFOg==}
@@ -4892,8 +4886,6 @@ snapshots:
     dependencies:
       '@formatjs/fast-memoize': 3.1.0
       tslib: 2.8.1
-
-  '@grammyjs/storage-psql@2.5.1': {}
 
   '@grammyjs/types@3.25.0': {}
 

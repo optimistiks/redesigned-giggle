@@ -27,7 +27,7 @@ import { test } from './testWithUpdates';
 // Bot instance shared across all tests (handlers registered once in beforeAll)
 // ---------------------------------------------------------------------------
 
-const bot = await createBot('test-token');
+const bot = createBot('test-token');
 
 type ApiFunction = ApiCallFn<typeof bot.api.raw>;
 type ResultType = Awaited<ReturnType<ApiFunction>>;

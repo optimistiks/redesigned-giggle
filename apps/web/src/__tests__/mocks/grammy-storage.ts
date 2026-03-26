@@ -6,7 +6,7 @@ const storage = new MemorySessionStorage<SessionData>();
 
 export type { SessionData } from '@/lib/grammy-session-data';
 
-export async function createSessionStorage() {
+export function createSessionStorage() {
   return storage;
 }
 

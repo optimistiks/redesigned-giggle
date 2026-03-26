@@ -1,24 +1,17 @@
 import 'server-only';
 
-import { PsqlAdapter } from '@grammyjs/storage-psql';
-import { Client } from '@neondatabase/serverless';
 import { type StorageAdapter } from 'grammy';
 
-import { env } from '@/lib/env';
+import { client } from '@/lib/db/neon-http-client';
 import { type SessionData } from '@/lib/grammy-session-data';
+import { neonHttpSessionStorage } from '@/lib/neon-http-session-storage';
 
 export type { SessionData } from '@/lib/grammy-session-data';
 
 const GRAMMY_SESSION_TABLE = 'grammy_sessions';
 
-export async function createSessionStorage(): Promise<
-  StorageAdapter<SessionData>
-> {
-  const client = new Client({ connectionString: env.DATABASE_URL });
-  await client.connect();
-  return (await PsqlAdapter.create({
+export function createSessionStorage(): StorageAdapter<SessionData> {
+  return neonHttpSessionStorage<SessionData>(client, {
     tableName: GRAMMY_SESSION_TABLE,
-    // Neon’s Client is a pg-compatible drop-in; types differ slightly on connect().
-    client: client as never,
-  })) as StorageAdapter<SessionData>;
+  });
 }
