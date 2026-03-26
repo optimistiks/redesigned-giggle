@@ -15,6 +15,34 @@ type TablesFromSchema<S extends Record<string, unknown>> = {
 /** Table must expose `key` and `value` columns (session JSON in `value`). */
 type SessionKvTable = PgTable & { key: AnyPgColumn; value: AnyPgColumn };
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value != null && typeof value === 'object';
+}
+
+function parseStoredSession(json: string): SessionData | undefined {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(json);
+  } catch {
+    return undefined;
+  }
+  if (!isRecord(parsed) || !('lastMessageIdByUser' in parsed)) {
+    return undefined;
+  }
+  const raw = parsed.lastMessageIdByUser;
+  if (raw == null || typeof raw !== 'object' || Array.isArray(raw)) {
+    return undefined;
+  }
+  const lastMessageIdByUser: Record<string, number> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (typeof v !== 'number' || !Number.isFinite(v)) {
+      return undefined;
+    }
+    lastMessageIdByUser[k] = v;
+  }
+  return { lastMessageIdByUser };
+}
+
 /**
  * grammY session storage for Postgres (Drizzle). Define `table` in your app (e.g. `pgTable`) and migrate it.
  * `table` must belong to the same `schema` object used to construct `db`.
@@ -26,8 +54,7 @@ export function createGrammySessionStorageAdapter<
   db: PgDatabase<QR, S>,
   table: TablesFromSchema<S> & SessionKvTable,
 ): StorageAdapter<SessionData> {
-  // Public `table` stays `TablesFromSchema<S> & SessionKvTable` so callers get schema mismatch errors.
-  // Internally Drizzle rejects `.from()` on that union — narrow for query builders only.
+  // Call sites pass `table` with no cast. Drizzle's `.from()` rejects the schema union type — narrow internally only.
   const qtable = table as AnyPgTable;
 
   return {
@@ -45,8 +72,7 @@ export function createGrammySessionStorageAdapter<
       if (typeof raw !== 'string') {
         return undefined;
       }
-      // We only ever write SessionData-shaped JSON from this adapter.
-      return JSON.parse(raw) as SessionData;
+      return parseStoredSession(raw);
     },
 
     write: async (key: string, value: SessionData) => {
