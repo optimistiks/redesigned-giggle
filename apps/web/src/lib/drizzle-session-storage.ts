@@ -5,7 +5,11 @@ import type { PgQueryResultHKT } from 'drizzle-orm/pg-core/session';
 import type { AnyPgTable } from 'drizzle-orm/pg-core/table';
 import type { StorageAdapter } from 'grammy';
 
-/** A Postgres table with string `key` and `value` columns (JSON in `value`). */
+/**
+ * Structural constraint: a Drizzle PG table with `key` and `value` columns (JSON in `value`).
+ * Pass your table (e.g. `grammySessions`); `TTable` is inferred, so you get correct `$inferInsert`
+ * without importing this table type into the adapter module from app code.
+ */
 export type PgSessionKeyValueTable = AnyPgTable & {
   key: AnyPgColumn;
   value: AnyPgColumn;
@@ -19,16 +23,21 @@ export type PgSessionKeyValueTable = AnyPgTable & {
  */
 export function drizzleSessionStorage<
   TSession,
+  TTable extends PgSessionKeyValueTable,
   TFullSchema extends Record<string, unknown> = Record<string, unknown>,
 >(
-  table: PgSessionKeyValueTable,
+  table: TTable,
   db: PgDatabase<PgQueryResultHKT, TFullSchema>,
 ): StorageAdapter<TSession> {
+  // Drizzle's `.from()`/`insert()` need the concrete table type; widening to `TTable extends …`
+  // loses it, so we use `AnyPgTable` for query builders only (columns stay typed via `table`).
+  const tableRef = table as unknown as AnyPgTable;
+
   return {
     read: async (key: string) => {
       const rows = await db
         .select({ value: table.value })
-        .from(table)
+        .from(tableRef)
         .where(eq(table.key, key))
         .limit(1);
       const row = rows[0];
@@ -41,16 +50,16 @@ export function drizzleSessionStorage<
     write: async (key: string, value: TSession) => {
       const encoded = JSON.stringify(value);
       await db
-        .insert(table)
-        .values({ key, value: encoded } as Record<string, unknown>)
+        .insert(tableRef)
+        .values({ key, value: encoded } as TTable['$inferInsert'])
         .onConflictDoUpdate({
           target: table.key,
-          set: { value: encoded } as Record<string, unknown>,
+          set: { value: encoded } as Partial<TTable['$inferInsert']>,
         });
     },
 
     delete: async (key: string) => {
-      await db.delete(table).where(eq(table.key, key));
+      await db.delete(tableRef).where(eq(table.key, key));
     },
   };
 }
