@@ -3,7 +3,7 @@
  * Custom emoji: https://core.telegram.org/bots/api#html-style
  * (requires bot owner's Premium as of Bot API 9.4)
  */
-import type { ReactionType, Sticker } from 'grammy/types';
+import type { ReactionType } from 'grammy/types';
 
 import { FALLBACK_CUSTOM_EMOJI_PLACEHOLDER } from '@/lib/utils/telegram-custom-emoji';
 
@@ -36,20 +36,19 @@ export function reactionTypeStableKey(reaction: ReactionType): string {
 
 /**
  * Single reaction as HTML for sendMessage(parse_mode: "HTML").
- * For custom emoji, pass stickers from getCustomEmojiStickers (Sticker.emoji).
+ * For custom emoji, pass placeholders from getCustomEmojiStickers (Sticker.emoji).
  */
 export function formatReactionHtmlFragment(
   reaction: ReactionType,
-  customEmojiStickers: Sticker[],
+  customEmojiPlaceholder: Map<string, string>,
 ): string {
   if (reaction.type === 'emoji') {
     return escapeTelegramHtml(reaction.emoji);
   }
   if (reaction.type === 'custom_emoji') {
     const base =
-      customEmojiStickers.find(
-        (s) => s.custom_emoji_id === reaction.custom_emoji_id,
-      )?.emoji ?? FALLBACK_CUSTOM_EMOJI_PLACEHOLDER;
+      customEmojiPlaceholder.get(reaction.custom_emoji_id) ??
+      FALLBACK_CUSTOM_EMOJI_PLACEHOLDER;
     const id = escapeHtmlAttribute(reaction.custom_emoji_id);
     return `<tg-emoji emoji-id="${id}">${escapeTelegramHtml(base)}</tg-emoji>`;
   }

@@ -1,5 +1,5 @@
 import type { Bot } from '@/lib/bot/bot-types';
-import { fetchCustomEmojiStickers } from '@/lib/utils/telegram-custom-emoji';
+import { resolveCustomEmojiPlaceholders } from '@/lib/utils/telegram-custom-emoji';
 import {
   escapeTelegramHtml,
   formatReactionHtmlFragment,
@@ -22,7 +22,7 @@ export function registerMessageReactionHandler(bot: Bot) {
     ]
       .filter((r) => r.type === 'custom_emoji')
       .map((r) => r.custom_emoji_id);
-    const customEmojiStickers = await fetchCustomEmojiStickers(
+    const placeholderById = await resolveCustomEmojiPlaceholders(
       ctx.api,
       customIds,
     );
@@ -33,14 +33,10 @@ export function registerMessageReactionHandler(bot: Bot) {
     const newKeySet = new Set(newKeys);
     const addedReactions = reactionUpdate.new_reaction
       .filter((_, i) => !oldKeySet.has(newKeys[i]))
-      .map((reaction) =>
-        formatReactionHtmlFragment(reaction, customEmojiStickers),
-      );
+      .map((reaction) => formatReactionHtmlFragment(reaction, placeholderById));
     const removedReactions = reactionUpdate.old_reaction
       .filter((_, i) => !newKeySet.has(oldKeys[i]))
-      .map((reaction) =>
-        formatReactionHtmlFragment(reaction, customEmojiStickers),
-      );
+      .map((reaction) => formatReactionHtmlFragment(reaction, placeholderById));
 
     const actorHtml = escapeTelegramHtml(actor);
     const text =

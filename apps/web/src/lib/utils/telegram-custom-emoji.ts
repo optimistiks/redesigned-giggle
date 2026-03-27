@@ -1,23 +1,30 @@
 import type { Api } from 'grammy';
-import type { Sticker } from 'grammy/types';
 
 export const FALLBACK_CUSTOM_EMOJI_PLACEHOLDER = '\u{1f642}';
 
 /**
- * Fetches Sticker rows for custom emoji ids via getCustomEmojiStickers
+ * Resolves base emoji placeholders for custom emoji ids via getCustomEmojiStickers
  * (Sticker.emoji — see https://core.telegram.org/bots/api#sticker).
  * One API call may cover several ids in the same update.
  */
-export async function fetchCustomEmojiStickers(
+export async function resolveCustomEmojiPlaceholders(
   api: Pick<Api, 'getCustomEmojiStickers'>,
   customEmojiIds: string[],
-): Promise<Sticker[]> {
+): Promise<Map<string, string>> {
+  const map = new Map<string, string>();
   const unique = [...new Set(customEmojiIds)].filter(Boolean);
-  if (unique.length === 0) return [];
+  if (unique.length === 0) return map;
 
   try {
-    return await api.getCustomEmojiStickers(unique);
+    const stickers = await api.getCustomEmojiStickers(unique);
+    for (const sticker of stickers) {
+      if (sticker.custom_emoji_id && sticker.emoji) {
+        map.set(sticker.custom_emoji_id, sticker.emoji);
+      }
+    }
   } catch {
-    return [];
+    // Partial map is ok; callers use FALLBACK_CUSTOM_EMOJI_PLACEHOLDER per id.
   }
+
+  return map;
 }
