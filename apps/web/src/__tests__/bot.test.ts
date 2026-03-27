@@ -154,6 +154,7 @@ describe('bot message reaction handler', () => {
     expect(payload.text).toBe(
       'Test (@testuser) reacted to message #42 with 🔥',
     );
+    expect(payload).toMatchObject({ parse_mode: 'HTML' });
   });
 
   test('acknowledges removed reactions', async ({ updateObjects }) => {
@@ -167,6 +168,7 @@ describe('bot message reaction handler', () => {
     expect(isTextPayload(payload)).toBe(true);
     if (!isTextPayload(payload)) throw new Error('not a text payload');
     expect(payload.text).toBe('Bob removed reaction(s) 👍 from message #99');
+    expect(payload).toMatchObject({ parse_mode: 'HTML' });
   });
 
   test('formats custom emoji reactions', async ({ updateObjects }) => {
@@ -180,8 +182,9 @@ describe('bot message reaction handler', () => {
     expect(isTextPayload(payload)).toBe(true);
     if (!isTextPayload(payload)) throw new Error('not a text payload');
     expect(payload.text).toBe(
-      'Carol reacted to message #13 with [custom:ce_123]',
+      'Carol reacted to message #13 with <tg-emoji emoji-id="ce_123">\u{1f642}</tg-emoji>',
     );
+    expect(payload).toMatchObject({ parse_mode: 'HTML' });
   });
 });
 
@@ -199,8 +202,9 @@ describe('bot message reaction count handler', () => {
     expect(isTextPayload(payload)).toBe(true);
     if (!isTextPayload(payload)) throw new Error('not a text payload');
     expect(payload.text).toBe(
-      'Anonymous reactions updated for message #321: 🔥 x3, [custom:ce_999] x2',
+      'Anonymous reactions updated for message #321: 🔥 x3, <tg-emoji emoji-id="ce_999">\u{1f642}</tg-emoji> x2',
     );
+    expect(payload).toMatchObject({ parse_mode: 'HTML' });
   });
 
   test('handles reaction-count updates with no active reactions', async ({
@@ -218,6 +222,7 @@ describe('bot message reaction count handler', () => {
     expect(payload.text).toBe(
       'Anonymous reactions updated for message #322: none',
     );
+    expect(payload).toMatchObject({ parse_mode: 'HTML' });
   });
 });
 

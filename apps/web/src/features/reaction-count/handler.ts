@@ -1,4 +1,5 @@
 import type { Bot } from '@/lib/bot/bot-types';
+import { formatReactionHtmlFragment } from '@/lib/utils/telegram-html';
 
 export function registerMessageReactionCountHandler(bot: Bot) {
   bot.on('message_reaction_count', async (ctx) => {
@@ -12,15 +13,7 @@ export function registerMessageReactionCountHandler(bot: Bot) {
         ? reactionCountUpdate.reactions
             .map(
               (reactionCount) =>
-                `${
-                  reactionCount.type.type === 'emoji' &&
-                  reactionCount.type.emoji
-                    ? reactionCount.type.emoji
-                    : reactionCount.type.type === 'custom_emoji' &&
-                        reactionCount.type.custom_emoji_id
-                      ? `[custom:${reactionCount.type.custom_emoji_id}]`
-                      : `[${reactionCount.type.type}]`
-                } x${reactionCount.total_count}`,
+                `${formatReactionHtmlFragment(reactionCount.type)} x${reactionCount.total_count}`,
             )
             .join(', ')
         : 'none';
@@ -28,6 +21,7 @@ export function registerMessageReactionCountHandler(bot: Bot) {
     await ctx.api.sendMessage(
       reactionCountUpdate.chat.id,
       `Anonymous reactions updated for message #${reactionCountUpdate.message_id}: ${summary}`,
+      { parse_mode: 'HTML' },
     );
   });
 }

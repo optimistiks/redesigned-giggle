@@ -1,4 +1,8 @@
 import type { Bot } from '@/lib/bot/bot-types';
+import {
+  escapeTelegramHtml,
+  formatReactionHtmlFragment,
+} from '@/lib/utils/telegram-html';
 import { formatActorName } from '@/lib/utils/telegram-user-name';
 
 export function registerMessageReactionHandler(bot: Bot) {
@@ -9,24 +13,12 @@ export function registerMessageReactionHandler(bot: Bot) {
       reactionUpdate.user,
       reactionUpdate.actor_chat?.title || 'Someone',
     );
-    const oldReactions = reactionUpdate.old_reaction.map((reaction) => {
-      if (reaction.type === 'emoji' && reaction.emoji) {
-        return reaction.emoji;
-      }
-      if (reaction.type === 'custom_emoji' && reaction.custom_emoji_id) {
-        return `[custom:${reaction.custom_emoji_id}]`;
-      }
-      return `[${reaction.type}]`;
-    });
-    const newReactions = reactionUpdate.new_reaction.map((reaction) => {
-      if (reaction.type === 'emoji' && reaction.emoji) {
-        return reaction.emoji;
-      }
-      if (reaction.type === 'custom_emoji' && reaction.custom_emoji_id) {
-        return `[custom:${reaction.custom_emoji_id}]`;
-      }
-      return `[${reaction.type}]`;
-    });
+    const oldReactions = reactionUpdate.old_reaction.map((reaction) =>
+      formatReactionHtmlFragment(reaction),
+    );
+    const newReactions = reactionUpdate.new_reaction.map((reaction) =>
+      formatReactionHtmlFragment(reaction),
+    );
     const oldSet = new Set(oldReactions);
     const newSet = new Set(newReactions);
     const addedReactions = newReactions.filter(
@@ -36,13 +28,16 @@ export function registerMessageReactionHandler(bot: Bot) {
       (reaction) => !newSet.has(reaction),
     );
 
+    const actorHtml = escapeTelegramHtml(actor);
     const text =
       addedReactions.length > 0
-        ? `${actor} reacted to message #${reactionUpdate.message_id} with ${addedReactions.join(', ')}`
+        ? `${actorHtml} reacted to message #${reactionUpdate.message_id} with ${addedReactions.join(', ')}`
         : removedReactions.length > 0
-          ? `${actor} removed reaction(s) ${removedReactions.join(', ')} from message #${reactionUpdate.message_id}`
-          : `${actor} updated reactions on message #${reactionUpdate.message_id}`;
+          ? `${actorHtml} removed reaction(s) ${removedReactions.join(', ')} from message #${reactionUpdate.message_id}`
+          : `${actorHtml} updated reactions on message #${reactionUpdate.message_id}`;
 
-    await ctx.api.sendMessage(reactionUpdate.chat.id, text);
+    await ctx.api.sendMessage(reactionUpdate.chat.id, text, {
+      parse_mode: 'HTML',
+    });
   });
 }
