@@ -3,6 +3,10 @@
  * Custom emoji: https://core.telegram.org/bots/api#html-style
  * (requires bot owner's Premium as of Bot API 9.4)
  */
+import type { ReactionType } from 'grammy/types';
+
+import { FALLBACK_CUSTOM_EMOJI_PLACEHOLDER } from '@/lib/utils/telegram-custom-emoji';
+
 export function escapeTelegramHtml(text: string): string {
   return text
     .replace(/&/g, '&amp;')
@@ -14,18 +18,42 @@ function escapeHtmlAttribute(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 }
 
-/** Single reaction as HTML for sendMessage(parse_mode: "HTML"). */
-export function formatReactionHtmlFragment(reaction: {
-  type: string;
-  emoji?: string;
-  custom_emoji_id?: string;
-}): string {
-  if (reaction.type === 'emoji' && reaction.emoji) {
+/** Stable id for diffing reactions (HTML output is not suitable — placeholders differ). */
+export function reactionTypeStableKey(reaction: ReactionType): string {
+  switch (reaction.type) {
+    case 'emoji':
+      return `emoji:${reaction.emoji}`;
+    case 'custom_emoji':
+      return `custom_emoji:${reaction.custom_emoji_id}`;
+    case 'paid':
+      return 'paid';
+    default: {
+      const r = reaction as { type?: string };
+      return `other:${r.type ?? 'unknown'}`;
+    }
+  }
+}
+
+/**
+ * Single reaction as HTML for sendMessage(parse_mode: "HTML").
+ * For custom emoji, pass placeholders from getCustomEmojiStickers (Sticker.emoji).
+ */
+export function formatReactionHtmlFragment(
+  reaction: ReactionType,
+  customEmojiPlaceholder: Map<string, string>,
+): string {
+  if (reaction.type === 'emoji') {
     return escapeTelegramHtml(reaction.emoji);
   }
-  if (reaction.type === 'custom_emoji' && reaction.custom_emoji_id) {
+  if (reaction.type === 'custom_emoji') {
+    const base =
+      customEmojiPlaceholder.get(reaction.custom_emoji_id) ??
+      FALLBACK_CUSTOM_EMOJI_PLACEHOLDER;
     const id = escapeHtmlAttribute(reaction.custom_emoji_id);
-    return `<tg-emoji emoji-id="${id}">\u{1f642}</tg-emoji>`;
+    return `<tg-emoji emoji-id="${id}">${escapeTelegramHtml(base)}</tg-emoji>`;
   }
-  return escapeTelegramHtml(`[${reaction.type}]`);
+  if (reaction.type === 'paid') {
+    return escapeTelegramHtml('[paid]');
+  }
+  return escapeTelegramHtml('[unknown]');
 }

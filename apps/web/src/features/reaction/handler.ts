@@ -1,7 +1,9 @@
 import type { Bot } from '@/lib/bot/bot-types';
+import { resolveCustomEmojiPlaceholders } from '@/lib/utils/telegram-custom-emoji';
 import {
   escapeTelegramHtml,
   formatReactionHtmlFragment,
+  reactionTypeStableKey,
 } from '@/lib/utils/telegram-html';
 import { formatActorName } from '@/lib/utils/telegram-user-name';
 
@@ -13,20 +15,28 @@ export function registerMessageReactionHandler(bot: Bot) {
       reactionUpdate.user,
       reactionUpdate.actor_chat?.title || 'Someone',
     );
-    const oldReactions = reactionUpdate.old_reaction.map((reaction) =>
-      formatReactionHtmlFragment(reaction),
+
+    const customIds = [
+      ...reactionUpdate.old_reaction,
+      ...reactionUpdate.new_reaction,
+    ]
+      .filter((r) => r.type === 'custom_emoji')
+      .map((r) => r.custom_emoji_id);
+    const placeholderById = await resolveCustomEmojiPlaceholders(
+      ctx.api,
+      customIds,
     );
-    const newReactions = reactionUpdate.new_reaction.map((reaction) =>
-      formatReactionHtmlFragment(reaction),
-    );
-    const oldSet = new Set(oldReactions);
-    const newSet = new Set(newReactions);
-    const addedReactions = newReactions.filter(
-      (reaction) => !oldSet.has(reaction),
-    );
-    const removedReactions = oldReactions.filter(
-      (reaction) => !newSet.has(reaction),
-    );
+
+    const oldKeys = reactionUpdate.old_reaction.map(reactionTypeStableKey);
+    const newKeys = reactionUpdate.new_reaction.map(reactionTypeStableKey);
+    const oldKeySet = new Set(oldKeys);
+    const newKeySet = new Set(newKeys);
+    const addedReactions = reactionUpdate.new_reaction
+      .filter((_, i) => !oldKeySet.has(newKeys[i]))
+      .map((reaction) => formatReactionHtmlFragment(reaction, placeholderById));
+    const removedReactions = reactionUpdate.old_reaction
+      .filter((_, i) => !newKeySet.has(oldKeys[i]))
+      .map((reaction) => formatReactionHtmlFragment(reaction, placeholderById));
 
     const actorHtml = escapeTelegramHtml(actor);
     const text =

@@ -49,6 +49,27 @@ beforeAll(async () => {
   // Intercept all outgoing Bot API calls — record them, return a mock success.
   bot.api.config.use(async (prev, method, payload) => {
     outgoingRequests.push({ method, payload });
+    if (method === 'getCustomEmojiStickers') {
+      const ids =
+        payload &&
+        typeof payload === 'object' &&
+        'custom_emoji_ids' in payload &&
+        Array.isArray(payload.custom_emoji_ids)
+          ? (payload.custom_emoji_ids as string[])
+          : [];
+      const stickers = ids.map((custom_emoji_id) => ({
+        file_id: `mock_${custom_emoji_id}`,
+        file_unique_id: `uq_${custom_emoji_id}`,
+        type: 'custom_emoji' as const,
+        width: 100,
+        height: 100,
+        is_animated: false,
+        is_video: false,
+        custom_emoji_id,
+        emoji: custom_emoji_id === 'ce_123' ? '🎨' : '🧩',
+      }));
+      return { ok: true, result: stickers as ResultType };
+    }
     return { ok: true, result: true as ResultType };
   });
 
@@ -176,15 +197,16 @@ describe('bot message reaction handler', () => {
       updateObjects.currentTests.messageReactionCustomEmoji,
     );
 
-    expect(outgoingRequests).toHaveLength(1);
-    const { method, payload } = outgoingRequests[0];
-    expect(method).toBe('sendMessage');
-    expect(isTextPayload(payload)).toBe(true);
-    if (!isTextPayload(payload)) throw new Error('not a text payload');
-    expect(payload.text).toBe(
-      'Carol reacted to message #13 with <tg-emoji emoji-id="ce_123">\u{1f642}</tg-emoji>',
+    expect(outgoingRequests.length).toBeGreaterThanOrEqual(2);
+    expect(outgoingRequests[0].method).toBe('getCustomEmojiStickers');
+    const send = outgoingRequests[outgoingRequests.length - 1];
+    expect(send.method).toBe('sendMessage');
+    expect(isTextPayload(send.payload)).toBe(true);
+    if (!isTextPayload(send.payload)) throw new Error('not a text payload');
+    expect(send.payload.text).toBe(
+      'Carol reacted to message #13 with <tg-emoji emoji-id="ce_123">🎨</tg-emoji>',
     );
-    expect(payload).toMatchObject({ parse_mode: 'HTML' });
+    expect(send.payload).toMatchObject({ parse_mode: 'HTML' });
   });
 });
 
@@ -196,15 +218,16 @@ describe('bot message reaction count handler', () => {
       updateObjects.currentTests.messageReactionCountWithReactions,
     );
 
-    expect(outgoingRequests).toHaveLength(1);
-    const { method, payload } = outgoingRequests[0];
-    expect(method).toBe('sendMessage');
-    expect(isTextPayload(payload)).toBe(true);
-    if (!isTextPayload(payload)) throw new Error('not a text payload');
-    expect(payload.text).toBe(
-      'Anonymous reactions updated for message #321: 🔥 x3, <tg-emoji emoji-id="ce_999">\u{1f642}</tg-emoji> x2',
+    expect(outgoingRequests.length).toBeGreaterThanOrEqual(2);
+    expect(outgoingRequests[0].method).toBe('getCustomEmojiStickers');
+    const send = outgoingRequests[outgoingRequests.length - 1];
+    expect(send.method).toBe('sendMessage');
+    expect(isTextPayload(send.payload)).toBe(true);
+    if (!isTextPayload(send.payload)) throw new Error('not a text payload');
+    expect(send.payload.text).toBe(
+      'Anonymous reactions updated for message #321: 🔥 x3, <tg-emoji emoji-id="ce_999">🧩</tg-emoji> x2',
     );
-    expect(payload).toMatchObject({ parse_mode: 'HTML' });
+    expect(send.payload).toMatchObject({ parse_mode: 'HTML' });
   });
 
   test('handles reaction-count updates with no active reactions', async ({
