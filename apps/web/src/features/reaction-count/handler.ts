@@ -1,4 +1,6 @@
 import type { Bot } from '@/lib/bot/bot-types';
+import { resolveCustomEmojiPlaceholders } from '@/lib/utils/telegram-custom-emoji';
+import { formatReactionHtmlFragment } from '@/lib/utils/telegram-html';
 
 export function registerMessageReactionCountHandler(bot: Bot) {
   bot.on('message_reaction_count', async (ctx) => {
@@ -7,20 +9,22 @@ export function registerMessageReactionCountHandler(bot: Bot) {
       ctx.update.message_reaction_count,
     );
     const reactionCountUpdate = ctx.update.message_reaction_count;
+
+    const customIds = reactionCountUpdate.reactions
+      .map((rc) => rc.type)
+      .filter((t) => t.type === 'custom_emoji')
+      .map((t) => t.custom_emoji_id);
+    const placeholderById = await resolveCustomEmojiPlaceholders(
+      ctx.api,
+      customIds,
+    );
+
     const summary =
       reactionCountUpdate.reactions.length > 0
         ? reactionCountUpdate.reactions
             .map(
               (reactionCount) =>
-                `${
-                  reactionCount.type.type === 'emoji' &&
-                  reactionCount.type.emoji
-                    ? reactionCount.type.emoji
-                    : reactionCount.type.type === 'custom_emoji' &&
-                        reactionCount.type.custom_emoji_id
-                      ? `[custom:${reactionCount.type.custom_emoji_id}]`
-                      : `[${reactionCount.type.type}]`
-                } x${reactionCount.total_count}`,
+                `${formatReactionHtmlFragment(reactionCount.type, placeholderById)} x${reactionCount.total_count}`,
             )
             .join(', ')
         : 'none';
@@ -28,6 +32,7 @@ export function registerMessageReactionCountHandler(bot: Bot) {
     await ctx.api.sendMessage(
       reactionCountUpdate.chat.id,
       `Anonymous reactions updated for message #${reactionCountUpdate.message_id}: ${summary}`,
+      { parse_mode: 'HTML' },
     );
   });
 }
