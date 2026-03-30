@@ -30,17 +30,17 @@ importers:
         specifier: ^2.1.13
         version: 2.1.13(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       '@tma.js/sdk-react':
-        specifier: ^3.0.16
-        version: 3.0.16(@types/react@19.2.14)(react@19.2.4)(typescript@6.0.2)
+        specifier: ^3.0.18
+        version: 3.0.18(@types/react@19.2.14)(react@19.2.4)(typescript@6.0.2)
       '@tonconnect/ui-react':
-        specifier: ^2.4.2
-        version: 2.4.2(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+        specifier: ^2.4.4
+        version: 2.4.4(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       '@vercel/functions':
         specifier: ^3.4.3
         version: 3.4.3
       drizzle-orm:
-        specifier: ^0.45.1
-        version: 0.45.1(@electric-sql/pglite@0.4.2)(@neondatabase/serverless@1.0.2)(@types/pg@8.20.0)(pg@8.20.0)
+        specifier: ^0.45.2
+        version: 0.45.2(@electric-sql/pglite@0.4.2)(@neondatabase/serverless@1.0.2)(@types/pg@8.20.0)(pg@8.20.0)
       eruda:
         specifier: ^3.4.3
         version: 3.4.3
@@ -1649,11 +1649,11 @@ packages:
       react: ^18.2.0
       react-dom: ^18.2.0
 
-  '@tma.js/bridge@2.2.3':
-    resolution: {integrity: sha512-R+FQTxaFbQVBgtegfCvOU4SH1TcXhgGvFotNzrtsaRmiuPlvsMNSbtslfsysg0Yv3d6svAPAWJ1PJjimAopfag==}
+  '@tma.js/bridge@2.2.5':
+    resolution: {integrity: sha512-F7mz0ro+s0jxQOxVuoDRBJr9M2+Zemjq4QSq6OCoyAKjvvAJzLs0lljPlqJkHuN+IHV9zW6loqLrVrv/Fky3bQ==}
 
-  '@tma.js/sdk-react@3.0.16':
-    resolution: {integrity: sha512-/DhMV6jwLh2Yja/gGrZu4CTWt0enC1tbG6Bp0lfUUHK0x+9q90z+zCN0XuytNKk1gedZfmzpeTyR/4sroW2CLA==}
+  '@tma.js/sdk-react@3.0.18':
+    resolution: {integrity: sha512-g9oP6ig7PD2JB+GVMMTyjgpp/Ph+82KxI7f0GNgJEZEXiWwZQlXz9FwENnX6MMipoPHbD+YQHqUDa0/uZuc1jA==}
     peerDependencies:
       '@types/react': ^17.0.0 || ^18.0.0 || ^19.0.0
       react: ^17.0.0 || ^18.0.0 || ^19.0.0
@@ -1661,8 +1661,8 @@ packages:
       '@types/react':
         optional: true
 
-  '@tma.js/sdk@3.1.7':
-    resolution: {integrity: sha512-yHYqr+Gwj2wptmkceYAZ+ZPOV1Tv3f/UpJTkpngUt7shZg2vJQnZINnHC93iqznLo/Vqr15TO8UGzOdBQ7rhNA==}
+  '@tma.js/sdk@3.1.9':
+    resolution: {integrity: sha512-ZjT6ndnkGcddBVCpj2zZ+XUbtFc8GlF69cDpunOyF4GR4b/2FyyyRNqru8bguC+ZrTcjo75o7boipEJbrTF2lw==}
 
   '@tma.js/signals@1.0.1':
     resolution: {integrity: sha512-i2HUuwGqL4BmM5KAklAUhMhlEgUOF+F4nMHHS/zxrmD0upHE/0CiXCEdQxVeeOGN6e2RrKlonA40sDtR6OUDCw==}
@@ -1688,14 +1688,14 @@ packages:
   '@tonconnect/sdk@3.4.1':
     resolution: {integrity: sha512-eVH8erAFout89gXYHXua/es+mmLPiW1r7ng9hgHKYQv85HLq8/zzQEkbJpbTlnIuQ6CJ/QKchjMsIgYz3BYCUQ==}
 
-  '@tonconnect/ui-react@2.4.2':
-    resolution: {integrity: sha512-wSHZWEvOK9VugIWothDbCW8sAEbwUoi1qHTICTdpK8zusphEzA3cv4RYAcEXkR2YFXrcDgmqLIob4XFBBNYeVQ==}
+  '@tonconnect/ui-react@2.4.4':
+    resolution: {integrity: sha512-4qpAABZK+nsJSQPGAVsj6xPtQ6HkqGIn/M984dNgp5eqVoaVHti0rCMOqcTutb3BScAvWLJoo3hONqNIg2fuEQ==}
     peerDependencies:
       react: '>=17.0.0'
       react-dom: '>=17.0.0'
 
-  '@tonconnect/ui@2.4.2':
-    resolution: {integrity: sha512-8mr7AAxcg8TQBgzOiOQ8/B5BGvS1DVM+2vSLk5NTqli/eGZzNhk/09wcKYdTH50lQ/WbYoAdZu5StWHZ9R7Dmw==}
+  '@tonconnect/ui@2.4.4':
+    resolution: {integrity: sha512-XgIHAkdimDk+YeRDPsQp7eOz2lM4aScYL3hiTP1Z9YgWRVROjEqTbw5ZP9pt6rgmYTzL26QpqhI6uNTFdYNFIA==}
 
   '@turbo/darwin-64@2.8.20':
     resolution: {integrity: sha512-FQ9EX1xMU5nbwjxXxM3yU88AQQ6Sqc6S44exPRroMcx9XZHqqppl5ymJF0Ig/z3nvQNwDmz1Gsnvxubo+nXWjQ==}
@@ -2351,8 +2351,8 @@ packages:
     resolution: {integrity: sha512-7OZcmQUrdGI+DUNNsKBn1aW8qSoKuTH7d0mYgSP8bAzdFzKoovxEFnoGQp2dVs82EOJeYycqRtciopszwUf8bw==}
     hasBin: true
 
-  drizzle-orm@0.45.1:
-    resolution: {integrity: sha512-Te0FOdKIistGNPMq2jscdqngBRfBpC8uMFVwqjf6gtTVJHIQ/dosgV/CLBU2N4ZJBsXL5savCba9b0YJskKdcA==}
+  drizzle-orm@0.45.2:
+    resolution: {integrity: sha512-kY0BSaTNYWnoDMVoyY8uxmyHjpJW1geOmBMdSSicKo9CIIWkSxMIj2rkeSR51b8KAPB7m+qysjuHme5nKP+E5Q==}
     peerDependencies:
       '@aws-sdk/client-rds-data': '>=3'
       '@cloudflare/workers-types': '>=4'
@@ -2471,8 +2471,11 @@ packages:
   error-ex@1.3.4:
     resolution: {integrity: sha512-sqQamAnR14VgCr1A618A3sGrygcpK+HEbenA/HiEAkkUwcZIIB/tgWqHFxWgOyDh4nB4JCRimh79dR5Ywc9MDQ==}
 
-  error-kid@1.0.2:
-    resolution: {integrity: sha512-Xvq0ZrY/azCbREWKt9E/3mXDF0MkuEVVvHnOKutUhtq2O8pyneEixQ4nSFkA19Xfn+/OVSg//iVG0dxIDj7DIA==}
+  error-kid@1.1.0:
+    resolution: {integrity: sha512-PwVk1XJt8bOAkptsG/ezLwh64m3TrWjCW8X95wnDjPjHRkkn3/I13m76zuFrGVr/zLsCZao+08OsOcJbUNEPZg==}
+
+  error-kid@2.0.0:
+    resolution: {integrity: sha512-U8lVKG2Fg7rDZ5b5bL7ZewhzWQrUYtCHlgb7SFcAgxObFgt47jR5l9dq/Kx4AW9gAmb8B2BD3VERXciU9Q9BZA==}
 
   eruda@3.4.3:
     resolution: {integrity: sha512-J2TsF4dXSspOXev5bJ6mljv0dRrxj21wklrDzbvPmYaEmVoC+2psylyRi70nUPFh1mTQfIBsSusUtAMZtUN+/w==}
@@ -4134,8 +4137,8 @@ packages:
   util-deprecate@1.0.2:
     resolution: {integrity: sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw==}
 
-  valibot@1.2.0:
-    resolution: {integrity: sha512-mm1rxUsmOxzrwnX5arGS+U4T25RdvpPjPN4yR0u9pUBov9+zGVtO84tif1eY4r6zWxVxu3KzIyknJy3rxfRZZg==}
+  valibot@1.3.1:
+    resolution: {integrity: sha512-sfdRir/QFM0JaF22hqTroPc5xy4DimuGQVKFrzF1YfGwaS1nJot3Y8VqMdLO2Lg27fMzat2yD3pY5PbAYO39Gg==}
     peerDependencies:
       typescript: '>=5'
     peerDependenciesMeta:
@@ -5531,40 +5534,40 @@ snapshots:
       - '@types/react'
       - '@types/react-dom'
 
-  '@tma.js/bridge@2.2.3(typescript@6.0.2)':
+  '@tma.js/bridge@2.2.5(typescript@6.0.2)':
     dependencies:
       '@tma.js/signals': 1.0.1
       '@tma.js/toolkit': 1.0.4
       '@tma.js/transformers': 1.1.3(typescript@6.0.2)
       '@tma.js/types': 1.0.2
       better-promises: 1.0.0
-      error-kid: 1.0.2
+      error-kid: 2.0.0
       fp-ts: 2.16.11
       mitt: 3.0.1
-      valibot: 1.2.0(typescript@6.0.2)
+      valibot: 1.3.1(typescript@6.0.2)
     transitivePeerDependencies:
       - typescript
 
-  '@tma.js/sdk-react@3.0.16(@types/react@19.2.14)(react@19.2.4)(typescript@6.0.2)':
+  '@tma.js/sdk-react@3.0.18(@types/react@19.2.14)(react@19.2.4)(typescript@6.0.2)':
     dependencies:
-      '@tma.js/sdk': 3.1.7(typescript@6.0.2)
+      '@tma.js/sdk': 3.1.9(typescript@6.0.2)
       react: 19.2.4
     optionalDependencies:
       '@types/react': 19.2.14
     transitivePeerDependencies:
       - typescript
 
-  '@tma.js/sdk@3.1.7(typescript@6.0.2)':
+  '@tma.js/sdk@3.1.9(typescript@6.0.2)':
     dependencies:
-      '@tma.js/bridge': 2.2.3(typescript@6.0.2)
+      '@tma.js/bridge': 2.2.5(typescript@6.0.2)
       '@tma.js/signals': 1.0.1
       '@tma.js/toolkit': 1.0.4
       '@tma.js/transformers': 1.1.3(typescript@6.0.2)
       '@tma.js/types': 1.0.2
       better-promises: 1.0.0
-      error-kid: 1.0.2
+      error-kid: 2.0.0
       fp-ts: 2.16.11
-      valibot: 1.2.0(typescript@6.0.2)
+      valibot: 1.3.1(typescript@6.0.2)
     transitivePeerDependencies:
       - typescript
 
@@ -5580,7 +5583,7 @@ snapshots:
       '@tma.js/toolkit': 1.0.4
       '@tma.js/types': 1.0.2
       fp-ts: 2.16.11
-      valibot: 1.2.0(typescript@6.0.2)
+      valibot: 1.3.1(typescript@6.0.2)
     transitivePeerDependencies:
       - typescript
 
@@ -5609,15 +5612,15 @@ snapshots:
     transitivePeerDependencies:
       - encoding
 
-  '@tonconnect/ui-react@2.4.2(react-dom@19.2.4(react@19.2.4))(react@19.2.4)':
+  '@tonconnect/ui-react@2.4.4(react-dom@19.2.4(react@19.2.4))(react@19.2.4)':
     dependencies:
-      '@tonconnect/ui': 2.4.2
+      '@tonconnect/ui': 2.4.4
       react: 19.2.4
       react-dom: 19.2.4(react@19.2.4)
     transitivePeerDependencies:
       - encoding
 
-  '@tonconnect/ui@2.4.2':
+  '@tonconnect/ui@2.4.4':
     dependencies:
       '@tonconnect/sdk': 3.4.1
       classnames: 2.5.1
@@ -6050,7 +6053,7 @@ snapshots:
 
   better-promises@1.0.0:
     dependencies:
-      error-kid: 1.0.2
+      error-kid: 1.1.0
 
   bl@4.1.0:
     dependencies:
@@ -6300,7 +6303,7 @@ snapshots:
       esbuild: 0.25.12
       tsx: 4.21.0
 
-  drizzle-orm@0.45.1(@electric-sql/pglite@0.4.2)(@neondatabase/serverless@1.0.2)(@types/pg@8.20.0)(pg@8.20.0):
+  drizzle-orm@0.45.2(@electric-sql/pglite@0.4.2)(@neondatabase/serverless@1.0.2)(@types/pg@8.20.0)(pg@8.20.0):
     optionalDependencies:
       '@electric-sql/pglite': 0.4.2
       '@neondatabase/serverless': 1.0.2
@@ -6337,7 +6340,9 @@ snapshots:
       is-arrayish: 0.2.1
     optional: true
 
-  error-kid@1.0.2: {}
+  error-kid@1.1.0: {}
+
+  error-kid@2.0.0: {}
 
   eruda@3.4.3: {}
 
@@ -8292,7 +8297,7 @@ snapshots:
 
   util-deprecate@1.0.2: {}
 
-  valibot@1.2.0(typescript@6.0.2):
+  valibot@1.3.1(typescript@6.0.2):
     optionalDependencies:
       typescript: 6.0.2
 
