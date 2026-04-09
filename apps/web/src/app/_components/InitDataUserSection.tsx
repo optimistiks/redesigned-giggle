@@ -39,8 +39,8 @@ export function InitDataUserSection() {
   if (!rawInitData) {
     return (
       <p>
-        Init data is not available. Open this mini app inside Telegram (or use valid
-        launch parameters in development).
+        Init data is not available. Open this mini app inside Telegram (or use
+        valid launch parameters in development).
       </p>
     );
   }
@@ -52,7 +52,8 @@ export function InitDataUserSection() {
   if (isError) {
     return (
       <p role="alert">
-        Could not load user: {error instanceof Error ? error.message : 'Unknown error'}
+        Could not load user:{' '}
+        {error instanceof Error ? error.message : 'Unknown error'}
       </p>
     );
   }

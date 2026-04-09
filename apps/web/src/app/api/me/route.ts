@@ -12,7 +12,10 @@ export function GET(request: Request) {
   const auth = request.headers.get('authorization');
   if (!auth || !TMA_AUTH_PREFIX.test(auth)) {
     return NextResponse.json(
-      { error: 'Missing or invalid Authorization header (expected tma <initData>)' },
+      {
+        error:
+          'Missing or invalid Authorization header (expected tma <initData>)',
+      },
       { status: 400 },
     );
   }
@@ -28,14 +31,20 @@ export function GET(request: Request) {
   try {
     validate(initDataRaw, env.BOT_TOKEN);
   } catch {
-    return NextResponse.json({ error: 'Init data validation failed' }, { status: 401 });
+    return NextResponse.json(
+      { error: 'Init data validation failed' },
+      { status: 401 },
+    );
   }
 
   let parsed: ReturnType<typeof parse>;
   try {
     parsed = parse(initDataRaw);
   } catch {
-    return NextResponse.json({ error: 'Init data parsing failed' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'Init data parsing failed' },
+      { status: 400 },
+    );
   }
 
   if (!parsed.user) {
@@ -47,7 +56,10 @@ export function GET(request: Request) {
 
   const checked = meResponseSchema.safeParse({ user: parsed.user });
   if (!checked.success) {
-    return NextResponse.json({ error: 'Response serialization failed' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Response serialization failed' },
+      { status: 500 },
+    );
   }
 
   return NextResponse.json(checked.data);
