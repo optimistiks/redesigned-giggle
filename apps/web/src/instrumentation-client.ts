@@ -11,7 +11,6 @@ if (typeof sessionStorage !== 'undefined') {
   const raw = sessionStorage.getItem(DEV_TG_INIT_DATA_SESSION_KEY);
   if (raw) {
     devInitDataOverride = raw;
-    sessionStorage.removeItem(DEV_TG_INIT_DATA_SESSION_KEY);
   }
 }
 
