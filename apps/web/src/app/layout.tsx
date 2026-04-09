@@ -2,6 +2,7 @@ import type { PropsWithChildren } from 'react';
 import type { Metadata } from 'next';
 import { getLocale } from 'next-intl/server';
 
+import { QueryProvider } from '@/components/QueryProvider';
 import { Root } from '@/components/Root/Root';
 import { I18nProvider } from '@/core/i18n/provider';
 
@@ -21,7 +22,9 @@ export default async function RootLayout({ children }: PropsWithChildren) {
     <html lang={locale} suppressHydrationWarning>
       <body>
         <I18nProvider>
-          <Root>{children}</Root>
+          <QueryProvider>
+            <Root>{children}</Root>
+          </QueryProvider>
         </I18nProvider>
       </body>
     </html>
