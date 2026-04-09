@@ -1,14 +1,13 @@
 import { expect, test } from './fixtures';
 
 test('home shows validated user from mocked init data', async ({
-  page,
-  withSignedInitData,
+  initDataPage,
 }) => {
-  void withSignedInitData;
+  await initDataPage.goto('/');
 
-  await page.goto('/');
-
-  await expect(page.getByText('This is a shell')).toBeVisible();
-  await expect(page.getByText('This is you:', { exact: false })).toBeVisible();
-  await expect(page.getByText(/E2EUser/)).toBeVisible();
+  await expect(initDataPage.getByText('This is a shell')).toBeVisible();
+  await expect(
+    initDataPage.getByText('This is you:', { exact: false }),
+  ).toBeVisible();
+  await expect(initDataPage.getByText(/E2EUser/)).toBeVisible();
 });

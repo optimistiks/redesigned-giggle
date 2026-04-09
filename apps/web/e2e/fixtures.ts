@@ -1,10 +1,10 @@
 import { sign } from '@tma.js/init-data-node';
-import { test as base } from '@playwright/test';
+import { test as base, type Page } from '@playwright/test';
 
 import { DEV_TG_INIT_DATA_SESSION_KEY } from '../src/lib/constants';
 
-export const test = base.extend<{ withSignedInitData: void }>({
-  withSignedInitData: async ({ context }, runTest) => {
+export const test = base.extend<{ initDataPage: Page }>({
+  initDataPage: async ({ page, context }, providePage) => {
     const token = process.env.BOT_TOKEN;
     if (!token) {
       throw new Error(
@@ -31,11 +31,11 @@ export const test = base.extend<{ withSignedInitData: void }>({
       { key: DEV_TG_INIT_DATA_SESSION_KEY, value: raw },
     );
 
-    await runTest();
+    await providePage(page);
 
-    for (const page of context.pages()) {
+    for (const p of context.pages()) {
       try {
-        await page.evaluate(
+        await p.evaluate(
           (key) => sessionStorage.removeItem(key),
           DEV_TG_INIT_DATA_SESSION_KEY,
         );
