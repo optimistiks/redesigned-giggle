@@ -1,7 +1,7 @@
 import { sign } from '@tma.js/init-data-node';
 import { test as base } from '@playwright/test';
 
-import { DEV_TG_INIT_DATA_SESSION_KEY } from '../src/lib/dev-tg-init-data';
+import { DEV_TG_INIT_DATA_SESSION_KEY } from '../src/lib/constants';
 
 export const test = base.extend<{ withSignedInitData: void }>({
   withSignedInitData: async ({ context }, runTest) => {
