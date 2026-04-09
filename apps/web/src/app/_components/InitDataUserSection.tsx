@@ -1,11 +1,10 @@
 'use client';
 
 import { useInitDataQuery } from '@/hooks/useInitDataQuery';
-import { meResponseSchema, type MeResponse } from '@/lib/api/me-response';
+import { meResponseSchema } from '@/lib/api/me-response';
 
 export function InitDataUserSection() {
-  const { data, isPending, isError, error, rawInitData } =
-    useInitDataQuery<MeResponse>({
+  const { data, isPending, isError, error, rawInitData } = useInitDataQuery({
       path: '/api/me',
       responseSchema: meResponseSchema,
     });

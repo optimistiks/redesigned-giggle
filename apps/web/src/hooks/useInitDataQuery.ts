@@ -4,20 +4,20 @@ import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { useRawInitData } from '@tma.js/sdk-react';
 import type { z } from 'zod';
 
-type InitDataQueryOptions<T> = {
+type InitDataQueryOptions<S extends z.ZodTypeAny> = {
   path: string;
-  responseSchema: z.ZodType<T>;
+  responseSchema: S;
 };
 
 export type InitDataQueryResult<T> = UseQueryResult<T, Error> & {
   rawInitData: string | undefined;
 };
 
-async function fetchWithTmaInitData<T>(
+async function fetchWithTmaInitData<S extends z.ZodTypeAny>(
   path: string,
   initDataRaw: string,
-  responseSchema: z.ZodType<T>,
-): Promise<T> {
+  responseSchema: S,
+): Promise<z.infer<S>> {
   const res = await fetch(path, {
     headers: { Authorization: `tma ${initDataRaw}` },
   });
@@ -41,11 +41,12 @@ async function fetchWithTmaInitData<T>(
 
 /**
  * TanStack Query helper: GET `path` with `Authorization: tma <rawInitData>` when init data exists.
+ * Response type is inferred from `responseSchema`.
  */
-export function useInitDataQuery<T>({
+export function useInitDataQuery<S extends z.ZodTypeAny>({
   path,
   responseSchema,
-}: InitDataQueryOptions<T>): InitDataQueryResult<T> {
+}: InitDataQueryOptions<S>): InitDataQueryResult<z.infer<S>> {
   const rawInitData = useRawInitData();
 
   const query = useQuery({
