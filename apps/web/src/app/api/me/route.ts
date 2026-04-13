@@ -1,7 +1,11 @@
-import { parse, validate } from '@tma.js/init-data-node';
 import { NextResponse } from 'next/server';
 
-import { meResponseSchema } from '@/lib/api/me-response';
+import {
+  InitDataParseError,
+  InitDataResponseShapeError,
+  InitDataUserMissingError,
+  parseValidatedMeInitData,
+} from '@/lib/telegram/validate-init-data';
 import { env } from '@/lib/env';
 
 const TMA_AUTH_PREFIX = /^tma\s+/i;
@@ -29,38 +33,30 @@ export function GET(request: Request) {
   }
 
   try {
-    validate(initDataRaw, env.BOT_TOKEN);
-  } catch {
+    const data = parseValidatedMeInitData(initDataRaw, env.BOT_TOKEN);
+    return NextResponse.json(data);
+  } catch (e) {
+    if (e instanceof InitDataUserMissingError) {
+      return NextResponse.json(
+        { error: 'User not present in init data' },
+        { status: 404 },
+      );
+    }
+    if (e instanceof InitDataParseError) {
+      return NextResponse.json(
+        { error: 'Init data parsing failed' },
+        { status: 400 },
+      );
+    }
+    if (e instanceof InitDataResponseShapeError) {
+      return NextResponse.json(
+        { error: 'Response serialization failed' },
+        { status: 500 },
+      );
+    }
     return NextResponse.json(
       { error: 'Init data validation failed' },
       { status: 401 },
     );
   }
-
-  let parsed: ReturnType<typeof parse>;
-  try {
-    parsed = parse(initDataRaw);
-  } catch {
-    return NextResponse.json(
-      { error: 'Init data parsing failed' },
-      { status: 400 },
-    );
-  }
-
-  if (!parsed.user) {
-    return NextResponse.json(
-      { error: 'User not present in init data' },
-      { status: 404 },
-    );
-  }
-
-  const checked = meResponseSchema.safeParse({ user: parsed.user });
-  if (!checked.success) {
-    return NextResponse.json(
-      { error: 'Response serialization failed' },
-      { status: 500 },
-    );
-  }
-
-  return NextResponse.json(checked.data);
 }
