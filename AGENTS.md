@@ -91,7 +91,7 @@ This is a **Telegram Mini Apps** template built with **Next.js 16**, **TypeScrip
 - **Environment variables**: The update script runs `vercel env pull apps/web/.env.local` using `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID` secrets (no `vercel link` needed). It also copies to `.env.test` for Vitest `--mode test`. The `/api/bot` route throws at module load if `BOT_TOKEN` is unset.
 - `pnpm run dev` starts the dev server on port 3000. The Telegram SDK environment is automatically mocked in the browser so no Telegram client is needed for local development.
 - **Unit tests**: `pnpm run test` runs Vitest (`vitest run --mode test` in `apps/web/`). See `.agents/skills/writing-tests.md` for conventions.
-- **E2E tests**: `pnpm run test:e2e` runs Playwright (Chromium only). Playwright auto-starts the dev server via its `webServer` config. Chromium is pre-installed by the update script.
+- **E2E tests**: `pnpm run test:e2e` runs Playwright (Mobile Safari / WebKit, **iPhone 12** device profile). Playwright auto-starts the dev server via its `webServer` config. Install browsers with `pnpm --filter web exec playwright install webkit` and host deps with `pnpm --filter web exec playwright install-deps webkit` (or `playwright install --with-deps webkit`).
 - **Lint**: `pnpm run lint` runs ESLint 10 with flat config (`apps/web/eslint.config.mjs`).
 - **Format**: `pnpm run format:check` / `pnpm run format` runs Prettier.
 - The Next.js app lives in `apps/web/`; workspace packages are discovered via `pnpm-workspace.yaml`.
