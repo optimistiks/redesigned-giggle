@@ -56,11 +56,11 @@ jobs:
       - name: Run build
         run: pnpm run build
 
+      - name: Install Playwright browsers (Vitest browser Chromium + E2E WebKit)
+        run: pnpm --filter web exec playwright install --with-deps webkit chromium
+
       - name: Run test
         run: pnpm run test
-
-      - name: Install Playwright browsers (E2E WebKit + Vitest browser Chromium)
-        run: pnpm --filter web exec playwright install --with-deps webkit chromium
 
       - name: Run e2e tests
         run: pnpm run test:e2e
