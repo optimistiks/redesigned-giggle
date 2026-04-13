@@ -5,9 +5,9 @@ import { meResponseSchema } from '@/lib/api/me-response';
 
 export function InitDataUserSection() {
   const { data, isPending, isError, error, rawInitData } = useInitDataQuery({
-      path: '/api/me',
-      responseSchema: meResponseSchema,
-    });
+    path: '/api/me',
+    responseSchema: meResponseSchema,
+  });
 
   if (!rawInitData) {
     return (
