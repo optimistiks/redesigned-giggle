@@ -12,6 +12,7 @@
     "start": "turbo run start",
     "lint": "turbo run lint",
     "test": "turbo run test",
+    "test:browser": "turbo run test:browser",
     "test:e2e": "turbo run test:e2e",
     "format": "turbo run format",
     "format:check": "turbo run format:check",

@@ -1,5 +1,6 @@
 'use client';
 
+import { InitDataUserDisplay } from '@/components/InitDataUserDisplay';
 import { useInitDataQuery } from '@/hooks/useInitDataQuery';
 import { meResponseSchema } from '@/lib/api/me-response';
 
@@ -31,12 +32,5 @@ export function InitDataUserSection() {
     );
   }
 
-  return (
-    <p>
-      This is you:{' '}
-      <code style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-        {JSON.stringify(data.user, null, 2)}
-      </code>
-    </p>
-  );
+  return <InitDataUserDisplay user={data.user} />;
 }

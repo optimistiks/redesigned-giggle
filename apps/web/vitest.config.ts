@@ -1,4 +1,6 @@
 import { resolve } from 'path';
+import react from '@vitejs/plugin-react';
+import { playwright } from '@vitest/browser-playwright';
 import { loadEnv } from 'vite';
 import { configDefaults, defineConfig } from 'vitest/config';
 
@@ -8,6 +10,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
 
   return {
+    plugins: [react()],
     test: {
       projects: [
         {
@@ -19,6 +22,8 @@ export default defineConfig(({ mode }) => {
               ...configDefaults.exclude,
               'e2e/**',
               '**/*.integration.test.ts',
+              '**/*.browser.test.ts',
+              '**/*.browser.test.tsx',
             ],
             environment: 'node',
             env,
@@ -32,6 +37,20 @@ export default defineConfig(({ mode }) => {
             exclude: [...configDefaults.exclude, 'e2e/**'],
             environment: 'node',
             env,
+          },
+        },
+        {
+          extends: true,
+          test: {
+            name: 'browser',
+            include: ['**/*.browser.test.{ts,tsx}'],
+            exclude: [...configDefaults.exclude, 'e2e/**'],
+            browser: {
+              enabled: true,
+              provider: playwright(),
+              headless: true,
+              instances: [{ browser: 'chromium' }],
+            },
           },
         },
       ],

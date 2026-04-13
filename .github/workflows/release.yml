@@ -58,8 +58,8 @@ jobs:
       - name: Run test
         run: pnpm run test
 
-      - name: Install Playwright browser
-        run: pnpm --filter web exec playwright install --with-deps webkit
+      - name: Install Playwright browsers (E2E WebKit + Vitest browser Chromium)
+        run: pnpm --filter web exec playwright install --with-deps webkit chromium
 
       - name: Run e2e tests
         run: pnpm run test:e2e
