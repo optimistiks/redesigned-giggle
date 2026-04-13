@@ -90,11 +90,34 @@ This is a **Telegram Mini Apps** template built with **Next.js 16**, **TypeScrip
 - All scripts (`dev`, `build`, `start`, `lint`, `test`, `test:e2e`, `format`, `format:check`) are run from the workspace root and dispatched via Turborepo.
 - **Environment variables**: The update script runs `vercel env pull apps/web/.env.local` using `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID` secrets (no `vercel link` needed). It also copies to `.env.test` for Vitest `--mode test`. The `/api/bot` route throws at module load if `BOT_TOKEN` is unset.
 - `pnpm run dev` starts the dev server on port 3000. The Telegram SDK environment is automatically mocked in the browser so no Telegram client is needed for local development.
-- **Unit / integration / browser tests**: `pnpm run test` runs Vitest (`vitest run --mode test` in `apps/web/`) — **unit** (`*.test.ts`), **integration** (`*.integration.test.ts`), and **browser** (`*.browser.test.ts(x)` with Playwright Chromium via `@vitest/browser-playwright`). Run only browser tests: `pnpm run test:browser`. See `.agents/skills/writing-tests.md` for conventions.
-- **E2E tests**: `pnpm run test:e2e` runs Playwright (Mobile Safari / WebKit, **iPhone 12** device profile). Playwright auto-starts the dev server via its `webServer` config. Install browsers with `pnpm --filter web exec playwright install webkit` and host deps with `pnpm --filter web exec playwright install-deps webkit` (or `playwright install --with-deps webkit`).
+- **Testing** (Vitest + Playwright): see **Testing** below.
 - **Lint**: `pnpm run lint` runs ESLint 10 with flat config (`apps/web/eslint.config.mjs`).
 - **Format**: `pnpm run format:check` / `pnpm run format` runs Prettier.
 - The Next.js app lives in `apps/web/`; workspace packages are discovered via `pnpm-workspace.yaml`.
+
+#### Testing
+
+All automated tests for the app are configured under **`apps/web/`**. Conventions and commands are also summarized in **`.agents/skills/writing-tests.md`**.
+
+**Vitest** (`apps/web/vitest.config.ts`) uses **three projects** (single `vitest run --mode test`; env from `loadEnv` / `.env.test`):
+
+| Project       | File pattern                         | Runner   | Purpose |
+| ------------- | ------------------------------------ | -------- | ------- |
+| **unit**      | `**/*.test.ts` (excludes integration & browser) | Node     | Fast isolated tests (e.g. bot handlers, pure logic). |
+| **integration** | `**/*.integration.test.ts`        | Node     | Broader wiring (e.g. DB / PGlite). |
+| **browser**   | `**/*.browser.test.ts`, `**/*.browser.test.tsx` | Playwright **Chromium** via `@vitest/browser-playwright` | Real DOM; use `vitest-browser-react` + `vitest/browser` locators. Headless in config. |
+
+- **Root:** `pnpm run test` → all three Vitest projects.
+- **Browser only:** `pnpm run test:browser` → `--project browser`.
+- **Playwright browsers for Vitest browser mode:** Chromium (and system deps) must be installed before Vitest browser tests run — e.g. `pnpm --filter web exec playwright install chromium` or `playwright install --with-deps chromium`. **CI** installs **chromium** and **webkit** before `pnpm run test` so Vitest browser + later E2E both work.
+
+**E2E** (separate from Vitest):
+
+- **Tool:** Playwright, **`apps/web/playwright.config.ts`**.
+- **Specs:** `apps/web/e2e/**/*.spec.ts`.
+- **Project:** one **Mobile Safari** profile — `devices['iPhone 12']` (WebKit).
+- **Command:** `pnpm run test:e2e` — starts **`pnpm dev`** via `webServer`, loads `.env.local` / `.env.test` in config for secrets like `BOT_TOKEN`.
+- **Browsers:** WebKit for E2E; install e.g. `pnpm --filter web exec playwright install --with-deps webkit` (CI also installs chromium for Vitest as above).
 
 #### Conventional commits
 
