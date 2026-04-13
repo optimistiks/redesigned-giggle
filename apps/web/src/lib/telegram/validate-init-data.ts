@@ -1,6 +1,9 @@
-import { parse, validate, type ValidateOptions } from '@tma.js/init-data-node';
-
-import { meResponseSchema, type MeResponse } from '@/lib/api/me-response';
+import {
+  parse,
+  validate,
+  type User,
+  type ValidateOptions,
+} from '@tma.js/init-data-node';
 
 export class InitDataParseError extends Error {
   constructor() {
@@ -16,22 +19,15 @@ export class InitDataUserMissingError extends Error {
   }
 }
 
-export class InitDataResponseShapeError extends Error {
-  constructor() {
-    super('Response serialization failed');
-    this.name = 'InitDataResponseShapeError';
-  }
-}
-
 /**
- * Validates Telegram init data, parses it, and returns `{ user }` for `/api/me`.
- * Throws on invalid signature, expiry, parse failure, missing user, or Zod mismatch.
+ * Validates Telegram init data with the bot token, parses it, and returns the `user` field.
+ * Throws on invalid signature or expiry (from `validate`), parse failure, or missing user.
  */
-export function parseValidatedMeInitData(
+export function getValidatedInitDataUser(
   initDataRaw: string,
   botToken: string,
   validateOptions?: ValidateOptions,
-): MeResponse {
+): User {
   validate(initDataRaw, botToken, validateOptions);
 
   let parsed: ReturnType<typeof parse>;
@@ -45,10 +41,5 @@ export function parseValidatedMeInitData(
     throw new InitDataUserMissingError();
   }
 
-  const checked = meResponseSchema.safeParse({ user: parsed.user });
-  if (!checked.success) {
-    throw new InitDataResponseShapeError();
-  }
-
-  return checked.data;
+  return parsed.user;
 }

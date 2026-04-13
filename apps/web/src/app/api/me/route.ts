@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 
+import { meResponseSchema } from '@/lib/api/me-response';
+import { env } from '@/lib/env';
 import {
   InitDataParseError,
-  InitDataResponseShapeError,
   InitDataUserMissingError,
-  parseValidatedMeInitData,
+  getValidatedInitDataUser,
 } from '@/lib/telegram/validate-init-data';
-import { env } from '@/lib/env';
 
 const TMA_AUTH_PREFIX = /^tma\s+/i;
 
@@ -33,8 +33,15 @@ export function GET(request: Request) {
   }
 
   try {
-    const data = parseValidatedMeInitData(initDataRaw, env.BOT_TOKEN);
-    return NextResponse.json(data);
+    const user = getValidatedInitDataUser(initDataRaw, env.BOT_TOKEN);
+    const checked = meResponseSchema.safeParse({ user });
+    if (!checked.success) {
+      return NextResponse.json(
+        { error: 'Response serialization failed' },
+        { status: 500 },
+      );
+    }
+    return NextResponse.json(checked.data);
   } catch (e) {
     if (e instanceof InitDataUserMissingError) {
       return NextResponse.json(
@@ -46,12 +53,6 @@ export function GET(request: Request) {
       return NextResponse.json(
         { error: 'Init data parsing failed' },
         { status: 400 },
-      );
-    }
-    if (e instanceof InitDataResponseShapeError) {
-      return NextResponse.json(
-        { error: 'Response serialization failed' },
-        { status: 500 },
       );
     }
     return NextResponse.json(

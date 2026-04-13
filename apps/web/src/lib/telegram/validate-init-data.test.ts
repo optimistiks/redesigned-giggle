@@ -5,11 +5,11 @@ import {
 } from '@tma.js/init-data-node';
 import { describe, expect, test } from 'vitest';
 
-import { parseValidatedMeInitData } from './validate-init-data';
+import { getValidatedInitDataUser } from './validate-init-data';
 
 const BOT_TOKEN = '123456:AA-test-token-for-validate-init-data';
 
-describe('parseValidatedMeInitData', () => {
+describe('getValidatedInitDataUser', () => {
   test('accepts freshly signed init data and returns user', () => {
     const raw = sign(
       { user: { id: 42, first_name: 'Unit' } },
@@ -17,10 +17,10 @@ describe('parseValidatedMeInitData', () => {
       new Date(),
     );
 
-    const result = parseValidatedMeInitData(raw, BOT_TOKEN);
+    const user = getValidatedInitDataUser(raw, BOT_TOKEN);
 
-    expect(result.user.id).toBe(42);
-    expect(result.user.first_name).toBe('Unit');
+    expect(user.id).toBe(42);
+    expect(user.first_name).toBe('Unit');
   });
 
   test('rejects tampered hash with SignatureInvalidError', () => {
@@ -35,7 +35,7 @@ describe('parseValidatedMeInitData', () => {
     );
 
     try {
-      parseValidatedMeInitData(tampered, BOT_TOKEN);
+      getValidatedInitDataUser(tampered, BOT_TOKEN);
       expect.fail('expected validate to throw');
     } catch (e) {
       expect(SignatureInvalidError.is(e)).toBe(true);
@@ -47,7 +47,7 @@ describe('parseValidatedMeInitData', () => {
     const raw = sign({ user: { id: 2, first_name: 'Old' } }, BOT_TOKEN, old);
 
     try {
-      parseValidatedMeInitData(raw, BOT_TOKEN);
+      getValidatedInitDataUser(raw, BOT_TOKEN);
       expect.fail('expected validate to throw');
     } catch (e) {
       expect(ExpiredError.is(e)).toBe(true);
