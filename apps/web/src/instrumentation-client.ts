@@ -3,8 +3,8 @@
 
 import { retrieveLaunchParams } from '@tma.js/sdk-react';
 import { DEV_TG_INIT_DATA_SESSION_KEY } from '@/layers/shared/lib/constants';
-import { init } from './core/init';
-import { mockEnv } from './mockEnv';
+import { init } from '@/layers/app/init';
+import { mockEnv } from '@/layers/app/mockEnv';
 
 let devInitDataOverride: string | undefined;
 if (typeof sessionStorage !== 'undefined') {
