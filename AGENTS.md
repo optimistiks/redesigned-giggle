@@ -95,6 +95,19 @@ This is a **Telegram Mini Apps** template built with **Next.js 16**, **TypeScrip
 - **Format**: `pnpm run format:check` / `pnpm run format` runs Prettier.
 - The Next.js app lives in `apps/web/`; workspace packages are discovered via `pnpm-workspace.yaml`.
 
+#### Shared layer (FSD)
+
+Cross-cutting **shared** code lives under **`apps/web/src/layers/shared/`** (no slices):
+
+| Segment   | Path (examples) |
+| --------- | ----------------- |
+| `ui`      | `layers/shared/ui/` — BEM helpers (`bem`, `classnames`), `Link`, `DisplayData`, `ErrorBoundary`, `ErrorPage` |
+| `hooks`   | `layers/shared/hooks/` — `useDidMount`, `useInitDataQuery` |
+| `lib`     | `layers/shared/lib/` — `env`, `constants`, Telegram utils, `lib/telegram/validate-init-data` |
+| `db`      | `layers/shared/db/` — Drizzle `client`, `schema` index |
+
+Import with `@/layers/shared/...`. **`src/lib/api/me-response.ts`** stays under `lib/` for now (API contract).
+
 #### Testing
 
 All automated tests for the app are configured under **`apps/web/`**. Conventions and commands are also summarized in **`.agents/skills/writing-tests.md`**.

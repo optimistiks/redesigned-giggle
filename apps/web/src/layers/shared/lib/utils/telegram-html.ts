@@ -5,7 +5,7 @@
  */
 import type { ReactionType } from 'grammy/types';
 
-import { FALLBACK_CUSTOM_EMOJI_PLACEHOLDER } from '@/lib/utils/telegram-custom-emoji';
+import { FALLBACK_CUSTOM_EMOJI_PLACEHOLDER } from './telegram-custom-emoji';
 
 export function escapeTelegramHtml(text: string): string {
   return text

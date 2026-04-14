@@ -3,7 +3,7 @@
 import { useLaunchParams } from '@tma.js/sdk-react';
 import { List } from '@telegram-apps/telegram-ui';
 
-import { DisplayData } from '@/components/DisplayData/DisplayData';
+import { DisplayData } from '@/layers/shared/ui/DisplayData';
 import { Page } from '@/components/Page';
 
 export default function LaunchParamsPage() {

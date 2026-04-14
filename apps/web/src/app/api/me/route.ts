@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 
 import { meResponseSchema } from '@/lib/api/me-response';
-import { env } from '@/lib/env';
 import {
   InitDataParseError,
   InitDataUserMissingError,
   getValidatedInitDataUser,
-} from '@/lib/telegram/validate-init-data';
+} from '@/layers/shared/lib/telegram/validate-init-data';
+import { env } from '@/layers/shared/lib/env';
 
 const TMA_AUTH_PREFIX = /^tma\s+/i;
 

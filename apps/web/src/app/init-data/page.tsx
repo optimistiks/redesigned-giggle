@@ -13,7 +13,7 @@ import { List, Placeholder } from '@telegram-apps/telegram-ui';
 import {
   DisplayData,
   type DisplayDataRow,
-} from '@/components/DisplayData/DisplayData';
+} from '@/layers/shared/ui/DisplayData';
 import { Page } from '@/components/Page';
 
 function getUserRows(user: User): DisplayDataRow[] {

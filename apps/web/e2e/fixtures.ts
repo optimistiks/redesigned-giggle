@@ -1,7 +1,7 @@
 import { sign } from '@tma.js/init-data-node';
 import { test as base, type Page } from '@playwright/test';
 
-import { DEV_TG_INIT_DATA_SESSION_KEY } from '../src/lib/constants';
+import { DEV_TG_INIT_DATA_SESSION_KEY } from '../src/layers/shared/lib/constants';
 
 export const test = base.extend<{ initDataPage: Page }>({
   initDataPage: async ({ page, context }, providePage) => {

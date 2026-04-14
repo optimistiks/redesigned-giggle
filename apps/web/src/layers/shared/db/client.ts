@@ -4,7 +4,7 @@ import { attachDatabasePool } from '@vercel/functions';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 
-import { env } from '@/lib/env';
+import { env } from '@/layers/shared/lib/env';
 
 import { schema } from './schema';
 

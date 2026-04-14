@@ -1,4 +1,4 @@
-import { db } from '@/lib/db/client';
+import { db } from '@/layers/shared/db/client';
 
 import { incomingTelegramMessages } from './schema';
 

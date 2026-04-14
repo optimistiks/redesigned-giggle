@@ -1,5 +1,5 @@
 'use client';
 
-import { ErrorPage } from '@/components/ErrorPage';
+import { ErrorPage } from '@/layers/shared/ui/ErrorPage';
 
 export default ErrorPage;
