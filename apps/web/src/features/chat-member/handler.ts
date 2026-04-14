@@ -1,4 +1,4 @@
-import type { Bot } from '@/lib/bot/bot-types';
+import type { Bot } from '@/layers/shared/bot/bot-types';
 import { formatActorName } from '@/layers/shared/lib/utils/telegram-user-name';
 
 export function registerMyChatMemberHandler(bot: Bot) {

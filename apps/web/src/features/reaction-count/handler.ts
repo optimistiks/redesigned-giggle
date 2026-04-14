@@ -1,4 +1,4 @@
-import type { Bot } from '@/lib/bot/bot-types';
+import type { Bot } from '@/layers/shared/bot/bot-types';
 import { resolveCustomEmojiPlaceholders } from '@/layers/shared/lib/utils/telegram-custom-emoji';
 import { formatReactionHtmlFragment } from '@/layers/shared/lib/utils/telegram-html';
 
