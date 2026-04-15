@@ -3,8 +3,8 @@
 
 import { cookies } from 'next/headers';
 
-import { defaultLocale } from './config';
-import type { Locale } from './types';
+import { defaultLocale } from '../config/locale-config';
+import type { Locale } from '../model/types';
 
 // In this example the locale is read from a cookie. You could alternatively
 // also read it from a database, backend service, or any other source.

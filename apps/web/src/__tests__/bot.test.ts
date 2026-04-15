@@ -18,8 +18,8 @@
 import { type ApiCallFn } from 'grammy';
 import { afterEach, beforeAll, beforeEach, describe, expect, vi } from 'vitest';
 
-import { createBot } from '@/layers/app/bot/create-bot';
-import { registerBotHandlers } from '@/layers/app/bot/register-bot-handlers';
+import { createBot } from '@/layers/app/bot/lib/create-bot';
+import { registerBotHandlers } from '@/layers/app/bot/lib/register-bot-handlers';
 import { db } from '@/layers/shared/db/client';
 import {
   grammySessions,

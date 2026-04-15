@@ -2,8 +2,9 @@ import type { PropsWithChildren } from 'react';
 
 import { Root } from '@/components/Root/Root';
 
+import { I18nProvider } from '@/layers/app/i18n/ui/I18nProvider';
+
 import { QueryProvider } from './QueryProvider';
-import { I18nProvider } from './i18n/provider';
 
 export async function AppShell({ children }: PropsWithChildren) {
   return (
