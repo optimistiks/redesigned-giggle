@@ -1,8 +1,9 @@
 'use client';
 
-import { InitDataUserDisplay } from '@/components/InitDataUserDisplay';
 import { useInitDataQuery } from '@/layers/shared/hooks/useInitDataQuery';
 import { meResponseSchema } from '@/lib/api/me-response';
+
+import { InitDataUserDisplay } from './InitDataUserDisplay';
 
 export function InitDataUserSection() {
   const { data, isPending, isError, error, rawInitData } = useInitDataQuery({

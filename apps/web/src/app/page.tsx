@@ -1,11 +1,5 @@
-import { InitDataUserSection } from '@/app/_components/InitDataUserSection';
-import { Page } from '@/components/Page';
+import { HomePage } from '@/layers/pages/home/ui/HomePage';
 
 export default function Home() {
-  return (
-    <Page back={false}>
-      <p>This is a shell</p>
-      <InitDataUserSection />
-    </Page>
-  );
+  return <HomePage />;
 }
