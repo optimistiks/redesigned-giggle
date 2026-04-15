@@ -4,8 +4,8 @@ import type {
   Bot as AppBot,
   BotContext,
   SessionData,
-} from '@/layers/shared/lib/bot-types';
-import { createSessionStorage } from '@/layers/shared/lib/grammy-session-storage';
+} from '@/layers/shared/bot/bot-types';
+import { createSessionStorage } from '@/layers/shared/bot/grammy-session-storage';
 
 function initialSession(): SessionData {
   return { lastMessageIdByUser: {} };

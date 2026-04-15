@@ -1,6 +1,6 @@
 import { insertIncomingTelegramMessage } from '@/features/insert-incoming-telegram-message/insert-incoming-telegram-message';
 
-import type { Bot } from '@/layers/shared/lib/bot-types';
+import type { Bot } from '@/layers/shared/bot/bot-types';
 import { formatUserName } from '@/layers/shared/lib/telegram-user-name';
 
 export function registerMessageHandler(bot: Bot) {

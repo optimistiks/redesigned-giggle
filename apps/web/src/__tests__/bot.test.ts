@@ -18,7 +18,7 @@
 import { type ApiCallFn } from 'grammy';
 import { afterEach, beforeAll, beforeEach, describe, expect, vi } from 'vitest';
 
-import { createBot } from '@/layers/app/lib/create-bot';
+import { createBot } from '@/layers/shared/bot/create-bot';
 import { registerBotHandlers } from '@/layers/app/lib/register-bot-handlers';
 import { db } from '@/layers/shared/db/client';
 import {
