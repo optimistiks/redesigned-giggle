@@ -5,8 +5,8 @@ import {
   InitDataParseError,
   InitDataUserMissingError,
   getValidatedInitDataUser,
-} from '@/layers/shared/lib/telegram/validate-init-data';
-import { env } from '@/layers/shared/lib/env';
+} from '@/layers/shared/lib/validate-init-data';
+import { env } from '@/layers/shared/config/env';
 
 const TMA_AUTH_PREFIX = /^tma\s+/i;
 

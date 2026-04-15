@@ -5,7 +5,7 @@ import type { PgQueryResultHKT } from 'drizzle-orm/pg-core/session';
 import type { AnyPgTable, PgTable } from 'drizzle-orm/pg-core/table';
 import type { StorageAdapter } from 'grammy';
 
-import type { SessionData } from '@/layers/shared/bot/bot-types';
+import type { SessionData } from '@/layers/shared/lib/bot-types';
 
 /** Every value in `schema` that is a Drizzle table. */
 type TablesFromSchema<S extends Record<string, unknown>> = {

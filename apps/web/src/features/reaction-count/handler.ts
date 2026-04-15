@@ -1,6 +1,6 @@
-import type { Bot } from '@/layers/shared/bot/bot-types';
-import { resolveCustomEmojiPlaceholders } from '@/layers/shared/lib/utils/telegram-custom-emoji';
-import { formatReactionHtmlFragment } from '@/layers/shared/lib/utils/telegram-html';
+import type { Bot } from '@/layers/shared/lib/bot-types';
+import { resolveCustomEmojiPlaceholders } from '@/layers/shared/lib/telegram-custom-emoji';
+import { formatReactionHtmlFragment } from '@/layers/shared/lib/telegram-html';
 
 export function registerMessageReactionCountHandler(bot: Bot) {
   bot.on('message_reaction_count', async (ctx) => {

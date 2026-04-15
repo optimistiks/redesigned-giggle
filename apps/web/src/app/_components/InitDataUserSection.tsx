@@ -1,7 +1,7 @@
 'use client';
 
 import { InitDataUserDisplay } from '@/components/InitDataUserDisplay';
-import { useInitDataQuery } from '@/layers/shared/hooks/useInitDataQuery';
+import { useInitDataQuery } from '@/layers/shared/lib/useInitDataQuery';
 import { meResponseSchema } from '@/lib/api/me-response';
 
 export function InitDataUserSection() {

@@ -2,7 +2,7 @@
 // services that require one-time initialization on the client.
 
 import { retrieveLaunchParams } from '@tma.js/sdk-react';
-import { DEV_TG_INIT_DATA_SESSION_KEY } from '@/layers/shared/lib/constants';
+import { DEV_TG_INIT_DATA_SESSION_KEY } from '@/layers/shared/config/constants';
 import { init } from '@/layers/app/lib/init';
 import { mockEnv } from '@/layers/app/lib/mockEnv';
 

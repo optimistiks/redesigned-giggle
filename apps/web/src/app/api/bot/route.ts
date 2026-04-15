@@ -1,6 +1,6 @@
 import { createBot } from '@/layers/app/lib/create-bot';
 import { registerBotHandlers } from '@/layers/app/lib/register-bot-handlers';
-import { env } from '@/layers/shared/lib/env';
+import { env } from '@/layers/shared/config/env';
 import { webhookCallback } from 'grammy';
 
 const bot = createBot(env.BOT_TOKEN);

@@ -1,11 +1,11 @@
-import type { Bot } from '@/layers/shared/bot/bot-types';
-import { resolveCustomEmojiPlaceholders } from '@/layers/shared/lib/utils/telegram-custom-emoji';
+import type { Bot } from '@/layers/shared/lib/bot-types';
+import { resolveCustomEmojiPlaceholders } from '@/layers/shared/lib/telegram-custom-emoji';
 import {
   escapeTelegramHtml,
   formatReactionHtmlFragment,
   reactionTypeStableKey,
-} from '@/layers/shared/lib/utils/telegram-html';
-import { formatActorName } from '@/layers/shared/lib/utils/telegram-user-name';
+} from '@/layers/shared/lib/telegram-html';
+import { formatActorName } from '@/layers/shared/lib/telegram-user-name';
 
 export function registerMessageReactionHandler(bot: Bot) {
   bot.on('message_reaction', async (ctx) => {
