@@ -1,10 +1,10 @@
 import type { PropsWithChildren } from 'react';
 import { getLocale } from 'next-intl/server';
 
-import { AppShell } from '@/layers/app/providers/ui/AppShell';
-import { metadata } from '@/layers/app/metadata/config/metadata';
+import { AppShell } from '@/layers/app/ui/AppShell';
+import { metadata } from '@/layers/app/config/metadata';
 
-import '@/layers/app/styles/lib/styles';
+import '@/layers/app/lib/styles';
 
 export { metadata };
 

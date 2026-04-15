@@ -1,5 +1,5 @@
-import { createBot } from '@/layers/app/bot/lib/create-bot';
-import { registerBotHandlers } from '@/layers/app/bot/lib/register-bot-handlers';
+import { createBot } from '@/layers/app/lib/create-bot';
+import { registerBotHandlers } from '@/layers/app/lib/register-bot-handlers';
 import { env } from '@/layers/shared/lib/env';
 import { webhookCallback } from 'grammy';
 

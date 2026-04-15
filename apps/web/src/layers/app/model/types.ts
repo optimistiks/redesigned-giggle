@@ -1,4 +1,4 @@
-import type { locales } from '../config/locale-config';
+import type { locales } from '@/layers/app/config/locale-config';
 
 type Locale = (typeof locales)[number];
 
