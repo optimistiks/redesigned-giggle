@@ -6,7 +6,7 @@ if (!databaseUrl) {
 }
 
 export default defineConfig({
-  schema: './src/layers/shared/lib/schema.ts',
+  schema: './src/layers/shared/db/schema.ts',
   out: './drizzle',
   dialect: 'postgresql',
   dbCredentials: {

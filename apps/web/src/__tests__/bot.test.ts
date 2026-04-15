@@ -20,11 +20,11 @@ import { afterEach, beforeAll, beforeEach, describe, expect, vi } from 'vitest';
 
 import { createBot } from '@/layers/app/lib/create-bot';
 import { registerBotHandlers } from '@/layers/app/lib/register-bot-handlers';
-import { db } from '@/layers/shared/lib/client';
+import { db } from '@/layers/shared/db/client';
 import {
   grammySessions,
   incomingTelegramMessages,
-} from '@/layers/shared/lib/schema';
+} from '@/layers/shared/db/schema';
 import { test } from './testWithUpdates';
 
 // ---------------------------------------------------------------------------
