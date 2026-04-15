@@ -2,10 +2,19 @@
 // services that require one-time initialization on the client.
 
 import { retrieveLaunchParams } from '@tma.js/sdk-react';
-import { init } from './core/init';
-import { mockEnv } from './mockEnv';
+import { DEV_TG_INIT_DATA_SESSION_KEY } from '@/layers/shared/lib/constants';
+import { init } from '@/layers/app/init';
+import { mockEnv } from '@/layers/app/mockEnv';
 
-mockEnv().then(() => {
+let devInitDataOverride: string | undefined;
+if (typeof sessionStorage !== 'undefined') {
+  const raw = sessionStorage.getItem(DEV_TG_INIT_DATA_SESSION_KEY);
+  if (raw) {
+    devInitDataOverride = raw;
+  }
+}
+
+mockEnv(devInitDataOverride).then(() => {
   try {
     const launchParams = retrieveLaunchParams();
     const { tgWebAppPlatform: platform } = launchParams;

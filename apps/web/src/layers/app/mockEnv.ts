@@ -1,12 +1,25 @@
 import { mockTelegramEnv, isTMA, emitEvent } from '@tma.js/sdk-react';
 
+function defaultInvalidTgWebAppData(): string {
+  return new URLSearchParams([
+    ['auth_date', ((new Date().getTime() / 1000) | 0).toString()],
+    ['hash', 'some-hash'],
+    ['signature', 'some-signature'],
+    ['user', JSON.stringify({ id: 1, first_name: 'Vladislav' })],
+  ]).toString();
+}
+
 // It is important, to mock the environment only for development purposes. When building the
 // application, the code inside will be tree-shaken, so you will not see it in your final bundle.
-export async function mockEnv(): Promise<void> {
+export async function mockEnv(overrideInitData?: string | null): Promise<void> {
   return process.env.NODE_ENV !== 'development'
     ? undefined
     : isTMA('complete').then((isTma) => {
         if (!isTma) {
+          const tgWebAppData =
+            overrideInitData && overrideInitData.length > 0
+              ? overrideInitData
+              : defaultInvalidTgWebAppData();
           const themeParams = {
             accent_text_color: '#6ab2f2',
             bg_color: '#17212b',
@@ -64,16 +77,8 @@ export async function mockEnv(): Promise<void> {
               // ```
               // user=%7B%22id%22%3A279058397%2C%22first_name%22%3A%22Vladislav%22%2C%22last_name%22...
               // ```
-              // But in case you don't really need a valid init data, use this one:
-              [
-                'tgWebAppData',
-                new URLSearchParams([
-                  ['auth_date', ((new Date().getTime() / 1000) | 0).toString()],
-                  ['hash', 'some-hash'],
-                  ['signature', 'some-signature'],
-                  ['user', JSON.stringify({ id: 1, first_name: 'Vladislav' })],
-                ]).toString(),
-              ],
+              // Valid override may be passed from sessionStorage (see instrumentation-client).
+              ['tgWebAppData', tgWebAppData],
               ['tgWebAppVersion', '8.4'],
               ['tgWebAppPlatform', 'tdesktop'],
             ]),

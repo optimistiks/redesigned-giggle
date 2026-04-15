@@ -2,8 +2,8 @@ import type { RGB as RGBType } from '@tma.js/sdk-react';
 import type { FC } from 'react';
 import type { HTMLAttributes } from 'react';
 
-import { bem } from '@/css/bem';
-import { classNames } from '@/css/classnames';
+import { bem } from '@/layers/shared/ui/bem';
+import { classNames } from '@/layers/shared/ui/classnames';
 
 import './RGB.css';
 

@@ -1,4 +1,16 @@
+import path from 'node:path';
+
+import { config as loadEnv } from 'dotenv';
 import { defineConfig, devices } from '@playwright/test';
+
+loadEnv({
+  path: path.resolve(process.cwd(), '.env.local'),
+  quiet: true,
+});
+loadEnv({
+  path: path.resolve(process.cwd(), '.env.test'),
+  quiet: true,
+});
 
 export default defineConfig({
   testDir: './e2e',
@@ -16,8 +28,8 @@ export default defineConfig({
   },
   projects: [
     {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      name: 'Mobile Safari',
+      use: { ...devices['iPhone 12'] },
     },
   ],
 });

@@ -10,10 +10,10 @@ import {
 import { TonConnectUIProvider } from '@tonconnect/ui-react';
 import { AppRoot } from '@telegram-apps/telegram-ui';
 
-import { ErrorBoundary } from '@/components/ErrorBoundary';
-import { ErrorPage } from '@/components/ErrorPage';
-import { useDidMount } from '@/hooks/useDidMount';
-import { setLocale } from '@/core/i18n/locale';
+import { useDidMount } from '@/layers/shared/hooks/useDidMount';
+import { ErrorBoundary } from '@/layers/shared/ui/ErrorBoundary';
+import { ErrorPage } from '@/layers/shared/ui/ErrorPage';
+import { setLocale } from '@/layers/app/i18n/locale';
 
 import './styles.css';
 

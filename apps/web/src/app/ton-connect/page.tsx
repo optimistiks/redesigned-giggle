@@ -13,9 +13,9 @@ import {
   Title,
 } from '@telegram-apps/telegram-ui';
 
-import { DisplayData } from '@/components/DisplayData/DisplayData';
+import { DisplayData } from '@/layers/shared/ui/DisplayData';
 import { Page } from '@/components/Page';
-import { bem } from '@/css/bem';
+import { bem } from '@/layers/shared/ui/bem';
 
 import './TONConnectPage.css';
 

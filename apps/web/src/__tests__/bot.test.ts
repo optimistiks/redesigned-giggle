@@ -18,10 +18,13 @@
 import { type ApiCallFn } from 'grammy';
 import { afterEach, beforeAll, beforeEach, describe, expect, vi } from 'vitest';
 
-import { createBot } from '@/lib/bot/create-bot';
-import { registerBotHandlers } from '@/lib/bot/register-bot-handlers';
-import { db } from '@/lib/db/client';
-import { grammySessions, incomingTelegramMessages } from '@/lib/db/schema';
+import { createBot } from '@/layers/app/bot/create-bot';
+import { registerBotHandlers } from '@/layers/app/bot/register-bot-handlers';
+import { db } from '@/layers/shared/db/client';
+import {
+  grammySessions,
+  incomingTelegramMessages,
+} from '@/layers/shared/db/schema';
 import { test } from './testWithUpdates';
 
 // ---------------------------------------------------------------------------

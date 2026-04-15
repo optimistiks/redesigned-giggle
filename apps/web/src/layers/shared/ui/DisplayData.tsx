@@ -2,9 +2,9 @@ import { isRGB } from '@tma.js/sdk-react';
 import { Cell, Checkbox, Section } from '@telegram-apps/telegram-ui';
 import type { FC, ReactNode } from 'react';
 
-import { RGB } from '@/components/RGB/RGB';
-import { Link } from '@/components/Link/Link';
-import { bem } from '@/css/bem';
+import { RGB } from '@/layers/shared/ui/RGB/RGB';
+import { bem } from '@/layers/shared/ui/bem';
+import { Link } from '@/layers/shared/ui/Link';
 
 import './DisplayData.css';
 

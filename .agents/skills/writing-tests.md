@@ -4,13 +4,29 @@ Use this skill whenever writing or modifying automated tests in this repository.
 
 ## Test runner
 
-Vitest. Run all tests from the workspace root:
+Vitest with **projects** in `apps/web/vitest.config.ts`:
+
+| Project       | Files                         | Environment |
+| ------------- | ----------------------------- | ------------- |
+| `unit`        | `**/*.test.ts` (not integration / browser) | Node |
+| `integration` | `**/*.integration.test.ts`   | Node |
+| `browser`     | `**/*.browser.test.ts(x)`     | Playwright Chromium (Vitest browser mode) |
+
+Run all from the workspace root:
 
 ```
 pnpm run test
 ```
 
-This dispatches via Turborepo (`turbo run test`), which runs `vitest run` inside `apps/web/`.
+Browser project only:
+
+```
+pnpm run test:browser
+```
+
+This dispatches via Turborepo (`turbo run test` / `test:browser`), which runs Vitest inside `apps/web/`.
+
+Vitest aliases **`@/layers/shared/db/client`** to **`src/__tests__/mocks/db-client.ts`** in tests (see `vitest.config.ts`).
 
 ## Timeouts
 
