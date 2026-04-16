@@ -5,7 +5,6 @@ import { List } from '@telegram-apps/telegram-ui';
 import { useMemo } from 'react';
 
 import { DisplayData } from '@/layers/shared/ui/DisplayData';
-import { Page } from '@/layers/pages/page-shell/ui/Page';
 
 export function ThemeParamsPage() {
   const tp = useSignal(themeParams.state);
@@ -35,27 +34,23 @@ export function ThemeParamsPage() {
 
   if (rows.length === 0) {
     return (
-      <Page>
-        <List>
-          <DisplayData
-            rows={[
-              {
-                title: 'No theme parameters available',
-                value:
-                  'Theme parameters are not available in the current environment',
-              },
-            ]}
-          />
-        </List>
-      </Page>
+      <List>
+        <DisplayData
+          rows={[
+            {
+              title: 'No theme parameters available',
+              value:
+                'Theme parameters are not available in the current environment',
+            },
+          ]}
+        />
+      </List>
     );
   }
 
   return (
-    <Page>
-      <List>
-        <DisplayData rows={rows} />
-      </List>
-    </Page>
+    <List>
+      <DisplayData rows={rows} />
+    </List>
   );
 }

@@ -14,7 +14,6 @@ import {
   DisplayData,
   type DisplayDataRow,
 } from '@/layers/shared/ui/DisplayData';
-import { Page } from '@/layers/pages/page-shell/ui/Page';
 
 function getUserRows(user: User): DisplayDataRow[] {
   return Object.entries(user).map(([title, value]) => ({ title, value }));
@@ -67,30 +66,24 @@ export function InitDataPage() {
 
   if (!initDataRows) {
     return (
-      <Page>
-        <Placeholder
-          header="Oops"
-          description="Application was launched with missing init data"
-        >
-          <img
-            alt="Telegram sticker"
-            src="https://xelene.me/telegram.gif"
-            style={{ display: 'block', width: '144px', height: '144px' }}
-          />
-        </Placeholder>
-      </Page>
+      <Placeholder
+        header="Oops"
+        description="Application was launched with missing init data"
+      >
+        <img
+          alt="Telegram sticker"
+          src="https://xelene.me/telegram.gif"
+          style={{ display: 'block', width: '144px', height: '144px' }}
+        />
+      </Placeholder>
     );
   }
   return (
-    <Page>
-      <List>
-        <DisplayData header={'Init Data'} rows={initDataRows} />
-        {userRows && <DisplayData header={'User'} rows={userRows} />}
-        {receiverRows && (
-          <DisplayData header={'Receiver'} rows={receiverRows} />
-        )}
-        {chatRows && <DisplayData header={'Chat'} rows={chatRows} />}
-      </List>
-    </Page>
+    <List>
+      <DisplayData header={'Init Data'} rows={initDataRows} />
+      {userRows && <DisplayData header={'User'} rows={userRows} />}
+      {receiverRows && <DisplayData header={'Receiver'} rows={receiverRows} />}
+      {chatRows && <DisplayData header={'Chat'} rows={chatRows} />}
+    </List>
   );
 }
