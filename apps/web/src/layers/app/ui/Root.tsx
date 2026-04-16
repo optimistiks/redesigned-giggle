@@ -13,7 +13,7 @@ import { AppRoot } from '@telegram-apps/telegram-ui';
 import { useDidMount } from '@/layers/shared/hooks/useDidMount';
 import { ErrorBoundary } from '@/layers/shared/ui/ErrorBoundary';
 import { ErrorPage } from '@/layers/shared/ui/ErrorPage';
-import { setLocale } from '@/layers/shared/lib/locale';
+import { setLocale } from '@/layers/shared/i18n/lib/locale';
 
 import './Root.css';
 

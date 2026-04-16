@@ -4,9 +4,9 @@ import { Select } from '@telegram-apps/telegram-ui';
 import { useLocale } from 'next-intl';
 import { FC } from 'react';
 
-import { localesMap } from '@/layers/shared/config/locale-config';
-import { setLocale } from '@/layers/shared/lib/locale';
-import type { Locale } from '@/layers/shared/model/types';
+import { localesMap } from '@/layers/shared/i18n/config/locale-config';
+import { setLocale } from '@/layers/shared/i18n/lib/locale';
+import type { Locale } from '@/layers/shared/i18n/model/types';
 
 export const LocaleSwitcher: FC = () => {
   const locale = useLocale();

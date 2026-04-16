@@ -3,8 +3,8 @@
 
 import { cookies } from 'next/headers';
 
-import { defaultLocale } from '@/layers/shared/config/locale-config';
-import type { Locale } from '@/layers/shared/model/types';
+import { defaultLocale } from '@/layers/shared/i18n/config/locale-config';
+import type { Locale } from '@/layers/shared/i18n/model/types';
 
 // In this example the locale is read from a cookie. You could alternatively
 // also read it from a database, backend service, or any other source.
