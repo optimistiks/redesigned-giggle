@@ -1,1 +1,1 @@
-export { greetingMiddleware } from './middleware/greetingMiddleware';
+export { greetingMiddleware } from './middleware/greeting-middleware';
