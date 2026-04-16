@@ -6,7 +6,7 @@ import { I18nProvider } from '@/layers/app/ui/I18nProvider';
 
 import { QueryProvider } from './QueryProvider';
 
-export async function AppShell({ children }: PropsWithChildren) {
+export async function AppProviders({ children }: PropsWithChildren) {
   return (
     <I18nProvider>
       <QueryProvider>

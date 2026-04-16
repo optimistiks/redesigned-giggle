@@ -1,10 +1,10 @@
 import type { PropsWithChildren } from 'react';
 import { getLocale } from 'next-intl/server';
 
-import { AppShell } from '@/layers/app/ui/AppShell';
+import { AppProviders } from '@/layers/app/ui/AppProviders';
 import { metadata } from '@/layers/app/config/metadata';
 
-import '@/layers/app/lib/styles';
+import '@/layers/app/ui/styles';
 
 export { metadata };
 
@@ -14,7 +14,7 @@ export default async function RootLayout({ children }: PropsWithChildren) {
   return (
     <html lang={locale} suppressHydrationWarning>
       <body>
-        <AppShell>{children}</AppShell>
+        <AppProviders>{children}</AppProviders>
       </body>
     </html>
   );
