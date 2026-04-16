@@ -13,9 +13,9 @@ import { AppRoot } from '@telegram-apps/telegram-ui';
 import { useDidMount } from '@/layers/shared/hooks/useDidMount';
 import { ErrorBoundary } from '@/layers/shared/ui/ErrorBoundary';
 import { ErrorPage } from '@/layers/shared/ui/ErrorPage';
-import { setLocale } from '@/layers/app/lib/locale';
+import { setLocale } from '@/layers/shared/lib/locale';
 
-import './styles.css';
+import './Root.css';
 
 function RootInner({ children }: PropsWithChildren) {
   const lp = useLaunchParams();

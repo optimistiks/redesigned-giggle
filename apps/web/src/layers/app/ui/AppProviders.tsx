@@ -1,6 +1,6 @@
 import type { PropsWithChildren } from 'react';
 
-import { Root } from '@/components/Root/Root';
+import { Root } from '@/layers/app/ui/Root';
 
 import { I18nProvider } from '@/layers/app/ui/I18nProvider';
 
