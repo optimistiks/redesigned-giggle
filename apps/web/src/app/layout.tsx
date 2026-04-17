@@ -1,19 +1,12 @@
 import type { PropsWithChildren } from 'react';
-import type { Metadata } from 'next';
 import { getLocale } from 'next-intl/server';
 
-import { QueryProvider } from '@/layers/app/QueryProvider';
-import { I18nProvider } from '@/layers/app/i18n/provider';
-import { Root } from '@/components/Root/Root';
+import { AppProviders } from '@/layers/app/ui/AppProviders';
+import { metadata } from '@/layers/app/config/metadata';
 
-import '@telegram-apps/telegram-ui/dist/styles.css';
-import 'normalize.css/normalize.css';
-import './_assets/globals.css';
+import '@/layers/app/ui/styles';
 
-export const metadata: Metadata = {
-  title: 'Your Application Title Goes Here',
-  description: 'Your application description goes here',
-};
+export { metadata };
 
 export default async function RootLayout({ children }: PropsWithChildren) {
   const locale = await getLocale();
@@ -21,11 +14,7 @@ export default async function RootLayout({ children }: PropsWithChildren) {
   return (
     <html lang={locale} suppressHydrationWarning>
       <body>
-        <I18nProvider>
-          <QueryProvider>
-            <Root>{children}</Root>
-          </QueryProvider>
-        </I18nProvider>
+        <AppProviders>{children}</AppProviders>
       </body>
     </html>
   );

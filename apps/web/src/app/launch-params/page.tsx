@@ -1,33 +1,10 @@
-'use client';
+import { Page } from '@/layers/app/ui/Page';
+import { LaunchParamsPage } from '@/layers/pages/launch-params/ui/LaunchParamsPage';
 
-import { useLaunchParams } from '@tma.js/sdk-react';
-import { List } from '@telegram-apps/telegram-ui';
-
-import { DisplayData } from '@/layers/shared/ui/DisplayData';
-import { Page } from '@/components/Page';
-
-export default function LaunchParamsPage() {
-  const lp = useLaunchParams();
-
+export default function LaunchParamsRoute() {
   return (
     <Page>
-      <List>
-        <DisplayData
-          rows={[
-            { title: 'tgWebAppPlatform', value: lp.tgWebAppPlatform },
-            { title: 'tgWebAppShowSettings', value: lp.tgWebAppShowSettings },
-            { title: 'tgWebAppVersion', value: lp.tgWebAppVersion },
-            { title: 'tgWebAppBotInline', value: lp.tgWebAppBotInline },
-            { title: 'tgWebAppStartParam', value: lp.tgWebAppStartParam },
-            { title: 'tgWebAppData', type: 'link', value: '/init-data' },
-            {
-              title: 'tgWebAppThemeParams',
-              type: 'link',
-              value: '/theme-params',
-            },
-          ]}
-        />
-      </List>
+      <LaunchParamsPage />
     </Page>
   );
 }

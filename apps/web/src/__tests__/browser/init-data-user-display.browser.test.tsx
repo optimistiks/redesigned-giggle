@@ -1,4 +1,4 @@
-import { InitDataUserDisplay } from '@/components/InitDataUserDisplay';
+import { InitDataUserDisplay } from '@/layers/pages/home/ui/InitDataUserDisplay';
 import { expect, test } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
