@@ -44,8 +44,8 @@ const eslintConfig = defineConfig([
         'src/**/*.browser.test.tsx',
         'src/**/*.integration.test.ts',
       ],
-      // Layer slices only. Files under src/app are left unclassified: with default "allow"
-      // the plugin does not enforce boundaries on them (composition roots stay unrestricted).
+      // Layer slices only. Files under src/app are left unclassified (unknown): the plugin
+      // skips analysis for unknown importers, so routes/API stay unrestricted for @/layers/*.
       'boundaries/elements': [
         { type: 'app', pattern: 'src/layers/app/**/*', mode: 'full' },
         { type: 'pages', pattern: 'src/layers/pages/**/*', mode: 'full' },
@@ -57,23 +57,30 @@ const eslintConfig = defineConfig([
       'boundaries/dependencies': [
         'error',
         {
-          default: 'allow',
+          default: 'disallow',
+          checkUnknownLocals: true,
           rules: [
-            {
-              from: { type: 'pages' },
-              disallow: { to: { type: 'app' } },
-            },
-            {
-              from: { type: 'features' },
-              disallow: { to: [{ type: 'app' }, { type: 'pages' }] },
-            },
             {
               from: { type: 'shared' },
               disallow: { to: { type: '!shared' } },
             },
+            // `to: { type: "!shared" }` blocks other layers but does not match the literal `shared`
+            // type string, so intra-shared imports still need an explicit allow with default: "disallow".
+            {
+              from: { type: 'shared' },
+              allow: { to: { type: 'shared' } },
+            },
+            {
+              from: { type: 'features' },
+              allow: { to: { type: ['shared', 'features'] } },
+            },
+            {
+              from: { type: 'pages' },
+              allow: { to: { type: ['shared', 'features', 'pages'] } },
+            },
             {
               from: { type: 'app' },
-              disallow: { to: { type: 'pages' } },
+              allow: { to: { type: ['shared', 'features', 'app'] } },
             },
           ],
         },
