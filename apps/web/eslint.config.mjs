@@ -44,12 +44,9 @@ const eslintConfig = defineConfig([
         'src/**/*.browser.test.tsx',
         'src/**/*.integration.test.ts',
       ],
+      // Layer slices only. Files under src/app are left unclassified: with default "allow"
+      // the plugin does not enforce boundaries on them (composition roots stay unrestricted).
       'boundaries/elements': [
-        {
-          type: 'composition-root',
-          pattern: 'src/app/**/{page,layout}.tsx',
-          mode: 'full',
-        },
         { type: 'app', pattern: 'src/layers/app/**/*', mode: 'full' },
         { type: 'pages', pattern: 'src/layers/pages/**/*', mode: 'full' },
         { type: 'features', pattern: 'src/layers/features/**/*', mode: 'full' },
@@ -72,17 +69,11 @@ const eslintConfig = defineConfig([
             },
             {
               from: { type: 'shared' },
-              disallow: { to: [{ type: 'app' }, { type: 'pages' }, { type: 'features' }] },
+              disallow: { to: { type: '!shared' } },
             },
             {
               from: { type: 'app' },
               disallow: { to: { type: 'pages' } },
-            },
-            {
-              from: { type: 'composition-root' },
-              allow: {
-                to: [{ type: 'app' }, { type: 'pages' }, { type: 'features' }, { type: 'shared' }],
-              },
             },
           ],
         },
