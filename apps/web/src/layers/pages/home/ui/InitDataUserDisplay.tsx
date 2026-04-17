@@ -1,4 +1,4 @@
-import type { MeResponse } from '@/lib/api/me-response';
+import type { MeResponse } from '@/layers/features/me';
 
 export function InitDataUserDisplay({ user }: { user: MeResponse['user'] }) {
   return (

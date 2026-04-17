@@ -1,7 +1,7 @@
 'use client';
 
 import { useInitDataQuery } from '@/layers/shared/hooks/useInitDataQuery';
-import { meResponseSchema } from '@/lib/api/me-response';
+import { meResponseSchema } from '@/layers/features/me';
 
 import { InitDataUserDisplay } from './InitDataUserDisplay';
 

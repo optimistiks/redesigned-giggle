@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { meResponseSchema } from '@/lib/api/me-response';
+import { meResponseSchema } from '@/layers/features/me';
 import {
   InitDataParseError,
   InitDataUserMissingError,
