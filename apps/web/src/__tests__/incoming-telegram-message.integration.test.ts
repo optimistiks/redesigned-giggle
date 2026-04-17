@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { afterEach, describe, expect, test } from 'vitest';
 
-import { insertIncomingTelegramMessage } from '@/features/insert-incoming-telegram-message/insert-incoming-telegram-message';
+import { insertIncomingTelegramMessage } from '@/layers/features/greeting';
 import { db } from '@/layers/shared/db/client';
 import { incomingTelegramMessages } from '@/layers/shared/db/schema';
 
