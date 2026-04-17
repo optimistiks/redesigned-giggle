@@ -1,6 +1,5 @@
 import { db } from '@/layers/shared/db/client';
-
-import { incomingTelegramMessages } from './schema';
+import { incomingTelegramMessages } from '@/layers/shared/db/schema';
 
 export type IncomingTelegramMessageInput = {
   userId: bigint | null;
