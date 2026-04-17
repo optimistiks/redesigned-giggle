@@ -62,12 +62,7 @@ const eslintConfig = defineConfig([
           rules: [
             {
               from: { type: 'shared' },
-              disallow: { to: { type: '!shared' } },
-            },
-            // `to: { type: "!shared" }` blocks other layers but does not match the literal `shared`
-            // type string, so intra-shared imports still need an explicit allow with default: "disallow".
-            {
-              from: { type: 'shared' },
+              // default: "disallow" blocks app/pages/features; only shared→shared is allowlisted.
               allow: { to: { type: 'shared' } },
             },
             {
