@@ -9,25 +9,28 @@ import eslintConfigPrettier from 'eslint-config-prettier/flat';
 
 const webRoot = path.dirname(fileURLToPath(import.meta.url));
 
+/**
+ * FSD-style layout under `src/layers`:
+ * - `pages` and `features` are layers; their child folders are slices; deeper folders are segments.
+ * - `app` and `shared` have no slice: child folders are segments (see patterns below).
+ *
+ * Slice is captured from the path (`capture`) so cross-slice imports can be forbidden with
+ * templated selectors (https://www.jsboundaries.dev/docs/setup/selectors/#templating-in-selectors)
+ * without listing slice names in this file.
+ */
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Override default ignores of eslint-config-next.
   globalIgnores([
-    // Default ignores of eslint-config-next:
     '.next/**',
     'out/**',
     'build/**',
     'next-env.d.ts',
-    // Playwright artifacts:
     'playwright-report/**',
     'test-results/**',
   ]),
   {
     settings: {
-      // Fix for ESLint 10+: eslint-plugin-react uses context.getFilename() (legacy API)
-      // which was removed in ESLint 10 flat config. Declaring the version explicitly
-      // prevents the plugin from trying to auto-detect it and failing.
       react: { version: '19' },
     },
   },
@@ -36,8 +39,6 @@ const eslintConfig = defineConfig([
     settings: {
       'boundaries/root-path': webRoot,
       'boundaries/legacy-templates': false,
-      // Include co-located CSS so imports like `./Component.css` resolve as layer files, not
-      // as excluded paths (which would trip boundaries/no-ignored).
       'boundaries/include': ['src/**/*.{ts,tsx}', 'src/**/*.css'],
       'boundaries/ignore': [
         'src/**/__tests__/**',
@@ -53,61 +54,23 @@ const eslintConfig = defineConfig([
           mode: 'full',
         },
         { type: 'nextjs-app', pattern: 'src/app/**/*', mode: 'full' },
-        { type: 'app', pattern: 'src/layers/app/**/*', mode: 'full' },
-        // One element per feature slice so same-slice imports are internal (relationship
-        // "internal") and skipped with checkInternals: false; cross-slice feature imports
-        // are not allowlisted.
+        // No slice under `layers/app`: one element for the whole layer so segment↔segment imports are internal.
+        { type: 'app', pattern: 'src/layers/app', mode: 'folder' },
         {
-          type: 'feature-edit-headsup',
-          pattern: 'src/layers/features/edit-headsup',
+          type: 'features',
+          // `*` = slice, `**` = segments under slice (folder mode appends `/**/*` — see elements docs)
+          pattern: 'src/layers/features/*/**',
           mode: 'folder',
+          capture: ['slice', 'segment', 'file'],
         },
         {
-          type: 'feature-greeting',
-          pattern: 'src/layers/features/greeting',
+          type: 'pages',
+          pattern: 'src/layers/pages/*/**',
           mode: 'folder',
+          capture: ['slice', 'segment', 'file'],
         },
-        {
-          type: 'feature-me',
-          pattern: 'src/layers/features/me',
-          mode: 'folder',
-        },
-        {
-          type: 'feature-member-status',
-          pattern: 'src/layers/features/member-status',
-          mode: 'folder',
-        },
-        {
-          type: 'feature-track-reactions',
-          pattern: 'src/layers/features/track-reactions',
-          mode: 'folder',
-        },
-        {
-          type: 'page-home',
-          pattern: 'src/layers/pages/home',
-          mode: 'folder',
-        },
-        {
-          type: 'page-init-data',
-          pattern: 'src/layers/pages/init-data',
-          mode: 'folder',
-        },
-        {
-          type: 'page-launch-params',
-          pattern: 'src/layers/pages/launch-params',
-          mode: 'folder',
-        },
-        {
-          type: 'page-theme-params',
-          pattern: 'src/layers/pages/theme-params',
-          mode: 'folder',
-        },
-        {
-          type: 'page-ton-connect',
-          pattern: 'src/layers/pages/ton-connect',
-          mode: 'folder',
-        },
-        { type: 'shared', pattern: 'src/layers/shared/**/*', mode: 'full' },
+        // No slice under `layers/shared`: one element for the whole layer.
+        { type: 'shared', pattern: 'src/layers/shared', mode: 'folder' },
       ],
     },
     rules: {
@@ -119,30 +82,65 @@ const eslintConfig = defineConfig([
           rules: [
             {
               from: { type: 'shared' },
-              // default: "disallow" blocks app/pages/features; only shared→shared is allowlisted.
               allow: { to: { type: 'shared' } },
             },
             {
-              from: { type: 'feature-*' },
+              from: { type: 'features' },
               allow: { to: { type: 'shared' } },
             },
             {
-              from: { type: 'page-*' },
-              allow: { to: { type: ['shared', 'feature-*'] } },
+              from: { type: 'features' },
+              allow: {
+                to: {
+                  type: 'features',
+                  captured: { slice: '{{ from.captured.slice }}' },
+                },
+              },
+            },
+            {
+              from: { type: 'features' },
+              disallow: {
+                to: {
+                  type: 'features',
+                  captured: { slice: '!{{ from.captured.slice }}' },
+                },
+              },
+            },
+            {
+              from: { type: 'pages' },
+              allow: { to: { type: ['shared', 'features'] } },
+            },
+            {
+              from: { type: 'pages' },
+              allow: {
+                to: {
+                  type: 'pages',
+                  captured: { slice: '{{ from.captured.slice }}' },
+                },
+              },
+            },
+            {
+              from: { type: 'pages' },
+              disallow: {
+                to: {
+                  type: 'pages',
+                  captured: { slice: '!{{ from.captured.slice }}' },
+                },
+              },
             },
             {
               from: { type: 'app' },
-              allow: { to: { type: ['shared', 'feature-*', 'app'] } },
+              allow: { to: { type: ['shared', 'features', 'app'] } },
             },
             {
               from: { type: 'nextjs-app' },
               allow: {
-                to: { type: ['shared', 'feature-*', 'page-*', 'app'] },
+                to: { type: ['shared', 'features', 'pages', 'app'] },
               },
             },
             {
               from: { type: 'nextjs-instrumentation-client' },
-              allow: { to: { type: ['shared', 'feature-*', 'app'] } },
+              allow: { to: { type: ['shared', 'features', 'app'] } },
             },
           ],
         },
@@ -152,7 +150,6 @@ const eslintConfig = defineConfig([
       'boundaries/no-ignored': 'error',
     },
   },
-  // Keep this last to turn off rules that conflict with Prettier.
   eslintConfigPrettier,
 ]);
 
