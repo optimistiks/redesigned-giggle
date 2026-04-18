@@ -84,17 +84,18 @@ const eslintConfig = defineConfig([
               from: { type: 'shared' },
               allow: { to: { type: 'shared' } },
             },
-            {
-              from: { type: 'features' },
-              allow: { to: { type: 'shared' } },
-            },
+            // features → shared (entire layer below) OR same-slice features (any segment).
+            // Cross-slice features→features is only blocked by the following disallow (different `slice`).
             {
               from: { type: 'features' },
               allow: {
-                to: {
-                  type: 'features',
-                  captured: { slice: '{{ from.captured.slice }}' },
-                },
+                to: [
+                  { type: 'shared' },
+                  {
+                    type: 'features',
+                    captured: { slice: '{{ from.captured.slice }}' },
+                  },
+                ],
               },
             },
             {
@@ -106,17 +107,18 @@ const eslintConfig = defineConfig([
                 },
               },
             },
-            {
-              from: { type: 'pages' },
-              allow: { to: { type: ['shared', 'features'] } },
-            },
+            // pages → layers below pages, or same-slice pages (any segment).
             {
               from: { type: 'pages' },
               allow: {
-                to: {
-                  type: 'pages',
-                  captured: { slice: '{{ from.captured.slice }}' },
-                },
+                to: [
+                  { type: 'shared' },
+                  { type: 'features' },
+                  {
+                    type: 'pages',
+                    captured: { slice: '{{ from.captured.slice }}' },
+                  },
+                ],
               },
             },
             {
