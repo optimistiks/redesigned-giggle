@@ -44,9 +44,8 @@ const eslintConfig = defineConfig([
         'src/**/*.browser.test.tsx',
         'src/**/*.integration.test.ts',
       ],
-      // Layer slices only. Files under src/app are left unclassified (unknown): the plugin
-      // skips analysis for unknown importers, so routes/API stay unrestricted for @/layers/*.
       'boundaries/elements': [
+        { type: 'nextjs-app', pattern: 'src/app/**/*', mode: 'full' },
         { type: 'app', pattern: 'src/layers/app/**/*', mode: 'full' },
         { type: 'pages', pattern: 'src/layers/pages/**/*', mode: 'full' },
         { type: 'features', pattern: 'src/layers/features/**/*', mode: 'full' },
@@ -76,6 +75,12 @@ const eslintConfig = defineConfig([
             {
               from: { type: 'app' },
               allow: { to: { type: ['shared', 'features', 'app'] } },
+            },
+            {
+              from: { type: 'nextjs-app' },
+              allow: {
+                to: { type: ['shared', 'features', 'pages', 'app'] },
+              },
             },
           ],
         },
