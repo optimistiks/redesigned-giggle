@@ -36,7 +36,9 @@ const eslintConfig = defineConfig([
     settings: {
       'boundaries/root-path': webRoot,
       'boundaries/legacy-templates': false,
-      'boundaries/include': ['src/**/*.{ts,tsx}'],
+      // Include co-located CSS so imports like `./Component.css` resolve as layer files, not
+      // as excluded paths (which would trip boundaries/no-ignored).
+      'boundaries/include': ['src/**/*.{ts,tsx}', 'src/**/*.css'],
       'boundaries/ignore': [
         'src/**/__tests__/**',
         'src/**/*.test.ts',
@@ -45,6 +47,11 @@ const eslintConfig = defineConfig([
         'src/**/*.integration.test.ts',
       ],
       'boundaries/elements': [
+        {
+          type: 'nextjs-instrumentation-client',
+          pattern: 'src/instrumentation-client.ts',
+          mode: 'full',
+        },
         { type: 'nextjs-app', pattern: 'src/app/**/*', mode: 'full' },
         { type: 'app', pattern: 'src/layers/app/**/*', mode: 'full' },
         { type: 'pages', pattern: 'src/layers/pages/**/*', mode: 'full' },
@@ -82,9 +89,16 @@ const eslintConfig = defineConfig([
                 to: { type: ['shared', 'features', 'pages', 'app'] },
               },
             },
+            {
+              from: { type: 'nextjs-instrumentation-client' },
+              allow: { to: { type: ['shared', 'features', 'app'] } },
+            },
           ],
         },
       ],
+      'boundaries/no-unknown-files': 'error',
+      'boundaries/no-unknown': 'error',
+      'boundaries/no-ignored': 'error',
     },
   },
   // Keep this last to turn off rules that conflict with Prettier.
