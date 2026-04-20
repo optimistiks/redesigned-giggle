@@ -9,7 +9,6 @@ import messageReactionCountWithReactions from './fixtures/updates/current_tests/
 import messageReactionCustomEmoji from './fixtures/updates/current_tests/messageReactionCustomEmoji.json';
 import messageReactionRemovedEmoji from './fixtures/updates/current_tests/messageReactionRemovedEmoji.json';
 import messageStickerNoText from './fixtures/updates/current_tests/messageStickerNoText.json';
-import messageStreamCommand from './fixtures/updates/current_tests/messageStreamCommand.json';
 import myChatMemberStatusChanged from './fixtures/updates/current_tests/myChatMemberStatusChanged.json';
 import callbackQuery from './fixtures/updates/telegram_docs/callbackQuery.json';
 import chosenInlineQuery from './fixtures/updates/telegram_docs/chosenInlineQuery.json';
@@ -33,7 +32,6 @@ type CurrentTestsUpdates = {
   messageReactionCustomEmoji: Update;
   messageReactionRemovedEmoji: Update;
   messageStickerNoText: Update;
-  messageStreamCommand: Update;
   myChatMemberStatusChanged: Update;
 };
 
@@ -66,7 +64,6 @@ const currentTestsUpdates = {
   messageReactionCustomEmoji,
   messageReactionRemovedEmoji,
   messageStickerNoText,
-  messageStreamCommand,
   myChatMemberStatusChanged,
 } satisfies CurrentTestsUpdates;
 

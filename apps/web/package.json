@@ -18,7 +18,6 @@
   },
   "dependencies": {
     "@grammyjs/auto-retry": "^2.0.2",
-    "@grammyjs/stream": "^1.0.1",
     "@tanstack/react-query": "^5.97.0",
     "@telegram-apps/telegram-ui": "^2.1.13",
     "@tma.js/init-data-node": "^2.0.7",
