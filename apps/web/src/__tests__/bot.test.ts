@@ -105,35 +105,6 @@ afterEach(async () => {
 // Tests
 // ---------------------------------------------------------------------------
 
-describe('bot /stream command', () => {
-  test('streams plain text with sendMessageDraft then sendMessage', async ({
-    updateObjects,
-  }) => {
-    vi.useFakeTimers();
-    try {
-      const done = bot.handleUpdate(
-        updateObjects.currentTests.messageStreamCommand,
-      );
-      await vi.runAllTimersAsync();
-      await done;
-    } finally {
-      vi.useRealTimers();
-    }
-
-    expect(outgoingRequests.length).toBeGreaterThan(1);
-    const drafts = outgoingRequests.filter(
-      (r) => r.method === 'sendMessageDraft',
-    );
-    expect(drafts.length).toBeGreaterThan(0);
-    const sends = outgoingRequests.filter((r) => r.method === 'sendMessage');
-    expect(sends.length).toBeGreaterThanOrEqual(1);
-    const lastSend = sends[sends.length - 1];
-    expect(isTextPayload(lastSend.payload)).toBe(true);
-    if (!isTextPayload(lastSend.payload)) throw new Error('not a text payload');
-    expect(lastSend.payload.text).toBe('This is some slowly generated text');
-  });
-});
-
 describe('bot message handler', () => {
   test('persists last message id per user in session and echoes previous id on next message', async ({
     updateObjects,

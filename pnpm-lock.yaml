@@ -26,12 +26,6 @@ importers:
 
   apps/web:
     dependencies:
-      '@grammyjs/auto-retry':
-        specifier: ^2.0.2
-        version: 2.0.2(grammy@1.41.1)
-      '@grammyjs/stream':
-        specifier: ^1.0.1
-        version: 1.0.1(grammy@1.41.1)
       '@tanstack/react-query':
         specifier: ^5.97.0
         version: 5.97.0(react@19.2.4)
@@ -833,18 +827,6 @@ packages:
 
   '@formatjs/intl-localematcher@0.8.1':
     resolution: {integrity: sha512-xwEuwQFdtSq1UKtQnyTZWC+eHdv7Uygoa+H2k/9uzBVQjDyp9r20LNDNKedWXll7FssT3GRHvqsdJGYSUWqYFA==}
-
-  '@grammyjs/auto-retry@2.0.2':
-    resolution: {integrity: sha512-b4A4p5jlYDiQtW0c0FXYe11WMkYoiW+5rvOaDMCOk1h7Pu2SDl7B7gmFF8cthWCx2+M2nWLOsBxAgbBG4kKWYg==}
-    engines: {node: '>=12.20.0 || >=14.13.1'}
-    peerDependencies:
-      grammy: ^1.10.0
-
-  '@grammyjs/stream@1.0.1':
-    resolution: {integrity: sha512-L1hKvKdI1odWa2mRzfcEP8TdZPjgzHaATE2t2SFpSyikXCViVIEzKjZcM6tDRZFce4uzqckkN5tRM8WPW/1BUg==}
-    engines: {node: '>=22'}
-    peerDependencies:
-      grammy: ^1.39.0
 
   '@grammyjs/types@3.25.0':
     resolution: {integrity: sha512-iN9i5p+8ZOu9OMxWNcguojQfz4K/PDyMPOnL7PPCON+SoA/F8OKMH3uR7CVUkYfdNe0GCz8QOzAWrnqusQYFOg==}
@@ -5085,18 +5067,6 @@ snapshots:
     dependencies:
       '@formatjs/fast-memoize': 3.1.0
       tslib: 2.8.1
-
-  '@grammyjs/auto-retry@2.0.2(grammy@1.41.1)':
-    dependencies:
-      debug: 4.4.3
-      grammy: 1.41.1
-    transitivePeerDependencies:
-      - supports-color
-
-  '@grammyjs/stream@1.0.1(grammy@1.41.1)':
-    dependencies:
-      abort-controller: 3.0.0
-      grammy: 1.41.1
 
   '@grammyjs/types@3.25.0': {}
 
