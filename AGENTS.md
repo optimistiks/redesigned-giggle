@@ -136,9 +136,23 @@ The app uses **Feature-Sliced Design** under `apps/web/src/layers/` with `eslint
 #### Changesets
 
 - This repo uses [**Changesets**](https://github.com/changesets/changesets) for release notes and semver bumps on **`web`** (`apps/web/`).
-- After changes that should appear in the app changelog or trigger a version bump, run **`pnpm changeset`** from the repo root and complete the prompts, **or** add a new markdown file under **`.changeset/`** with the usual front matter (package name + bump type) and a summary body—same as Changesets would generate.
+- **You MUST add a changeset** for any code change that affects `apps/web/` (features, fixes, refactors). Add one by creating a markdown file under **`.changeset/`** with front matter (`"web": patch|minor|major`) and a one-line summary, or run `pnpm changeset` interactively.
 - **Accumulate** changesets on the branch; they remain until release.
 - **Do not** run **`pnpm changeset version`**, **`pnpm version-packages`**, or otherwise bump versions or rewrite **`apps/web/CHANGELOG.md`** unless the user **explicitly** asks for a version bump or release. Maintainers trigger that when ready.
+
+#### Before completing any task
+
+After implementation is done, **you MUST run these checks and fix any failures before pushing**:
+
+```
+pnpm run format          # auto-fix formatting
+pnpm run lint            # ESLint
+pnpm run build           # production build
+pnpm run test            # Vitest (unit + integration + browser)
+pnpm run test:e2e        # Playwright E2E
+```
+
+Also ensure a **changeset** is included (see above) for any code change to `apps/web/`.
 
 ## Skills
 
