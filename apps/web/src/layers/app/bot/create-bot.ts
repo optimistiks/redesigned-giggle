@@ -1,3 +1,5 @@
+import { autoRetry } from '@grammyjs/auto-retry';
+import { stream } from '@grammyjs/stream';
 import { Bot, lazySession } from 'grammy';
 
 import type {
@@ -13,6 +15,9 @@ function initialSession(): SessionData {
 
 export function createBot(token: string): AppBot {
   const bot = new Bot<BotContext>(token);
+
+  bot.api.config.use(autoRetry());
+  bot.use(stream());
 
   bot.use(
     lazySession({
