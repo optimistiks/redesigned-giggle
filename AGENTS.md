@@ -119,6 +119,16 @@ All automated tests for the app are configured under **`apps/web/`**. Convention
 - **Command:** `pnpm run test:e2e` — starts **`pnpm dev`** via `webServer`, loads `.env.local` / `.env.test` in config for secrets like `BOT_TOKEN`.
 - **Browsers:** WebKit for E2E; install e.g. `pnpm --filter web exec playwright install --with-deps webkit` (CI also installs chromium for Vitest as above).
 
+#### Architecture (FSD)
+
+The app uses **Feature-Sliced Design** under `apps/web/src/layers/` with `eslint-plugin-boundaries` enforcing import rules:
+
+- **Layers** (bottom → top): `shared` → `features` → `pages` → `app` → `nextjs-app` (Next.js `src/app/`)
+- A layer may only import from itself or layers **below** it.
+- `features` and `pages` are sliced — cross-slice imports within the same layer are forbidden.
+- `shared` has no slices; `app` has no slices.
+- Tests (`__tests__/`, `*.test.ts`, `*.browser.test.ts`, `*.integration.test.ts`) are excluded from boundary checks.
+
 #### Conventional commits
 
 - Humans: **`pnpm commit`** (interactive). Agents: use **`git commit`** with conventional messages—follow **`.agents/skills/conventional-commit/SKILL.md`**.
@@ -129,3 +139,25 @@ All automated tests for the app are configured under **`apps/web/`**. Convention
 - After changes that should appear in the app changelog or trigger a version bump, run **`pnpm changeset`** from the repo root and complete the prompts, **or** add a new markdown file under **`.changeset/`** with the usual front matter (package name + bump type) and a summary body—same as Changesets would generate.
 - **Accumulate** changesets on the branch; they remain until release.
 - **Do not** run **`pnpm changeset version`**, **`pnpm version-packages`**, or otherwise bump versions or rewrite **`apps/web/CHANGELOG.md`** unless the user **explicitly** asks for a version bump or release. Maintainers trigger that when ready.
+
+## Skills
+
+| Skill file | When to use |
+|------------|-------------|
+| `.agents/skills/writing-tests.md` | Writing or modifying any automated test in this repository |
+| `.agents/skills/brainstorming/SKILL.md` | Before any creative work — exploring intent, requirements, and design |
+| `.agents/skills/conventional-commit/SKILL.md` | Conventional commit message format and examples |
+| `.agents/skills/find-skills/SKILL.md` | Discovering available agent skills |
+| `.agents/skills/neon-drizzle/SKILL.md` | Setting up or modifying Drizzle ORM with Neon database |
+| `.agents/skills/neon-postgres/SKILL.md` | Neon Serverless Postgres guidance, connection methods, CLI, APIs |
+| `.agents/skills/next-best-practices/SKILL.md` | Next.js best practices — RSC, data patterns, metadata, error handling |
+| `.agents/skills/next-cache-components/SKILL.md` | Next.js 16 Cache Components — PPR, `use cache`, cacheLife, cacheTag |
+| `.agents/skills/next-upgrade/SKILL.md` | Upgrading Next.js to a new version |
+| `.agents/skills/playwright-best-practices/SKILL.md` | Writing or fixing Playwright tests, Page Object Model, CI config |
+| `.agents/skills/playwright-cli/SKILL.md` | Automating browser interactions for testing, screenshots, data extraction |
+| `.agents/skills/postgres-best-practices/SKILL.md` | Postgres schema design, indexing, query optimization, migrations |
+| `.agents/skills/turborepo/SKILL.md` | Turborepo configuration, task pipelines, caching, CI optimization |
+| `.agents/skills/vercel-cli-with-tokens/SKILL.md` | Deploying or managing Vercel projects with token-based auth |
+| `.agents/skills/vercel-composition-patterns/SKILL.md` | React composition patterns — refactoring boolean-prop components |
+| `.agents/skills/vercel-react-best-practices/SKILL.md` | React/Next.js performance optimization from Vercel Engineering |
+| `.agents/skills/web-design-guidelines/SKILL.md` | UI review, accessibility audit, UX/design best practices |
