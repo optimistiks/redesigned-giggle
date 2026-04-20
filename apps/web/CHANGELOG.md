@@ -1,5 +1,25 @@
 # web
 
+## 0.3.0
+
+### Minor Changes
+
+- ee0d500: Add grammY lazy session PoC with Postgres storage: per-chat `lastMessageIdByUser` record and reply hint for the previous message id. Sessions use a Drizzle-backed `StorageAdapter` (`grammy_sessions` table); app DB uses `pg` Pool with `attachDatabasePool` for Vercel Fluid. `createBot` is synchronous.
+- 3dabfb8: Move shared UI, hooks, Telegram utils, env, constants, DB client/schema, and init-data validation into `src/layers/shared/`. Update imports and Vitest db mock alias; drizzle schema path points to shared db.
+
+### Patch Changes
+
+- 3dabfb8: Move app bootstrap modules to `src/layers/app`: mockEnv, init, i18n, QueryProvider, bot create/register-handlers. Update next-intl plugin path.
+- 960ba18: Reaction handlers resolve base emoji for `<tg-emoji>` via `getCustomEmojiStickers` (`Sticker.emoji`), then send HTML messages (`parse_mode: "HTML"`; Premium bot owner). Standard emoji reactions are HTML-escaped for safe names.
+- 3dabfb8: Allow optional Telegram init data override via sessionStorage for dev and Playwright; add E2E that signs init data and asserts the home user block.
+- 79a5e6b: Add `eslint-plugin-boundaries` to enforce FSD-style layer and slice import rules under `src/layers`, classify `src/app` and `src/instrumentation-client.ts`, and enable `no-unknown-files`, `no-unknown`, and `no-ignored` for stricter architecture checks.
+- 3dabfb8: Replace the home page with an RSC shell line and client-side user display backed by `/api/me`, which validates Telegram init data via `@tma.js/init-data-node` and returns the parsed user.
+- 3dabfb8: Move grammY bot types and session storage from `src/lib/bot` to `src/layers/shared/bot`.
+- 3dabfb8: Extract `getValidatedInitDataUser` (only `@tma.js/init-data-node`); `/api/me` applies `meResponseSchema`. Unit tests: valid, invalid signature, expired.
+- 3dabfb8: Add Vitest browser project (Playwright Chromium), extract `InitDataUserDisplay`, and sample `*.browser.test.tsx`. Bump Vitest to 4.1.4 for `@vitest/browser-playwright` alignment.
+- 1947606: Add the brainstorming Cursor agent skill from obra/superpowers (`.agents/skills/brainstorming`) and record it in `skills-lock.json`.
+- 6de9fd4: Restructure the web app around FSD-style `src/layers` (shared, app, pages, features), consolidate Drizzle tables in `shared/db/schema.ts`, and move bot wiring, grammY middleware slices, and UI shells into layer segments.
+
 ## 0.2.0
 
 ### Minor Changes
