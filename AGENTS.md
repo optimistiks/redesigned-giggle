@@ -162,6 +162,7 @@ Also ensure a **changeset** is included (see above) for any code change to `apps
 | `.agents/skills/brainstorming/SKILL.md` | Before any creative work — exploring intent, requirements, and design |
 | `.agents/skills/conventional-commit/SKILL.md` | Conventional commit message format and examples |
 | `.agents/skills/find-skills/SKILL.md` | Discovering available agent skills |
+| `.agents/skills/grill-me/SKILL.md` | Stress-testing a plan or design with systematic one-at-a-time questions (use when the user wants to be "grilled" on a design) |
 | `.agents/skills/neon-drizzle/SKILL.md` | Setting up or modifying Drizzle ORM with Neon database |
 | `.agents/skills/neon-postgres/SKILL.md` | Neon Serverless Postgres guidance, connection methods, CLI, APIs |
 | `.agents/skills/next-best-practices/SKILL.md` | Next.js best practices — RSC, data patterns, metadata, error handling |
