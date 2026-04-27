@@ -79,8 +79,8 @@ This is a **Telegram Mini Apps** template built with **Next.js 16**, **TypeScrip
 
 #### Services
 
-| Service            | Command       | Port | Notes                                                                                          |
-| ------------------ | ------------- | ---- | ---------------------------------------------------------------------------------------------- |
+| Service            | Command        | Port | Notes                                                                                                                         |
+| ------------------ | -------------- | ---- | ----------------------------------------------------------------------------------------------------------------------------- |
 | Next.js Dev Server | `pnpm run dev` | 3000 | Only required service; runs via Turborepo (`turbo run dev`); Telegram env is mocked in dev mode via `apps/web/src/mockEnv.ts` |
 
 #### Build / Dev / Test
@@ -101,11 +101,11 @@ All automated tests for the app are configured under **`apps/web/`**. Convention
 
 **Vitest** (`apps/web/vitest.config.ts`) uses **three projects** (single `vitest run --mode test`; env from `loadEnv` / `.env.test`):
 
-| Project       | File pattern                         | Runner   | Purpose |
-| ------------- | ------------------------------------ | -------- | ------- |
-| **unit**      | `**/*.test.ts` (excludes integration & browser) | Node     | Fast isolated tests (e.g. bot handlers, pure logic). |
-| **integration** | `**/*.integration.test.ts`        | Node     | Broader wiring (e.g. DB / PGlite). |
-| **browser**   | `**/*.browser.test.ts`, `**/*.browser.test.tsx` | Playwright **Chromium** via `@vitest/browser-playwright` | Real DOM; use `vitest-browser-react` + `vitest/browser` locators. Headless in config. |
+| Project         | File pattern                                    | Runner                                                   | Purpose                                                                               |
+| --------------- | ----------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| **unit**        | `**/*.test.ts` (excludes integration & browser) | Node                                                     | Fast isolated tests (e.g. bot handlers, pure logic).                                  |
+| **integration** | `**/*.integration.test.ts`                      | Node                                                     | Broader wiring (e.g. DB / PGlite).                                                    |
+| **browser**     | `**/*.browser.test.ts`, `**/*.browser.test.tsx` | Playwright **Chromium** via `@vitest/browser-playwright` | Real DOM; use `vitest-browser-react` + `vitest/browser` locators. Headless in config. |
 
 - **Root:** `pnpm run test` → all three Vitest projects.
 - **Browser only:** `pnpm run test:browser` → `--project browser`.
@@ -156,32 +156,35 @@ Also ensure a **changeset** is included (see above) for any code change to `apps
 
 ## Skills
 
-| Skill file | When to use |
-|------------|-------------|
-| `.agents/skills/writing-tests.md` | Writing or modifying any automated test in this repository |
-| `.agents/skills/brainstorming/SKILL.md` | Before any creative work — exploring intent, requirements, and design |
-| `.agents/skills/conventional-commit/SKILL.md` | Conventional commit message format and examples |
-| `.agents/skills/find-skills/SKILL.md` | Discovering available agent skills |
-| `.agents/skills/design-an-interface/SKILL.md` | Exploring multiple radically different API or module interface designs (“design it twice”) |
-| `.agents/skills/improve-codebase-architecture/SKILL.md` | Finding architectural improvements and deeper, more testable modules |
-| `.agents/skills/neon-drizzle/SKILL.md` | Setting up or modifying Drizzle ORM with Neon database |
-| `.agents/skills/neon-postgres/SKILL.md` | Neon Serverless Postgres guidance, connection methods, CLI, APIs |
-| `.agents/skills/next-best-practices/SKILL.md` | Next.js best practices — RSC, data patterns, metadata, error handling |
-| `.agents/skills/next-cache-components/SKILL.md` | Next.js 16 Cache Components — PPR, `use cache`, cacheLife, cacheTag |
-| `.agents/skills/next-upgrade/SKILL.md` | Upgrading Next.js to a new version |
-| `.agents/skills/playwright-best-practices/SKILL.md` | Writing or fixing Playwright tests, Page Object Model, CI config |
-| `.agents/skills/playwright-cli/SKILL.md` | Automating browser interactions for testing, screenshots, data extraction |
-| `.agents/skills/postgres-best-practices/SKILL.md` | Postgres schema design, indexing, query optimization, migrations |
-| `.agents/skills/tanstack-integration-best-practices/SKILL.md` | Integrating TanStack Query with Router and Start (SSR, caching coordination, full-stack data flow) |
-| `.agents/skills/tanstack-query-best-practices/SKILL.md` | TanStack Query: fetching, caching, mutations, and server state in React |
-| `.agents/skills/tanstack-router-best-practices/SKILL.md` | TanStack Router: type-safe routing, loaders, search params, navigation |
-| `.agents/skills/tanstack-start-best-practices/SKILL.md` | TanStack Start: server functions, middleware, SSR, auth, deployment |
-| `.agents/skills/tdd/SKILL.md` | Test-driven development (red–green–refactor, integration-style tests) |
-| `.agents/skills/to-issues/SKILL.md` | Break a plan or PRD into vertical-slice GitHub issues (HITL/AFK tracer bullets) |
-| `.agents/skills/to-prd/SKILL.md` | Turn existing conversation context into a PRD and file it as a GitHub issue |
-| `.agents/skills/turborepo/SKILL.md` | Turborepo configuration, task pipelines, caching, CI optimization |
-| `.agents/skills/ubiquitous-language/SKILL.md` | Building a DDD-style ubiquitous language glossary (writes `UBIQUITOUS_LANGUAGE.md`) |
-| `.agents/skills/vercel-cli-with-tokens/SKILL.md` | Deploying or managing Vercel projects with token-based auth |
-| `.agents/skills/vercel-composition-patterns/SKILL.md` | React composition patterns — refactoring boolean-prop components |
-| `.agents/skills/vercel-react-best-practices/SKILL.md` | React/Next.js performance optimization from Vercel Engineering |
-| `.agents/skills/web-design-guidelines/SKILL.md` | UI review, accessibility audit, UX/design best practices |
+The table below lists **every** installed skill under **`.agents/skills/`** (each top-level folder with `SKILL.md`, plus **`writing-tests.md`**). When you add or remove a skill there, update this table so agents stay in sync.
+
+| Skill file                                                    | When to use                                                                                                                                                      |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.agents/skills/writing-tests.md`                             | Writing or modifying any automated test in this repository                                                                                                       |
+| `.agents/skills/brainstorming/SKILL.md`                       | Before any creative work — exploring intent, requirements, and design                                                                                            |
+| `.agents/skills/conventional-commit/SKILL.md`                 | Conventional commit message format and examples                                                                                                                  |
+| `.agents/skills/find-skills/SKILL.md`                         | Discovering available agent skills                                                                                                                               |
+| `.agents/skills/grill-me/SKILL.md`                            | Stress-testing a plan or design — interview the user one question at a time until shared understanding; use when the user asks to be grilled or to harden a plan |
+| `.agents/skills/design-an-interface/SKILL.md`                 | Exploring multiple radically different API or module interface designs (“design it twice”)                                                                       |
+| `.agents/skills/improve-codebase-architecture/SKILL.md`       | Finding architectural improvements and deeper, more testable modules                                                                                             |
+| `.agents/skills/neon-drizzle/SKILL.md`                        | Setting up or modifying Drizzle ORM with Neon database                                                                                                           |
+| `.agents/skills/neon-postgres/SKILL.md`                       | Neon Serverless Postgres guidance, connection methods, CLI, APIs                                                                                                 |
+| `.agents/skills/next-best-practices/SKILL.md`                 | Next.js best practices — RSC, data patterns, metadata, error handling                                                                                            |
+| `.agents/skills/next-cache-components/SKILL.md`               | Next.js 16 Cache Components — PPR, `use cache`, cacheLife, cacheTag                                                                                              |
+| `.agents/skills/next-upgrade/SKILL.md`                        | Upgrading Next.js to a new version                                                                                                                               |
+| `.agents/skills/playwright-best-practices/SKILL.md`           | Writing or fixing Playwright tests, Page Object Model, CI config                                                                                                 |
+| `.agents/skills/playwright-cli/SKILL.md`                      | Automating browser interactions for testing, screenshots, data extraction                                                                                        |
+| `.agents/skills/postgres-best-practices/SKILL.md`             | Postgres schema design, indexing, query optimization, migrations                                                                                                 |
+| `.agents/skills/tanstack-integration-best-practices/SKILL.md` | Integrating TanStack Query with Router and Start (SSR, caching coordination, full-stack data flow)                                                               |
+| `.agents/skills/tanstack-query-best-practices/SKILL.md`       | TanStack Query: fetching, caching, mutations, and server state in React                                                                                          |
+| `.agents/skills/tanstack-router-best-practices/SKILL.md`      | TanStack Router: type-safe routing, loaders, search params, navigation                                                                                           |
+| `.agents/skills/tanstack-start-best-practices/SKILL.md`       | TanStack Start: server functions, middleware, SSR, auth, deployment                                                                                              |
+| `.agents/skills/tdd/SKILL.md`                                 | Test-driven development (red–green–refactor, integration-style tests)                                                                                            |
+| `.agents/skills/to-issues/SKILL.md`                           | Break a plan or PRD into vertical-slice GitHub issues (HITL/AFK tracer bullets)                                                                                  |
+| `.agents/skills/to-prd/SKILL.md`                              | Turn existing conversation context into a PRD and file it as a GitHub issue                                                                                      |
+| `.agents/skills/turborepo/SKILL.md`                           | Turborepo configuration, task pipelines, caching, CI optimization                                                                                                |
+| `.agents/skills/ubiquitous-language/SKILL.md`                 | Building a DDD-style ubiquitous language glossary (writes `UBIQUITOUS_LANGUAGE.md`)                                                                              |
+| `.agents/skills/vercel-cli-with-tokens/SKILL.md`              | Deploying or managing Vercel projects with token-based auth                                                                                                      |
+| `.agents/skills/vercel-composition-patterns/SKILL.md`         | React composition patterns — refactoring boolean-prop components                                                                                                 |
+| `.agents/skills/vercel-react-best-practices/SKILL.md`         | React/Next.js performance optimization from Vercel Engineering                                                                                                   |
+| `.agents/skills/web-design-guidelines/SKILL.md`               | UI review, accessibility audit, UX/design best practices                                                                                                         |
