@@ -170,6 +170,10 @@ Also ensure a **changeset** is included (see above) for any code change to `apps
 | `.agents/skills/playwright-best-practices/SKILL.md` | Writing or fixing Playwright tests, Page Object Model, CI config |
 | `.agents/skills/playwright-cli/SKILL.md` | Automating browser interactions for testing, screenshots, data extraction |
 | `.agents/skills/postgres-best-practices/SKILL.md` | Postgres schema design, indexing, query optimization, migrations |
+| `.agents/skills/tanstack-integration-best-practices/SKILL.md` | Integrating TanStack Query with Router and Start (SSR, caching coordination, full-stack data flow) |
+| `.agents/skills/tanstack-query-best-practices/SKILL.md` | TanStack Query: fetching, caching, mutations, and server state in React |
+| `.agents/skills/tanstack-router-best-practices/SKILL.md` | TanStack Router: type-safe routing, loaders, search params, navigation |
+| `.agents/skills/tanstack-start-best-practices/SKILL.md` | TanStack Start: server functions, middleware, SSR, auth, deployment |
 | `.agents/skills/turborepo/SKILL.md` | Turborepo configuration, task pipelines, caching, CI optimization |
 | `.agents/skills/vercel-cli-with-tokens/SKILL.md` | Deploying or managing Vercel projects with token-based auth |
 | `.agents/skills/vercel-composition-patterns/SKILL.md` | React composition patterns — refactoring boolean-prop components |
