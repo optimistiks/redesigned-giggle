@@ -79,9 +79,10 @@ This is a **Telegram Mini Apps** template built with **Next.js 16**, **TypeScrip
 
 #### Services
 
-| Service            | Command        | Port | Notes                                                                                                                         |
-| ------------------ | -------------- | ---- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Next.js Dev Server | `pnpm run dev` | 3000 | Only required service; runs via Turborepo (`turbo run dev`); Telegram env is mocked in dev mode via `apps/web/src/mockEnv.ts` |
+| Service               | Command                            | Port | Notes                                                                                                                                                                                                 |
+| --------------------- | ---------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Next.js Dev Server    | `pnpm run dev`                     | 3000 | Runs via Turborepo (`turbo run dev`); Telegram env is mocked in dev mode via `apps/web/src/mockEnv.ts`                                                                                                |
+| TanStack Start sample | `pnpm --filter web-tanstack dev`   | 3000 | `apps/web-tanstack/`; do not run alongside Next on the same port. Docker from repo root: `docker compose -f apps/web-tanstack/docker-compose.yml up --build`                                         |
 
 #### Build / Dev / Test
 
@@ -135,8 +136,8 @@ The app uses **Feature-Sliced Design** under `apps/web/src/layers/` with `eslint
 
 #### Changesets
 
-- This repo uses [**Changesets**](https://github.com/changesets/changesets) for release notes and semver bumps on **`web`** (`apps/web/`).
-- **You MUST add a changeset** for any code change that affects `apps/web/` (features, fixes, refactors). Add one by creating a markdown file under **`.changeset/`** with front matter (`"web": patch|minor|major`) and a one-line summary, or run `pnpm changeset` interactively.
+- This repo uses [**Changesets**](https://github.com/changesets/changesets) for release notes and semver bumps on **`web`** (`apps/web/`) and **`web-tanstack`** (`apps/web-tanstack/`).
+- **You MUST add a changeset** for any code change that affects `apps/web/` or `apps/web-tanstack/` (features, fixes, refactors). Add one by creating a markdown file under **`.changeset/`** with front matter (`"web": patch|minor|major` and/or `"web-tanstack": patch|minor|major`) and a one-line summary, or run `pnpm changeset` interactively.
 - **Accumulate** changesets on the branch; they remain until release.
 - **Do not** run **`pnpm changeset version`**, **`pnpm version-packages`**, or otherwise bump versions or rewrite **`apps/web/CHANGELOG.md`** unless the user **explicitly** asks for a version bump or release. Maintainers trigger that when ready.
 
