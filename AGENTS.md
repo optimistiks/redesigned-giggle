@@ -162,6 +162,8 @@ Also ensure a **changeset** is included (see above) for any code change to `apps
 | `.agents/skills/brainstorming/SKILL.md` | Before any creative work — exploring intent, requirements, and design |
 | `.agents/skills/conventional-commit/SKILL.md` | Conventional commit message format and examples |
 | `.agents/skills/find-skills/SKILL.md` | Discovering available agent skills |
+| `.agents/skills/design-an-interface/SKILL.md` | Exploring multiple radically different API or module interface designs (“design it twice”) |
+| `.agents/skills/improve-codebase-architecture/SKILL.md` | Finding architectural improvements and deeper, more testable modules |
 | `.agents/skills/neon-drizzle/SKILL.md` | Setting up or modifying Drizzle ORM with Neon database |
 | `.agents/skills/neon-postgres/SKILL.md` | Neon Serverless Postgres guidance, connection methods, CLI, APIs |
 | `.agents/skills/next-best-practices/SKILL.md` | Next.js best practices — RSC, data patterns, metadata, error handling |
@@ -170,7 +172,15 @@ Also ensure a **changeset** is included (see above) for any code change to `apps
 | `.agents/skills/playwright-best-practices/SKILL.md` | Writing or fixing Playwright tests, Page Object Model, CI config |
 | `.agents/skills/playwright-cli/SKILL.md` | Automating browser interactions for testing, screenshots, data extraction |
 | `.agents/skills/postgres-best-practices/SKILL.md` | Postgres schema design, indexing, query optimization, migrations |
+| `.agents/skills/tanstack-integration-best-practices/SKILL.md` | Integrating TanStack Query with Router and Start (SSR, caching coordination, full-stack data flow) |
+| `.agents/skills/tanstack-query-best-practices/SKILL.md` | TanStack Query: fetching, caching, mutations, and server state in React |
+| `.agents/skills/tanstack-router-best-practices/SKILL.md` | TanStack Router: type-safe routing, loaders, search params, navigation |
+| `.agents/skills/tanstack-start-best-practices/SKILL.md` | TanStack Start: server functions, middleware, SSR, auth, deployment |
+| `.agents/skills/tdd/SKILL.md` | Test-driven development (red–green–refactor, integration-style tests) |
+| `.agents/skills/to-issues/SKILL.md` | Break a plan or PRD into vertical-slice GitHub issues (HITL/AFK tracer bullets) |
+| `.agents/skills/to-prd/SKILL.md` | Turn existing conversation context into a PRD and file it as a GitHub issue |
 | `.agents/skills/turborepo/SKILL.md` | Turborepo configuration, task pipelines, caching, CI optimization |
+| `.agents/skills/ubiquitous-language/SKILL.md` | Building a DDD-style ubiquitous language glossary (writes `UBIQUITOUS_LANGUAGE.md`) |
 | `.agents/skills/vercel-cli-with-tokens/SKILL.md` | Deploying or managing Vercel projects with token-based auth |
 | `.agents/skills/vercel-composition-patterns/SKILL.md` | React composition patterns — refactoring boolean-prop components |
 | `.agents/skills/vercel-react-best-practices/SKILL.md` | React/Next.js performance optimization from Vercel Engineering |
