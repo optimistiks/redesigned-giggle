@@ -171,13 +171,12 @@ Also ensure a **changeset** is included (see above) for any code change to `apps
 | `.agents/skills/playwright-best-practices/SKILL.md` | Writing or fixing Playwright tests, Page Object Model, CI config |
 | `.agents/skills/playwright-cli/SKILL.md` | Automating browser interactions for testing, screenshots, data extraction |
 | `.agents/skills/postgres-best-practices/SKILL.md` | Postgres schema design, indexing, query optimization, migrations |
-| `.agents/skills/prd-to-issues/SKILL.md` | Breaking a PRD into vertical-slice GitHub issues (HITL/AFK), using `gh issue create` |
-| `.agents/skills/prd-to-plan/SKILL.md` | Turning a PRD into a phased `./plans/*.md` implementation plan (vertical slices) |
 | `.agents/skills/tdd/SKILL.md` | Test-driven development (red–green–refactor, integration-style tests) |
+| `.agents/skills/to-issues/SKILL.md` | Break a plan or PRD into vertical-slice GitHub issues (HITL/AFK tracer bullets) |
+| `.agents/skills/to-prd/SKILL.md` | Turn existing conversation context into a PRD and file it as a GitHub issue |
 | `.agents/skills/turborepo/SKILL.md` | Turborepo configuration, task pipelines, caching, CI optimization |
 | `.agents/skills/ubiquitous-language/SKILL.md` | Building a DDD-style ubiquitous language glossary (writes `UBIQUITOUS_LANGUAGE.md`) |
 | `.agents/skills/vercel-cli-with-tokens/SKILL.md` | Deploying or managing Vercel projects with token-based auth |
 | `.agents/skills/vercel-composition-patterns/SKILL.md` | React composition patterns — refactoring boolean-prop components |
 | `.agents/skills/vercel-react-best-practices/SKILL.md` | React/Next.js performance optimization from Vercel Engineering |
 | `.agents/skills/web-design-guidelines/SKILL.md` | UI review, accessibility audit, UX/design best practices |
-| `.agents/skills/write-a-prd/SKILL.md` | Collaborative PRD creation (interview, repo exploration, GitHub issue output) |

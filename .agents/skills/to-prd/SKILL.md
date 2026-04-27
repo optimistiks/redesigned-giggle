@@ -1,23 +1,23 @@
 ---
-name: write-a-prd
-description: Collaborative PRD creation through structured interviews, codebase analysis, and modular design planning. Use when the user wants to create a PRD, shape a feature before implementation, or mentions "write a PRD".
+name: to-prd
+description: Turn the current conversation context into a PRD and submit it as a GitHub issue. Use when user wants to create a PRD from the current context.
 ---
 
-This skill will be invoked when the user wants to create a PRD. You may skip steps if you don't consider them necessary.
+This skill takes the current conversation context and codebase understanding and produces a PRD. Do NOT interview the user — just synthesize what you already know.
 
-Ask the user for a long, detailed description of the problem they want to solve and any potential ideas for solutions.
+## Process
 
-Explore the repo to verify their assertions and understand the current state of the codebase.
+1. Explore the repo to understand the current state of the codebase, if you haven't already.
 
-Interview the user relentlessly about every aspect of this plan until you reach a shared understanding. Walk down each branch of the design tree, resolving dependencies between decisions one-by-one.
-
-Sketch out the major modules you will need to build or modify to complete the implementation. Actively look for opportunities to extract deep modules that can be tested in isolation.
+2. Sketch out the major modules you will need to build or modify to complete the implementation. Actively look for opportunities to extract deep modules that can be tested in isolation.
 
 A deep module (as opposed to a shallow module) is one which encapsulates a lot of functionality in a simple, testable interface which rarely changes.
 
 Check with the user that these modules match their expectations. Check with the user which modules they want tests written for.
 
-1. Once you have a complete understanding of the problem and solution, use the template below to write the PRD. The PRD should be submitted as a GitHub issue.
+3. Write the PRD using the template below and submit it as a GitHub issue.
+
+<prd-template>
 
 ## Problem Statement
 
@@ -31,7 +31,11 @@ The solution to the problem, from the user's perspective.
 
 A LONG, numbered list of user stories. Each user story should be in the format of:
 
-1. As a {actor}, I want {feature}, so that {benefit}
+1. As an <actor>, I want a <feature>, so that <benefit>
+
+<user-story-example>
+1. As a mobile bank customer, I want to see balance on my accounts, so that I can make better informed decisions about my spending
+</user-story-example>
 
 This list of user stories should be extremely extensive and cover all aspects of the feature.
 
@@ -64,3 +68,5 @@ A description of the things that are out of scope for this PRD.
 ## Further Notes
 
 Any further notes about the feature.
+
+</prd-template>
