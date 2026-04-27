@@ -172,8 +172,6 @@ Also ensure a **changeset** is included (see above) for any code change to `apps
 | `.agents/skills/playwright-cli/SKILL.md` | Automating browser interactions for testing, screenshots, data extraction |
 | `.agents/skills/postgres-best-practices/SKILL.md` | Postgres schema design, indexing, query optimization, migrations |
 | `.agents/skills/tdd/SKILL.md` | Test-driven development (red–green–refactor, integration-style tests) |
-| `.agents/skills/to-issues/SKILL.md` | Break a plan or PRD into vertical-slice GitHub issues (HITL/AFK tracer bullets) |
-| `.agents/skills/to-prd/SKILL.md` | Turn existing conversation context into a PRD and file it as a GitHub issue |
 | `.agents/skills/turborepo/SKILL.md` | Turborepo configuration, task pipelines, caching, CI optimization |
 | `.agents/skills/ubiquitous-language/SKILL.md` | Building a DDD-style ubiquitous language glossary (writes `UBIQUITOUS_LANGUAGE.md`) |
 | `.agents/skills/vercel-cli-with-tokens/SKILL.md` | Deploying or managing Vercel projects with token-based auth |
