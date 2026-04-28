@@ -16,35 +16,40 @@ Build context is the **monorepo root** (see [`.dockerignore`](/.dockerignore)). 
 
 **Dev** image (`development` stage): **`pnpm install`** (not `--frozen-lockfile`) runs at **image build** time; **`turbo`** is installed **globally** in the image (pinned to the repo’s major line). **`CMD`** is **`turbo run dev --filter=web-tanstack`**. **`turbo.json`** is copied with the workspace manifests. **Production** build runs **`turbo run build --filter=web-tanstack`** and still uses **`pnpm install --frozen-lockfile`** in **`build-deps`**.
 
-**UID/GID** for the **`node`** user are set at **image build** via [build args](https://nickjanetakis.com/blog/running-docker-containers-as-a-non-root-user-with-a-custom-uid-and-gid). Committed **[`.env`](./.env)** defaults **`UID=1000`** and **`GID=1000`**. For a different host user, add a gitignored **`.env.local`** next to it (see [`.env.example`](./.env.example)) and use **`./docker-compose.sh`** or **`pnpm docker:up`** so Compose loads **both** files (later values win). Plain **`docker compose`** only auto-loads **one** `.env` from the **current working directory**, so from the **monorepo root** it will **not** see `apps/web-tanstack/.env` unless you pass **`--env-file`** or use the wrapper.
+**UID/GID** for the **`node`** user are **build args** from [Nick Janetakis’s pattern](https://nickjanetakis.com/blog/running-docker-containers-as-a-non-root-user-with-a-custom-uid-and-gid). Values come from **Compose interpolation** only: the **shell**, an **`.env` file next to this compose file** (when that directory is the [project working directory](https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/)), or **`--env-file`**. The service-level **`env_file`** key injects the **container** environment; it does **not** define variables for **`${UID}` / `${GID}`** in the YAML (see [variable interpolation](https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/)).
+
+Committed **[`.env`](./.env)** sets **`UID=1000`** and **`GID=1000`**. Optional gitignored **`.env.local`** can override; use **multiple `--env-file` flags** (later overrides earlier), as in the [interpolation docs](https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/#substitute-with---env-file). **`pnpm docker:up`** (from **`apps/web-tanstack/`**) does that when **`.env.local`** exists.
 
 Repo is **bind-mounted** at **`/repo`**; **`node_modules`** and the pnpm store use **named volumes** so Linux binaries stay in-container.
 
-From **`apps/web-tanstack/`** (defaults **`1000:1000`**):
+From **`apps/web-tanstack/`**:
 
 ```bash
 docker compose up --build
+# or (loads .env then .env.local when present):
+pnpm docker:up
 ```
 
-With **`.env.local`** overrides:
+From the **repository root**:
 
 ```bash
-./docker-compose.sh up --build
-# or from repo root:
-pnpm --filter web-tanstack docker:up
+docker compose -f apps/web-tanstack/docker-compose.yml --env-file apps/web-tanstack/.env up --build
 ```
 
-From the **repository root** (use the wrapper so `apps/web-tanstack/.env` is loaded):
+With **`.env.local`**, add a second **`--env-file`** (only if that file exists):
 
 ```bash
-./apps/web-tanstack/docker-compose.sh up --build
+docker compose -f apps/web-tanstack/docker-compose.yml \
+  --env-file apps/web-tanstack/.env \
+  --env-file apps/web-tanstack/.env.local \
+  up --build
 ```
 
 After **`pnpm-lock.yaml`** or workspace **`package.json`** files change, rebuild the dev image so **`RUN pnpm install`** runs again:
 
 ```bash
-./docker-compose.sh build --no-cache web-tanstack-dev
-./docker-compose.sh up
+docker compose build --no-cache web-tanstack-dev
+docker compose up
 ```
 
 (or `up --build` once Compose detects the Dockerfile/context change).
@@ -62,11 +67,7 @@ turbo run dev --filter=web-tanstack
 docker compose --profile prod up --build
 ```
 
-(from **`apps/web-tanstack/`**), or:
-
-```bash
-./docker-compose.sh --profile prod up --build
-```
+(from **`apps/web-tanstack/`**), or from repo root with **`--env-file apps/web-tanstack/.env`** as above.
 
 ## Production build (host)
 

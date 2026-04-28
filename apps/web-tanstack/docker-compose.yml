@@ -1,8 +1,12 @@
 # Default: dev stack (`web-tanstack-dev`). Production: --profile prod
 #
-# Use ./docker-compose.sh from this directory (or repo root path) so Compose loads
-# committed `.env` plus optional gitignored `.env.local` for UID/GID overrides.
-# Raw `docker compose -f ...` from the monorepo root does not load apps/web-tanstack/.env.
+# Interpolation for ${UID} / ${GID} uses Compose CLI env sources only (shell, `.env` in
+# PWD, or `--env-file`), not the service `env_file` key — see
+# https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/
+#
+# From `apps/web-tanstack/`: `docker compose up --build` loads `.env` beside this file.
+# Optional override: `docker compose --env-file .env --env-file .env.local up --build`
+# From repo root: pass `--env-file apps/web-tanstack/.env` (and `.env.local` if present).
 
 services:
   web-tanstack-dev:
