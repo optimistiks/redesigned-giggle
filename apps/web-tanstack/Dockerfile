@@ -5,9 +5,12 @@
 # Only `web-tanstack` is part of the install graph; `apps/web` (Next.js) is not
 # copied into the image (bind mount at /repo still includes it on the host).
 
-FROM node:24-bookworm-slim AS base
 ARG UID=1000
 ARG GID=1000
+
+FROM node:24-bookworm-slim AS base
+ARG UID
+ARG GID
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 RUN corepack enable \
@@ -20,11 +23,11 @@ RUN corepack enable \
   && chown -R node:node /pnpm
 
 # Production-oriented install (reproducible) — used by build → production.
-# `ARG` after each `FROM` is required: build args apply per stage; defaults stay
-# 1000 unless Compose override passes UID/GID (see compose.override.yaml.example).
+# Re-declare `ARG UID` / `ARG GID` per stage (no default) to inherit from the
+# top-level defaults or from `build.args` (e.g. compose.override.yaml.example).
 FROM base AS build-deps
-ARG UID=1000
-ARG GID=1000
+ARG UID
+ARG GID
 WORKDIR /repo
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
 COPY apps/web-tanstack/package.json apps/web-tanstack/
@@ -36,8 +39,8 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store,uid=${UID},gid=${GID} \
 # Pre-create paths that Compose overlays with named volumes so they exist in the
 # image with node:node ownership (first-use volume population + runtime writes).
 FROM base AS development
-ARG UID=1000
-ARG GID=1000
+ARG UID
+ARG GID
 WORKDIR /repo
 RUN mkdir -p /repo/node_modules /repo/apps/web-tanstack/node_modules /pnpm/store \
   && chown -R node:node /repo
@@ -53,8 +56,8 @@ CMD ["turbo", "run", "dev", "--filter=web-tanstack"]
 
 # Production build artifact (.output via Nitro).
 FROM build-deps AS build
-ARG UID=1000
-ARG GID=1000
+ARG UID
+ARG GID
 COPY apps/web-tanstack apps/web-tanstack
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store,uid=${UID},gid=${GID} \
   turbo run build --filter=web-tanstack
