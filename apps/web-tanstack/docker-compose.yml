@@ -1,10 +1,8 @@
-# Requires: docker compose --profile dev|prod up (no default profile).
-# From repo root: docker compose -f apps/web-tanstack/docker-compose.yml --profile dev up --build
-# From this directory: docker compose --profile dev up --build
+# Default: dev stack (`web-tanstack-dev`). Production: --profile prod
+# From repo root: docker compose -f apps/web-tanstack/docker-compose.yml up --build
 
 services:
   web-tanstack-dev:
-    profiles: [dev]
     build:
       context: ../..
       dockerfile: apps/web-tanstack/Dockerfile

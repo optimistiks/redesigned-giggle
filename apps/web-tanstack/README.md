@@ -10,45 +10,42 @@ From the repository root:
 pnpm --filter web-tanstack dev
 ```
 
-## Docker Compose (profiles required)
+## Docker Compose (default = dev)
 
-Build context is always the **monorepo root** (see [`.dockerignore`](/.dockerignore)). Images follow [pnpm’s Docker guidance](https://pnpm.io/docker) (BuildKit store cache mount, `store-dir` `/pnpm/store`).
+Build context is the **monorepo root** (see [`.dockerignore`](/.dockerignore)). Images follow [pnpm’s Docker guidance](https://pnpm.io/docker) (BuildKit store cache, `store-dir` `/pnpm/store`).
 
-**Dev** — bind-mounted repo, named volumes for `node_modules` and pnpm store:
+**Dev** runs with the repo **bind-mounted** at `/repo` and named volumes for **`node_modules`** and the **pnpm store**. On each start it runs **`pnpm install --frozen-lockfile`** against the mounted lockfile, then **`pnpm --filter web-tanstack dev`** (no extra steps). The dev container runs as **root** so those volumes stay writable without `chown` tricks (named volumes are root-owned by default). **Production** still runs as **`node`**.
 
-```bash
-# from repo root
-docker compose -f apps/web-tanstack/docker-compose.yml --profile dev up --build
-```
-
-On **first run** (empty volumes), populate deps **inside** the stack (`CI=true` is set in Compose so non-interactive `pnpm` works):
+From the **repository root**:
 
 ```bash
-docker compose -f apps/web-tanstack/docker-compose.yml --profile dev run --rm web-tanstack-dev pnpm install --frozen-lockfile
+docker compose -f apps/web-tanstack/docker-compose.yml up --build
 ```
 
-Then start (or restart) **`--profile dev`**. After **lockfile or workspace manifest** changes, rebuild: `docker compose ... build --no-cache` or `up --build`.
-
-Add a package from the host repo:
+After **Dockerfile** or image changes, or when you want a clean image rebuild:
 
 ```bash
-docker compose -f apps/web-tanstack/docker-compose.yml --profile dev exec web-tanstack-dev pnpm add <pkg> --filter web-tanstack
+docker compose -f apps/web-tanstack/docker-compose.yml up --build --force-recreate
 ```
 
-(or `pnpm add` on the host, then **`run --rm ... pnpm install --frozen-lockfile`** again).
+If you only pulled **lockfile / package.json** changes, a normal **`up`** (or restart) is enough—the entrypoint **`pnpm install`** runs again automatically.
 
-**Prod** — multi-stage image, no bind mounts:
+With a **Dev Container** or **attached IDE**, open a terminal **in the container** (cwd `/repo`) and use **`pnpm`** as usual, for example:
+
+```bash
+pnpm add -D some-pkg --filter web-tanstack
+```
+
+**Prod** (no bind mounts):
 
 ```bash
 docker compose -f apps/web-tanstack/docker-compose.yml --profile prod up --build
 ```
 
-Plain **`docker compose up`** (no profile) starts **nothing** by design.
-
 From **`apps/web-tanstack/`**:
 
 ```bash
-docker compose --profile dev up --build
+docker compose up --build
 docker compose --profile prod up --build
 ```
 
