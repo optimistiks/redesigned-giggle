@@ -1,9 +1,6 @@
 # Monorepo-aware image. Build context must be the repository root.
 # See https://pnpm.io/docker (BuildKit cache mount + store-dir).
 #
-# development: runs as root so bind-mounted named volumes (node_modules, store)
-# stay writable without chown. Production uses USER node.
-
 FROM node:24-bookworm-slim AS base
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
@@ -20,9 +17,13 @@ COPY apps/web-tanstack/package.json apps/web-tanstack/
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
   pnpm install --frozen-lockfile
 
-# Dev: repo bind-mounted at /repo; install runs on every start (lockfile from host).
+# Dev: same non-root user as prod. Pre-create mount points and chown so empty named
+# volumes can inherit node:node metadata (see Docker volume + bind mount behavior).
 FROM build-deps AS development
 ENV NODE_ENV=development
+RUN mkdir -p /repo/node_modules /pnpm/store \
+  && chown -R node:node /repo /pnpm/store
+USER node
 WORKDIR /repo
 EXPOSE 3000
 ENTRYPOINT ["sh", "-c", "set -e && pnpm install --frozen-lockfile && exec pnpm --filter web-tanstack dev"]

@@ -14,7 +14,7 @@ pnpm --filter web-tanstack dev
 
 Build context is the **monorepo root** (see [`.dockerignore`](/.dockerignore)). Images follow [pnpm’s Docker guidance](https://pnpm.io/docker) (BuildKit store cache, `store-dir` `/pnpm/store`).
 
-**Dev** runs with the repo **bind-mounted** at `/repo` and named volumes for **`node_modules`** and the **pnpm store**. On each start it runs **`pnpm install --frozen-lockfile`** against the mounted lockfile, then **`pnpm --filter web-tanstack dev`** (no extra steps). The dev container runs as **root** so those volumes stay writable without `chown` tricks (named volumes are root-owned by default). **Production** still runs as **`node`**.
+**Dev** runs with the repo **bind-mounted** at `/repo` and named volumes for **`node_modules`** and the **pnpm store**. On each start it runs **`pnpm install --frozen-lockfile`** against the mounted lockfile, then **`pnpm --filter web-tanstack dev`** (no extra steps). The **development** image pre-creates **`/repo/node_modules`** and **`/pnpm/store`** and **`chown`s them to `node`** so **empty** named volumes can pick up the same ownership (same **`USER node`** as production).
 
 From the **repository root**:
 
