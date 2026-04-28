@@ -1,7 +1,8 @@
 # Default: dev stack (`web-tanstack-dev`). Production: --profile prod
-# From repo root: docker compose -f apps/web-tanstack/docker-compose.yml up --build
 #
-# Optional: apps/web-tanstack/.env with UID=/GID= to match host (see .env.example).
+# Use ./docker-compose.sh from this directory (or repo root path) so Compose loads
+# committed `.env` plus optional gitignored `.env.local` for UID/GID overrides.
+# Raw `docker compose -f ...` from the monorepo root does not load apps/web-tanstack/.env.
 
 services:
   web-tanstack-dev:

@@ -16,21 +16,35 @@ Build context is the **monorepo root** (see [`.dockerignore`](/.dockerignore)). 
 
 **Dev** image (`development` stage): **`pnpm install`** (not `--frozen-lockfile`) runs at **image build** time; **`turbo`** is installed **globally** in the image (pinned to the repo’s major line). **`CMD`** is **`turbo run dev --filter=web-tanstack`**. **`turbo.json`** is copied with the workspace manifests. **Production** build runs **`turbo run build --filter=web-tanstack`** and still uses **`pnpm install --frozen-lockfile`** in **`build-deps`**.
 
-The **`node`** user’s **UID/GID** are set at **image build** via **`UID`** / **`GID`** [build args](https://nickjanetakis.com/blog/running-docker-containers-as-a-non-root-user-with-a-custom-uid-and-gid) (defaults **`1000:1000`**, same as many Linux desktops). Compose passes **`${UID:-1000}`** / **`${GID:-1000}`** from **`apps/web-tanstack/.env`** (optional; copy [`.env.example`](./.env.example)). Match your host’s **`id`** so bind-mounted files and named volumes stay writable without broad runtime **`chown`**.
+**UID/GID** for the **`node`** user are set at **image build** via [build args](https://nickjanetakis.com/blog/running-docker-containers-as-a-non-root-user-with-a-custom-uid-and-gid). Committed **[`.env`](./.env)** defaults **`UID=1000`** and **`GID=1000`**. For a different host user, add a gitignored **`.env.local`** next to it (see [`.env.example`](./.env.example)) and use **`./docker-compose.sh`** or **`pnpm docker:up`** so Compose loads **both** files (later values win). Plain **`docker compose`** only auto-loads **one** `.env` from the **current working directory**, so from the **monorepo root** it will **not** see `apps/web-tanstack/.env` unless you pass **`--env-file`** or use the wrapper.
 
 Repo is **bind-mounted** at **`/repo`**; **`node_modules`** and the pnpm store use **named volumes** so Linux binaries stay in-container.
 
-From the **repository root**:
+From **`apps/web-tanstack/`** (defaults **`1000:1000`**):
 
 ```bash
-docker compose -f apps/web-tanstack/docker-compose.yml up --build
+docker compose up --build
+```
+
+With **`.env.local`** overrides:
+
+```bash
+./docker-compose.sh up --build
+# or from repo root:
+pnpm --filter web-tanstack docker:up
+```
+
+From the **repository root** (use the wrapper so `apps/web-tanstack/.env` is loaded):
+
+```bash
+./apps/web-tanstack/docker-compose.sh up --build
 ```
 
 After **`pnpm-lock.yaml`** or workspace **`package.json`** files change, rebuild the dev image so **`RUN pnpm install`** runs again:
 
 ```bash
-docker compose -f apps/web-tanstack/docker-compose.yml build --no-cache web-tanstack-dev
-docker compose -f apps/web-tanstack/docker-compose.yml up
+./docker-compose.sh build --no-cache web-tanstack-dev
+./docker-compose.sh up
 ```
 
 (or `up --build` once Compose detects the Dockerfile/context change).
@@ -45,14 +59,13 @@ turbo run dev --filter=web-tanstack
 **Prod** (no bind mounts):
 
 ```bash
-docker compose -f apps/web-tanstack/docker-compose.yml --profile prod up --build
+docker compose --profile prod up --build
 ```
 
-From **`apps/web-tanstack/`**:
+(from **`apps/web-tanstack/`**), or:
 
 ```bash
-docker compose up --build
-docker compose --profile prod up --build
+./docker-compose.sh --profile prod up --build
 ```
 
 ## Production build (host)
