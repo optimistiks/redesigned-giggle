@@ -14,7 +14,9 @@ pnpm --filter web-tanstack dev
 
 Build context is the **monorepo root** (see [`.dockerignore`](/.dockerignore)). Images follow [pnpm’s Docker guidance](https://pnpm.io/docker) (BuildKit store cache, `store-dir` `/pnpm/store`).
 
-**Dev** runs with the repo **bind-mounted** at `/repo` and named volumes for **`node_modules`** and the **pnpm store**. On each start it runs **`pnpm install --frozen-lockfile`** against the mounted lockfile, then **`pnpm --filter web-tanstack dev`** (no extra steps). The **development** image pre-creates **`/repo/node_modules`** and **`/pnpm/store`** and **`chown`s them to `node`** so **empty** named volumes can pick up the same ownership (same **`USER node`** as production).
+**Dev** image (`development` stage): **`pnpm install`** (not `--frozen-lockfile`) runs at **image build** time; **`CMD`** is only **`pnpm --filter web-tanstack dev`**. **Production** still uses **`pnpm install --frozen-lockfile`** in **`build-deps`**.
+
+The **development** image pre-chowns **`/repo/node_modules`** and **`/pnpm/store`** so **empty** named volumes match **`USER node`**. Repo is **bind-mounted** at **`/repo`**; **`node_modules`** and the pnpm store use **named volumes** so Linux binaries stay in-container.
 
 From the **repository root**:
 
@@ -22,13 +24,14 @@ From the **repository root**:
 docker compose -f apps/web-tanstack/docker-compose.yml up --build
 ```
 
-After **Dockerfile** or image changes, or when you want a clean image rebuild:
+After **`pnpm-lock.yaml`** or workspace **`package.json`** files change, rebuild the dev image so **`RUN pnpm install`** runs again:
 
 ```bash
-docker compose -f apps/web-tanstack/docker-compose.yml up --build --force-recreate
+docker compose -f apps/web-tanstack/docker-compose.yml build --no-cache web-tanstack-dev
+docker compose -f apps/web-tanstack/docker-compose.yml up
 ```
 
-If you only pulled **lockfile / package.json** changes, a normal **`up`** (or restart) is enough—the entrypoint **`pnpm install`** runs again automatically.
+(or `up --build` once Compose detects the Dockerfile/context change).
 
 With a **Dev Container** or **attached IDE**, open a terminal **in the container** (cwd `/repo`) and use **`pnpm`** as usual, for example:
 
