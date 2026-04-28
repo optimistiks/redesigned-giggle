@@ -73,62 +73,48 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 ## Project-specific guidelines
 
-### Cursor Cloud / stack
+### Monorepo layout
 
-This is a **Telegram Mini Apps** template built with **Next.js 16**, **TypeScript**, **pnpm**, and **Turborepo**. The repository is structured as a Turborepo monorepo with the Next.js app located in `apps/web/`. It uses **Neon Postgres** via **Drizzle ORM** with **`pg` + `attachDatabasePool` from `@vercel/functions`** (Vercel Fluid-friendly TCP pooling per [Neon’s Vercel guide](https://neon.com/docs/guides/vercel-connection-methods)) and **grammY** for the Telegram bot webhook.
+This repository is a **pnpm** + **Turborepo** monorepo (`pnpm-workspace.yaml`: `apps/*`). Workspace packages live under **`apps/`** (and **`packages/`** if added). **App-specific** build commands, stack details, and architecture boundaries for each app are in **nested `AGENTS.md`** files (see [agents.md — nested files](https://agents.md/)):
 
-#### Services
+| Path                                                         | Focus                                                                           |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| [`apps/web/AGENTS.md`](apps/web/AGENTS.md)                   | Next.js Telegram Mini App, Vercel env, FSD + Next `src/app/`, Vitest/E2E config |
+| [`apps/web-tanstack/AGENTS.md`](apps/web-tanstack/AGENTS.md) | TanStack Start sample, Docker Compose                                           |
 
-| Service               | Command                            | Port | Notes                                                                                                                                                                                                 |
-| --------------------- | ---------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Next.js Dev Server    | `pnpm run dev`                     | 3000 | Runs via Turborepo (`turbo run dev`); Telegram env is mocked in dev mode via `apps/web/src/mockEnv.ts`                                                                                                |
-| TanStack Start sample | `pnpm --filter web-tanstack dev`   | 3000 | `apps/web-tanstack/`; do not run alongside Next on the same port. Docker: root [`compose.yaml`](compose.yaml) — `docker compose --profile dev up --build` or `--profile prod`; optional [`compose.override.yaml`](compose.override.yaml.example); see `apps/web-tanstack/README.md` |
+Agents should read the **nearest `AGENTS.md`** to the files they edit, in addition to this root file.
 
 #### Build / Dev / Test
 
-- **Node.js 24** is required (`"engines": { "node": "24.x" }`). Installed as the nvm default by the update script — future agents get it automatically.
+- **Node.js 24** is required (`"engines": { "node": "24.x" }` in root `package.json`). Installed as the nvm default by the update script — future agents get it automatically.
 - **pnpm** is managed via **corepack** (reads `"packageManager": "pnpm@10.32.0"` from root `package.json`). No global pnpm install needed.
-- All scripts (`dev`, `build`, `start`, `lint`, `test`, `test:e2e`, `format`, `format:check`) are run from the workspace root and dispatched via Turborepo.
-- **Environment variables**: The update script runs `vercel env pull apps/web/.env.local` using `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID` secrets (no `vercel link` needed). It also copies to `.env.test` for Vitest `--mode test`. The `/api/bot` route throws at module load if `BOT_TOKEN` is unset.
-- `pnpm run dev` starts the dev server on port 3000. The Telegram SDK environment is automatically mocked in the browser so no Telegram client is needed for local development.
-- **Testing** (Vitest + Playwright): see **Testing** below.
-- **Lint**: `pnpm run lint` runs ESLint 10 with flat config (`apps/web/eslint.config.mjs`).
-- **Format**: `pnpm run format:check` / `pnpm run format` runs Prettier.
-- The Next.js app lives in `apps/web/`; workspace packages are discovered via `pnpm-workspace.yaml`.
+- **Root scripts** (`dev`, `build`, `start`, `lint`, `test`, `test:browser`, `test:e2e`, `format`, `format:check`) are run from the **workspace root** and dispatched via **Turborepo** (`turbo.json`). Individual packages opt in via their own `package.json` `scripts`.
+- **Format:** `pnpm run format` / `pnpm run format:check` — Prettier across packages that define `format` / `format:check`.
 
 #### Testing
 
-All automated tests for the app are configured under **`apps/web/`**. Conventions and commands are also summarized in **`.agents/skills/writing-tests.md`**.
+Automated tests are owned by **workspace packages**; configuration and file conventions differ per app. From the root:
 
-**Vitest** (`apps/web/vitest.config.ts`) uses **three projects** (single `vitest run --mode test`; env from `loadEnv` / `.env.test`):
+- **`pnpm run test`** — Turborepo runs each package’s `test` script (where defined).
+- **`pnpm run test:browser`** — browser/Vitest project runs as configured by the owning package.
+- Conventions, patterns, and timeouts: **`.agents/skills/writing-tests.md`**.
+- For **where** tests live, **Vitest** layout, and **aliases**, see the **`AGENTS.md`** in the package under test.
 
-| Project         | File pattern                                    | Runner                                                   | Purpose                                                                               |
-| --------------- | ----------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| **unit**        | `**/*.test.ts` (excludes integration & browser) | Node                                                     | Fast isolated tests (e.g. bot handlers, pure logic).                                  |
-| **integration** | `**/*.integration.test.ts`                      | Node                                                     | Broader wiring (e.g. DB / PGlite).                                                    |
-| **browser**     | `**/*.browser.test.ts`, `**/*.browser.test.tsx` | Playwright **Chromium** via `@vitest/browser-playwright` | Real DOM; use `vitest-browser-react` + `vitest/browser` locators. Headless in config. |
+#### E2E
 
-- **Root:** `pnpm run test` → all three Vitest projects.
-- **Browser only:** `pnpm run test:browser` → `--project browser`.
-- **Playwright browsers for Vitest browser mode:** Chromium (and system deps) must be installed before Vitest browser tests run — e.g. `pnpm --filter web exec playwright install chromium` or `playwright install --with-deps chromium`. **CI** installs **chromium** and **webkit** before `pnpm run test` so Vitest browser + later E2E both work.
-
-**E2E** (separate from Vitest):
-
-- **Tool:** Playwright, **`apps/web/playwright.config.ts`**.
-- **Specs:** `apps/web/e2e/**/*.spec.ts`.
-- **Project:** one **Mobile Safari** profile — `devices['iPhone 12']` (WebKit).
-- **Command:** `pnpm run test:e2e` — starts **`pnpm dev`** via `webServer`, loads `.env.local` / `.env.test` in config for secrets like `BOT_TOKEN`.
-- **Browsers:** WebKit for E2E; install e.g. `pnpm --filter web exec playwright install --with-deps webkit` (CI also installs chromium for Vitest as above).
+End-to-end tests are **separate from Vitest**. Root command **`pnpm run test:e2e`** runs package `test:e2e` scripts via Turborepo. **Tooling, spec paths, and browsers** are defined per package — see that package’s **`AGENTS.md`**.
 
 #### Architecture (FSD)
 
-The app uses **Feature-Sliced Design** under `apps/web/src/layers/` with `eslint-plugin-boundaries` enforcing import rules:
+Apps that adopt **Feature-Sliced Design** keep code under **`src/layers/`** with **`eslint-plugin-boundaries`** (or equivalent) enforcing imports:
 
-- **Layers** (bottom → top): `shared` → `features` → `pages` → `app` → `nextjs-app` (Next.js `src/app/`)
+- **Layers** (bottom → top): `shared` → `features` → `pages` → `app`
 - A layer may only import from itself or layers **below** it.
-- `features` and `pages` are sliced — cross-slice imports within the same layer are forbidden.
-- `shared` has no slices; `app` has no slices.
-- Tests (`__tests__/`, `*.test.ts`, `*.browser.test.ts`, `*.integration.test.ts`) are excluded from boundary checks.
+- **`features`** and **`pages`** are sliced — cross-slice imports within the same layer are forbidden.
+- **`shared`** has no slices; **`app`** has no slices.
+- Tests (`__tests__/`, `*.test.ts`, `*.browser.test.ts`, `*.integration.test.ts`) are typically excluded from boundary checks.
+
+The **framework entry layer** (e.g. Next.js `src/app/`) is documented in **`apps/web/AGENTS.md`**.
 
 #### Conventional commits
 
@@ -136,10 +122,10 @@ The app uses **Feature-Sliced Design** under `apps/web/src/layers/` with `eslint
 
 #### Changesets
 
-- This repo uses [**Changesets**](https://github.com/changesets/changesets) for release notes and semver bumps on **`web`** (`apps/web/`) and **`web-tanstack`** (`apps/web-tanstack/`).
-- **You MUST add a changeset** for any code change that affects `apps/web/` or `apps/web-tanstack/` (features, fixes, refactors). Add one by creating a markdown file under **`.changeset/`** with front matter (`"web": patch|minor|major` and/or `"web-tanstack": patch|minor|major`) and a one-line summary, or run `pnpm changeset` interactively.
+- This repo uses [**Changesets**](https://github.com/changesets/changesets) for release notes and semver bumps on publishable workspace packages (see **`.changeset/`** and each app’s `package.json` / changelog).
+- **You MUST add a changeset** for **any** substantive change to the repository that should ship in a release or affect published package versions—features, fixes, refactors, dependency or build changes, etc. Add a markdown file under **`.changeset/`** with the correct front matter for **every affected package**, or run **`pnpm changeset`** interactively.
 - **Accumulate** changesets on the branch; they remain until release.
-- **Do not** run **`pnpm changeset version`**, **`pnpm version-packages`**, or otherwise bump versions or rewrite **`apps/web/CHANGELOG.md`** unless the user **explicitly** asks for a version bump or release. Maintainers trigger that when ready.
+- **Do not** run **`pnpm changeset version`**, **`pnpm version-packages`**, or otherwise bump versions or rewrite package **`CHANGELOG.md`** files unless the user **explicitly** asks for a version bump or release. Maintainers trigger that when ready.
 
 #### Before completing any task
 
@@ -147,13 +133,13 @@ After implementation is done, **you MUST run these checks and fix any failures b
 
 ```
 pnpm run format          # auto-fix formatting
-pnpm run lint            # ESLint
+pnpm run lint            # ESLint (packages that define lint)
 pnpm run build           # production build
-pnpm run test            # Vitest (unit + integration + browser)
-pnpm run test:e2e        # Playwright E2E
+pnpm run test            # Vitest (per package wiring)
+pnpm run test:e2e        # Playwright E2E (per package wiring)
 ```
 
-Also ensure a **changeset** is included (see above) for any code change to `apps/web/`.
+Also ensure a **changeset** is included when required (see **Changesets** above).
 
 ## Skills
 
@@ -168,7 +154,7 @@ The table below lists **every** installed skill under **`.agents/skills/`** (eac
 | `.agents/skills/grill-me/SKILL.md`                            | Stress-testing a plan or design — interview the user one question at a time until shared understanding; use when the user asks to be grilled or to harden a plan |
 | `.agents/skills/design-an-interface/SKILL.md`                 | Exploring multiple radically different API or module interface designs (“design it twice”)                                                                       |
 | `.agents/skills/docker-expert/SKILL.md`                       | Docker: optimization, security hardening, multi-stage builds, orchestration patterns, production deployment                                                      |
-| `.agents/skills/multi-stage-dockerfile/SKILL.md`              | Efficient multi-stage Dockerfiles — smaller images, layer caching, security, language/framework patterns                                                        |
+| `.agents/skills/multi-stage-dockerfile/SKILL.md`              | Efficient multi-stage Dockerfiles — smaller images, layer caching, security, language/framework patterns                                                         |
 | `.agents/skills/improve-codebase-architecture/SKILL.md`       | Finding architectural improvements and deeper, more testable modules                                                                                             |
 | `.agents/skills/neon-drizzle/SKILL.md`                        | Setting up or modifying Drizzle ORM with Neon database                                                                                                           |
 | `.agents/skills/neon-postgres/SKILL.md`                       | Neon Serverless Postgres guidance, connection methods, CLI, APIs                                                                                                 |

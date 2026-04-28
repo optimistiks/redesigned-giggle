@@ -4,13 +4,13 @@ Use this skill whenever writing or modifying automated tests in this repository.
 
 ## Test runner
 
-Vitest with **projects** in `apps/web/vitest.config.ts`:
+Vitest with **projects** is configured in **`apps/web/`** — see **[`apps/web/AGENTS.md`](../../apps/web/AGENTS.md)** for layout, projects table, and aliases. Summary:
 
-| Project       | Files                         | Environment |
-| ------------- | ----------------------------- | ------------- |
-| `unit`        | `**/*.test.ts` (not integration / browser) | Node |
-| `integration` | `**/*.integration.test.ts`   | Node |
-| `browser`     | `**/*.browser.test.ts(x)`     | Playwright Chromium (Vitest browser mode) |
+| Project       | Files                                      | Environment                               |
+| ------------- | ------------------------------------------ | ----------------------------------------- |
+| `unit`        | `**/*.test.ts` (not integration / browser) | Node                                      |
+| `integration` | `**/*.integration.test.ts`                 | Node                                      |
+| `browser`     | `**/*.browser.test.ts(x)`                  | Playwright Chromium (Vitest browser mode) |
 
 Run all from the workspace root:
 
