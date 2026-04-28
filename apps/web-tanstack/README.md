@@ -16,14 +16,12 @@ Compose lives at the **repository root**: **[`compose.yaml`](/compose.yaml)** (b
 
 **Dev** image (`development` stage): **`pnpm install`** (not `--frozen-lockfile`) runs at **image build** time; **`turbo`** is installed **globally** in the image. **`CMD`** is **`turbo run dev --filter=web-tanstack`**. **Production** build runs **`turbo run build --filter=web-tanstack`** with **`pnpm install --frozen-lockfile`** in **`build-deps`**.
 
-**UID/GID** for the **`node`** user come from **`build.args`** (defaults **`1000` / `1000`** in **`compose.yaml`**). To override locally, add gitignored **`compose.override.yaml`** at the repo root. Copy **[`compose.override.yaml.example`](/compose.override.yaml.example)** and edit. Compose [merges](https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/) **`compose.yaml`** with **`compose.override.yaml`** when both exist beside each other.
+**UID/GID** for the **`node`** user default to **`1000` / `1000`** in the **[Dockerfile](./Dockerfile)** (`ARG UID=1000` / `ARG GID=1000`). To override (e.g. bind-mount permissions on Linux/WSL), add gitignored **`compose.override.yaml`** at the repo root with **`build.args`**. Copy **[`compose.override.yaml.example`](/compose.override.yaml.example)** and edit. Compose [merges](https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/) **`compose.yaml`** with **`compose.override.yaml`** when both exist beside each other.
 
 From the **repository root**:
 
 ```bash
 docker compose up --build
-# or:
-pnpm docker:up
 ```
 
 After **`pnpm-lock.yaml`** or workspace **`package.json`** files change, rebuild the dev image so **`RUN pnpm install`** runs again:
