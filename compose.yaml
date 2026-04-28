@@ -1,7 +1,9 @@
-# Project-wide Docker Compose. Default: dev (`web-tanstack-dev`). Production: --profile prod
+# Project-wide Docker Compose. Always pass a profile — there is no default stack:
+#   docker compose --profile dev up --build
+#   docker compose --profile prod up --build
 #
-# Optional local overrides: gitignored `compose.override.yaml` beside this file (copy
-# `compose.override.yaml.example`). Compose merges automatically when both exist.
+# Optional local overrides: gitignored `compose.override.yaml` (copy
+# `compose.override.yaml.example`). Merged when present.
 # https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/
 #
 # UID/GID for the image `node` user default to 1000 in `apps/web-tanstack/Dockerfile`
@@ -11,6 +13,7 @@ name: redesigned-giggle
 
 services:
   web-tanstack-dev:
+    profiles: [dev]
     build:
       context: .
       dockerfile: apps/web-tanstack/Dockerfile
@@ -25,8 +28,6 @@ services:
     environment:
       NODE_ENV: development
 
-  # Prod: run only this service or you will also start dev (both bind :3000):
-  #   docker compose --profile prod up --build web-tanstack-prod
   web-tanstack-prod:
     profiles: [prod]
     build:

@@ -3,7 +3,8 @@
 #
 #   cp compose.override.yaml.example compose.override.yaml
 #
-# From the repository root: `docker compose up --build` merges this file automatically.
+# From the repository root: `docker compose --profile dev up --build` (or `prod`) merges
+# this file automatically when it sits beside `compose.yaml`.
 
 services:
   web-tanstack-dev:

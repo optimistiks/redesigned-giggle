@@ -18,23 +18,18 @@ Compose lives at the **repository root**: **[`compose.yaml`](/compose.yaml)** (b
 
 **UID/GID** for the **`node`** user default to **`1000` / `1000`** in the **[Dockerfile](./Dockerfile)** (`ARG UID=1000` / `ARG GID=1000`). To override (e.g. bind-mount permissions on Linux/WSL), add gitignored **`compose.override.yaml`** at the repo root with **`build.args`**. Copy **[`compose.override.yaml.example`](/compose.override.yaml.example)** and edit. Compose [merges](https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/) **`compose.yaml`** with **`compose.override.yaml`** when both exist beside each other.
 
-From the **repository root**:
+From the **repository root**, always pass **`--profile dev`** or **`--profile prod`** (every service is behind a profile; plain `up` does nothing useful):
 
 ```bash
-docker compose up --build
+docker compose --profile dev up --build
+docker compose --profile prod up --build
 ```
 
 After **`pnpm-lock.yaml`** or workspace **`package.json`** files change, rebuild the dev image so **`RUN pnpm install`** runs again:
 
 ```bash
-docker compose build --no-cache web-tanstack-dev
-docker compose up
-```
-
-**Prod** (no bind mounts). Pass the **service name** so only prod runs (the `prod` profile also matches dev, and both publish port **3000**):
-
-```bash
-docker compose --profile prod up --build web-tanstack-prod
+docker compose --profile dev build --no-cache web-tanstack-dev
+docker compose --profile dev up
 ```
 
 With a **Dev Container** or **attached IDE**, open a terminal **in the container** (cwd **`/repo`**) and use **`pnpm`** / **Turbo** like on the host, for example:
