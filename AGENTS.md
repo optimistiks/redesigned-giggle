@@ -82,7 +82,7 @@ This is a **Telegram Mini Apps** template built with **Next.js 16**, **TypeScrip
 | Service               | Command                            | Port | Notes                                                                                                                                                                                                 |
 | --------------------- | ---------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Next.js Dev Server    | `pnpm run dev`                     | 3000 | Runs via Turborepo (`turbo run dev`); Telegram env is mocked in dev mode via `apps/web/src/mockEnv.ts`                                                                                                |
-| TanStack Start sample | `pnpm --filter web-tanstack dev`   | 3000 | `apps/web-tanstack/`; do not run alongside Next on the same port. Docker: `pnpm --filter web-tanstack docker:up` (cwd `apps/web-tanstack/`, merges optional `compose.override.yaml`) or `docker compose -f apps/web-tanstack/compose.yaml up --build` from repo root; prod: `--profile prod`; see `apps/web-tanstack/README.md` |
+| TanStack Start sample | `pnpm --filter web-tanstack dev`   | 3000 | `apps/web-tanstack/`; do not run alongside Next on the same port. Docker: root [`compose.yaml`](compose.yaml) — `pnpm docker:up` or `docker compose up --build` from repo root (optional gitignored `compose.override.yaml`); prod: `--profile prod`; see `apps/web-tanstack/README.md` |
 
 #### Build / Dev / Test
 

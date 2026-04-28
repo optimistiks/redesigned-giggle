@@ -10,33 +10,20 @@ From the repository root:
 pnpm --filter web-tanstack dev
 ```
 
-## Docker Compose (default = dev)
+## Docker Compose
 
-Build context is the **monorepo root** (see [`.dockerignore`](/.dockerignore)). Images follow [pnpm’s Docker guidance](https://pnpm.io/docker) (BuildKit store cache, `store-dir` `/pnpm/store`). The Dockerfile only copies **`web-tanstack`** workspace manifests into the image for **`pnpm install`**; **`apps/web`** (Next.js) is **not** part of the image layers (it still appears under **`/repo`** in dev via the bind mount if present on disk).
+Compose lives at the **repository root**: **[`compose.yaml`](/compose.yaml)** (build context **`.`**). Images follow [pnpm’s Docker guidance](https://pnpm.io/docker) (BuildKit store cache, `store-dir` `/pnpm/store`). The Dockerfile only copies **`web-tanstack`** workspace manifests into the image for **`pnpm install`**; **`apps/web`** (Next.js) is **not** part of the image layers (it still appears under **`/repo`** in dev via the bind mount if present on disk).
 
-**Dev** image (`development` stage): **`pnpm install`** (not `--frozen-lockfile`) runs at **image build** time; **`turbo`** is installed **globally** in the image (pinned to the repo’s major line). **`CMD`** is **`turbo run dev --filter=web-tanstack`**. **`turbo.json`** is copied with the workspace manifests. **Production** build runs **`turbo run build --filter=web-tanstack`** and still uses **`pnpm install --frozen-lockfile`** in **`build-deps`**.
+**Dev** image (`development` stage): **`pnpm install`** (not `--frozen-lockfile`) runs at **image build** time; **`turbo`** is installed **globally** in the image. **`CMD`** is **`turbo run dev --filter=web-tanstack`**. **Production** build runs **`turbo run build --filter=web-tanstack`** with **`pnpm install --frozen-lockfile`** in **`build-deps`**.
 
-**UID/GID** for the **`node`** user in the image come from **`build.args`** (defaults **`1000` / `1000`** in committed **[`compose.yaml`](./compose.yaml)**). To override (e.g. match your Linux/WSL user for bind-mount permissions), add a gitignored **`compose.override.yaml`** next to **`compose.yaml`**. Copy **[`compose.override.yaml.example`](./compose.override.yaml.example)** and edit. Compose [merges](https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/) **`compose.yaml`** with **`compose.override.yaml`** when both exist in the same directory.
+**UID/GID** for the **`node`** user come from **`build.args`** (defaults **`1000` / `1000`** in **`compose.yaml`**). To override locally, add gitignored **`compose.override.yaml`** at the repo root. Copy **[`compose.override.yaml.example`](/compose.override.yaml.example)** and edit. Compose [merges](https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/) **`compose.yaml`** with **`compose.override.yaml`** when both exist beside each other.
 
-Repo is **bind-mounted** at **`/repo`**; **`node_modules`** and the pnpm store use **named volumes** so Linux binaries stay in-container.
-
-From **`apps/web-tanstack/`** (auto-merges **`compose.override.yaml`** if present):
+From the **repository root**:
 
 ```bash
 docker compose up --build
 # or:
 pnpm docker:up
-```
-
-From the **repository root**, Compose does not discover **`apps/web-tanstack/compose.yaml`** automatically; pass **`-f`** explicitly. If you use an override file, pass it as a second **`-f`** (Compose errors if the file is missing, so only add it when it exists):
-
-```bash
-docker compose -f apps/web-tanstack/compose.yaml up --build
-
-docker compose \
-  -f apps/web-tanstack/compose.yaml \
-  -f apps/web-tanstack/compose.override.yaml \
-  up --build
 ```
 
 After **`pnpm-lock.yaml`** or workspace **`package.json`** files change, rebuild the dev image so **`RUN pnpm install`** runs again:
@@ -46,7 +33,11 @@ docker compose build --no-cache web-tanstack-dev
 docker compose up
 ```
 
-(or `up --build` once Compose detects the Dockerfile/context change).
+**Prod** (no bind mounts):
+
+```bash
+docker compose --profile prod up --build
+```
 
 With a **Dev Container** or **attached IDE**, open a terminal **in the container** (cwd **`/repo`**) and use **`pnpm`** / **Turbo** like on the host, for example:
 
@@ -54,14 +45,6 @@ With a **Dev Container** or **attached IDE**, open a terminal **in the container
 pnpm add -D some-pkg --filter web-tanstack
 turbo run dev --filter=web-tanstack
 ```
-
-**Prod** (no bind mounts):
-
-```bash
-docker compose --profile prod up --build
-```
-
-(from **`apps/web-tanstack/`**), or from repo root with **`-f apps/web-tanstack/compose.yaml`** as above.
 
 ## Production build (host)
 

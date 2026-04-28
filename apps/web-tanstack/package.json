@@ -8,7 +8,6 @@
   },
   "scripts": {
     "dev": "vite dev --host 0.0.0.0 --port 3000",
-    "docker:up": "docker compose up --build",
     "build": "vite build",
     "preview": "vite preview",
     "format": "prettier --write . --ignore-path ../../.prettierignore",

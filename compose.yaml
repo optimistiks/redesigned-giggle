@@ -1,21 +1,20 @@
-# Default: dev stack (`web-tanstack-dev`). Production: --profile prod
-# Build context is the monorepo root.
+# Project-wide Docker Compose. Default: dev (`web-tanstack-dev`). Production: --profile prod
 #
-# Optional local overrides: add gitignored `compose.override.yaml` beside this file.
-# From this directory, Compose merges it automatically with `compose.yaml`.
-# See https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/
+# Optional local overrides: gitignored `compose.override.yaml` beside this file (copy
+# `compose.override.yaml.example`). Compose merges automatically when both exist.
+# https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/
 
 services:
   web-tanstack-dev:
     build:
-      context: ../..
+      context: .
       dockerfile: apps/web-tanstack/Dockerfile
       target: development
       args:
         UID: '1000'
         GID: '1000'
     volumes:
-      - ../../:/repo
+      - .:/repo
       - web_tanstack_node_modules:/repo/node_modules
       - web_tanstack_pnpm_store:/pnpm/store
     working_dir: /repo
@@ -27,7 +26,7 @@ services:
   web-tanstack-prod:
     profiles: [prod]
     build:
-      context: ../..
+      context: .
       dockerfile: apps/web-tanstack/Dockerfile
       target: production
       args:

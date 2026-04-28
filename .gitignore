@@ -35,6 +35,9 @@ yarn-error.log*
 .env*.local
 .env.test
 
+# Docker Compose local overrides
+compose.override.yaml
+
 # vercel
 .vercel
 

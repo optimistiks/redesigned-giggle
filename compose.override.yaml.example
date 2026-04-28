@@ -3,9 +3,7 @@
 #
 #   cp compose.override.yaml.example compose.override.yaml
 #
-# From `apps/web-tanstack/`, `docker compose up` merges this file automatically.
-# From the monorepo root, pass both files explicitly:
-#   docker compose -f apps/web-tanstack/compose.yaml -f apps/web-tanstack/compose.override.yaml up --build
+# From the repository root: `docker compose up --build` merges this file automatically.
 
 services:
   web-tanstack-dev:
