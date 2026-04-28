@@ -7,7 +7,7 @@
 # UID/GID for the image `node` user default to 1000 in `apps/web-tanstack/Dockerfile`
 # (`ARG UID=1000` / `ARG GID=1000`). Override via `compose.override.yaml` if needed.
 
-name: nextjs-template
+name: redesigned-giggle
 
 services:
   web-tanstack-dev:
