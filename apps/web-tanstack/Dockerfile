@@ -11,7 +11,7 @@ RUN corepack enable \
 # Production-oriented install (reproducible) — used by build → production.
 FROM base AS build-deps
 WORKDIR /repo
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
 COPY apps/web/package.json apps/web/
 COPY apps/web-tanstack/package.json apps/web-tanstack/
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
@@ -21,7 +21,7 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
 # prod stays locked while dev can update lockfile inside the container when needed.
 FROM base AS development
 WORKDIR /repo
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
 COPY apps/web/package.json apps/web/
 COPY apps/web-tanstack/package.json apps/web-tanstack/
 ENV NODE_ENV=development
@@ -32,13 +32,13 @@ RUN mkdir -p /repo/node_modules /pnpm/store \
   && chown -R node:node /repo /pnpm/store
 USER node
 EXPOSE 3000
-CMD ["pnpm", "--filter", "web-tanstack", "dev"]
+CMD ["pnpm", "exec", "turbo", "run", "dev", "--filter=web-tanstack"]
 
 # Production build artifact (.output via Nitro).
 FROM build-deps AS build
 COPY apps/web-tanstack apps/web-tanstack
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
-  pnpm --filter web-tanstack run build
+  pnpm exec turbo run build --filter=web-tanstack
 
 FROM base AS production
 WORKDIR /app
