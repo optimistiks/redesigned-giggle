@@ -1,5 +1,8 @@
 # Monorepo-aware image. Build context must be the repository root.
 # See https://pnpm.io/docker (BuildKit cache mount + store-dir).
+#
+# Only `web-tanstack` is part of the install graph; `apps/web` (Next.js) is not
+# copied into the image (bind mount at /repo still includes it on the host).
 
 FROM node:24-bookworm-slim AS base
 ENV PNPM_HOME="/pnpm"
@@ -13,7 +16,6 @@ RUN corepack enable \
 FROM base AS build-deps
 WORKDIR /repo
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
-COPY apps/web/package.json apps/web/
 COPY apps/web-tanstack/package.json apps/web-tanstack/
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
   pnpm install --frozen-lockfile
@@ -23,7 +25,6 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
 FROM base AS development
 WORKDIR /repo
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
-COPY apps/web/package.json apps/web/
 COPY apps/web-tanstack/package.json apps/web-tanstack/
 ENV NODE_ENV=development
 ENV CI=true
