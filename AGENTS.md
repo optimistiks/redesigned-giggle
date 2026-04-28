@@ -123,7 +123,7 @@ The **framework entry layer** (e.g. Next.js `src/app/`) is documented in **`apps
 #### Changesets
 
 - This repo uses [**Changesets**](https://github.com/changesets/changesets) for release notes and semver bumps on publishable workspace packages (see **`.changeset/`** and each app’s `package.json` / changelog).
-- **You MUST add a changeset** for **any** substantive change to the repository that should ship in a release or affect published package versions—features, fixes, refactors, dependency or build changes, etc. Add a markdown file under **`.changeset/`** with the correct front matter for **every affected package**, or run **`pnpm changeset`** interactively.
+- **You MUST add a changeset** for **any** change to the repository that you intend to merge—features, fixes, refactors, docs, config, dependencies, agent instructions, etc. Add a markdown file under **`.changeset/`** with the correct front matter for **every affected package** in the workspace, or run **`pnpm changeset`** interactively.
 - **Accumulate** changesets on the branch; they remain until release.
 - **Do not** run **`pnpm changeset version`**, **`pnpm version-packages`**, or otherwise bump versions or rewrite package **`CHANGELOG.md`** files unless the user **explicitly** asks for a version bump or release. Maintainers trigger that when ready.
 
