@@ -31,10 +31,10 @@ docker compose build --no-cache web-tanstack-dev
 docker compose up
 ```
 
-**Prod** (no bind mounts):
+**Prod** (no bind mounts). Pass the **service name** so only prod runs (the `prod` profile also matches dev, and both publish port **3000**):
 
 ```bash
-docker compose --profile prod up --build
+docker compose --profile prod up --build web-tanstack-prod
 ```
 
 With a **Dev Container** or **attached IDE**, open a terminal **in the container** (cwd **`/repo`**) and use **`pnpm`** / **Turbo** like on the host, for example:

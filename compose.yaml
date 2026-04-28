@@ -25,6 +25,8 @@ services:
     environment:
       NODE_ENV: development
 
+  # Prod: run only this service or you will also start dev (both bind :3000):
+  #   docker compose --profile prod up --build web-tanstack-prod
   web-tanstack-prod:
     profiles: [prod]
     build:
