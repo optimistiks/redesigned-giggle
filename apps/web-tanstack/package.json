@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite dev --host 0.0.0.0 --port 3000",
-    "docker:up": "sh -c 'if [ -f .env.local ]; then exec docker compose --env-file .env --env-file .env.local up --build; else exec docker compose up --build; fi'",
+    "docker:up": "docker compose up --build",
     "build": "vite build",
     "preview": "vite preview",
     "format": "prettier --write . --ignore-path ../../.prettierignore",

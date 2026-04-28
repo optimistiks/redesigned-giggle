@@ -16,35 +16,27 @@ Build context is the **monorepo root** (see [`.dockerignore`](/.dockerignore)). 
 
 **Dev** image (`development` stage): **`pnpm install`** (not `--frozen-lockfile`) runs at **image build** time; **`turbo`** is installed **globally** in the image (pinned to the repo’s major line). **`CMD`** is **`turbo run dev --filter=web-tanstack`**. **`turbo.json`** is copied with the workspace manifests. **Production** build runs **`turbo run build --filter=web-tanstack`** and still uses **`pnpm install --frozen-lockfile`** in **`build-deps`**.
 
-**UID/GID** for the **`node`** user are **build args** from [Nick Janetakis’s pattern](https://nickjanetakis.com/blog/running-docker-containers-as-a-non-root-user-with-a-custom-uid-and-gid). Values come from **Compose interpolation** only: the **shell**, an **`.env` file next to this compose file** (when that directory is the [project working directory](https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/)), or **`--env-file`**. The service-level **`env_file`** key injects the **container** environment; it does **not** define variables for **`${UID}` / `${GID}`** in the YAML (see [variable interpolation](https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/)).
-
-Committed **[`.env`](./.env)** sets **`UID=1000`** and **`GID=1000`**. Compose only auto-loads **`.env` from your current working directory ([PWD](https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/))**, not from the folder that holds **`docker-compose.yml`**. So from **`apps/web-tanstack/`**, **`docker compose up`** already reads **`./.env`** for **`${UID}` / `${GID}`**; you do **not** pass **`--env-file .env`** there.
-
-Optional gitignored **`.env.local`**: use **two `--env-file` flags** (later wins), per the [interpolation docs](https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/#substitute-with---env-file). **`pnpm docker:up`** does that when **`.env.local`** exists. If you pass **only one** **`--env-file`**, it **replaces** the default **`.env`** load for interpolation — so a single **`--env-file .env.local`** is enough when you only need overrides and **`${UID:-1000}`** / **`${GID:-1000}`** is fine as the base.
-
-From the **repository root** there is usually **no** **`.env`**, so **`UID`/`GID` are unset** and the compose defaults **`1000`** apply. You only need **`--env-file`** when you want values from **`apps/web-tanstack/.env`** (e.g. you changed the committed defaults) or from **`.env.local`**:
-
-```bash
-# Overrides only (still 1000:1000 from ${:-} if .env.local omits a key):
-docker compose -f apps/web-tanstack/docker-compose.yml \
-  --env-file apps/web-tanstack/.env.local \
-  up --build
-
-# Committed .env + local overrides:
-docker compose -f apps/web-tanstack/docker-compose.yml \
-  --env-file apps/web-tanstack/.env \
-  --env-file apps/web-tanstack/.env.local \
-  up --build
-```
+**UID/GID** for the **`node`** user in the image come from **`build.args`** (defaults **`1000` / `1000`** in committed **[`compose.yaml`](./compose.yaml)**). To override (e.g. match your Linux/WSL user for bind-mount permissions), add a gitignored **`compose.override.yaml`** next to **`compose.yaml`**. Copy **[`compose.override.yaml.example`](./compose.override.yaml.example)** and edit. Compose [merges](https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/) **`compose.yaml`** with **`compose.override.yaml`** when both exist in the same directory.
 
 Repo is **bind-mounted** at **`/repo`**; **`node_modules`** and the pnpm store use **named volumes** so Linux binaries stay in-container.
 
-From **`apps/web-tanstack/`**:
+From **`apps/web-tanstack/`** (auto-merges **`compose.override.yaml`** if present):
 
 ```bash
 docker compose up --build
-# or (loads .env then .env.local when present):
+# or:
 pnpm docker:up
+```
+
+From the **repository root**, Compose does not discover **`apps/web-tanstack/compose.yaml`** automatically; pass **`-f`** explicitly. If you use an override file, pass it as a second **`-f`** (Compose errors if the file is missing, so only add it when it exists):
+
+```bash
+docker compose -f apps/web-tanstack/compose.yaml up --build
+
+docker compose \
+  -f apps/web-tanstack/compose.yaml \
+  -f apps/web-tanstack/compose.override.yaml \
+  up --build
 ```
 
 After **`pnpm-lock.yaml`** or workspace **`package.json`** files change, rebuild the dev image so **`RUN pnpm install`** runs again:
@@ -69,7 +61,7 @@ turbo run dev --filter=web-tanstack
 docker compose --profile prod up --build
 ```
 
-(from **`apps/web-tanstack/`**), or from repo root with **`--env-file apps/web-tanstack/.env`** as above.
+(from **`apps/web-tanstack/`**), or from repo root with **`-f apps/web-tanstack/compose.yaml`** as above.
 
 ## Production build (host)
 

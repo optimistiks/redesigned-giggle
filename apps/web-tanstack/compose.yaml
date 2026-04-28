@@ -1,12 +1,9 @@
 # Default: dev stack (`web-tanstack-dev`). Production: --profile prod
+# Build context is the monorepo root.
 #
-# Interpolation for ${UID} / ${GID} uses Compose CLI env sources only (shell, `.env` in
-# PWD, or `--env-file`), not the service `env_file` key — see
-# https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/
-#
-# From `apps/web-tanstack/`: `docker compose up --build` loads `.env` beside this file.
-# Optional override: `docker compose --env-file .env --env-file .env.local up --build`
-# From repo root: pass `--env-file apps/web-tanstack/.env` (and `.env.local` if present).
+# Optional local overrides: add gitignored `compose.override.yaml` beside this file.
+# From this directory, Compose merges it automatically with `compose.yaml`.
+# See https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/
 
 services:
   web-tanstack-dev:
@@ -15,8 +12,8 @@ services:
       dockerfile: apps/web-tanstack/Dockerfile
       target: development
       args:
-        UID: ${UID:-1000}
-        GID: ${GID:-1000}
+        UID: '1000'
+        GID: '1000'
     volumes:
       - ../../:/repo
       - web_tanstack_node_modules:/repo/node_modules
@@ -34,8 +31,8 @@ services:
       dockerfile: apps/web-tanstack/Dockerfile
       target: production
       args:
-        UID: ${UID:-1000}
-        GID: ${GID:-1000}
+        UID: '1000'
+        GID: '1000'
     ports:
       - '3000:3000'
     environment:

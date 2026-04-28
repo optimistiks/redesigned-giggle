@@ -3,6 +3,7 @@ node_modules
 dist
 dist-ssr
 *.local
+compose.override.yaml
 .nitro
 .tanstack
 .wrangler
