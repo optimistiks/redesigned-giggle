@@ -6,7 +6,8 @@ ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 RUN corepack enable \
   && corepack prepare pnpm@10.32.0 --activate \
-  && pnpm config set store-dir /pnpm/store
+  && pnpm config set store-dir /pnpm/store \
+  && npm install -g turbo@2.8.20
 
 # Production-oriented install (reproducible) — used by build → production.
 FROM base AS build-deps
@@ -32,13 +33,13 @@ RUN mkdir -p /repo/node_modules /pnpm/store \
   && chown -R node:node /repo /pnpm/store
 USER node
 EXPOSE 3000
-CMD ["pnpm", "exec", "turbo", "run", "dev", "--filter=web-tanstack"]
+CMD ["turbo", "run", "dev", "--filter=web-tanstack"]
 
 # Production build artifact (.output via Nitro).
 FROM build-deps AS build
 COPY apps/web-tanstack apps/web-tanstack
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
-  pnpm exec turbo run build --filter=web-tanstack
+  turbo run build --filter=web-tanstack
 
 FROM base AS production
 WORKDIR /app
