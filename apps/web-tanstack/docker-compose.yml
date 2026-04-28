@@ -1,10 +1,37 @@
+# Requires: docker compose --profile dev|prod up (no default profile).
+# From repo root: docker compose -f apps/web-tanstack/docker-compose.yml --profile dev up --build
+# From this directory: docker compose --profile dev up --build
+
 services:
-  web-tanstack:
+  web-tanstack-dev:
+    profiles: [dev]
     build:
       context: ../..
       dockerfile: apps/web-tanstack/Dockerfile
+      target: development
+    volumes:
+      - ../../:/repo
+      - web_tanstack_node_modules:/repo/node_modules
+      - web_tanstack_pnpm_store:/pnpm/store
+    working_dir: /repo
+    ports:
+      - '3000:3000'
+    environment:
+      NODE_ENV: development
+      CI: 'true'
+
+  web-tanstack-prod:
+    profiles: [prod]
+    build:
+      context: ../..
+      dockerfile: apps/web-tanstack/Dockerfile
+      target: production
     ports:
       - '3000:3000'
     environment:
       NODE_ENV: production
       PORT: '3000'
+
+volumes:
+  web_tanstack_node_modules:
+  web_tanstack_pnpm_store:
