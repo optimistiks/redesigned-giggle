@@ -93,12 +93,21 @@ Agents should read the **nearest `AGENTS.md`** to the files they edit, in additi
 
 #### Testing
 
-Automated tests are owned by **workspace packages**; configuration and file conventions differ per app. From the root:
+Automated tests are owned by **workspace packages**. From the root, **`pnpm run test`** and **`pnpm run test:browser`** dispatch via Turborepo to packages that define those scripts.
 
-- **`pnpm run test`** — Turborepo runs each package’s `test` script (where defined).
-- **`pnpm run test:browser`** — browser/Vitest project runs as configured by the owning package.
-- Conventions, patterns, and timeouts: **`.agents/skills/writing-tests.md`**.
-- For **where** tests live, **Vitest** layout, and **aliases**, see the **`AGENTS.md`** in the package under test.
+**Vitest — three projects (repository-wide convention):** Any app that uses Vitest should split tests this way unless there is a deliberate exception:
+
+| Project         | File pattern                                    | Runner                                                   | Purpose                                                                               |
+| --------------- | ----------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| **unit**        | `**/*.test.ts` (excludes integration & browser) | Node                                                     | Fast isolated tests (handlers, pure logic, mocks).                                    |
+| **integration** | `**/*.integration.test.ts`                      | Node                                                     | Broader wiring (e.g. DB, PGlite, multi-module).                                       |
+| **browser**     | `**/*.browser.test.ts`, `**/*.browser.test.tsx` | Playwright **Chromium** via `@vitest/browser-playwright` | Real DOM; use `vitest-browser-react` + `vitest/browser` locators. Headless in config. |
+
+Typically a single **`vitest run --mode test`** (or equivalent) runs all three projects; env often comes from **`loadEnv`** / **`.env.test`** in the owning package.
+
+- **Patterns, timeouts, and habits:** **`.agents/skills/writing-tests.md`**.
+- **Concrete `vitest.config.ts`, paths, and test aliases** per package: that package’s **`AGENTS.md`** (today: **`apps/web`** implements this layout).
+- **Playwright for Vitest browser mode:** install Chromium (and system deps) before browser tests — e.g. `pnpm --filter <pkg> exec playwright install chromium` or `playwright install --with-deps chromium`. **CI** should install **chromium** (and **webkit** if E2E uses it) before **`pnpm run test`**.
 
 #### E2E
 

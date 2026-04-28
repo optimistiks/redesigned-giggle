@@ -33,19 +33,11 @@ Feature-Sliced Design lives under **`src/layers/`** with **`eslint-plugin-bounda
 
 ## Testing (Vitest)
 
-All **Vitest** configuration for this repo’s unit / integration / browser projects is in **`vitest.config.ts`** here. Conventions: **`.agents/skills/writing-tests.md`**.
+This package implements the **three Vitest projects** (unit / integration / browser) described in the **root [`AGENTS.md`](../../AGENTS.md)**. Config: **`vitest.config.ts`** here. Single command: **`vitest run --mode test`**; env from **`loadEnv`** / **`.env.test`**. Conventions and timeouts: **`.agents/skills/writing-tests.md`**.
 
-**Vitest** uses **three projects** (single `vitest run --mode test`; env from `loadEnv` / `.env.test`):
+**This package only:** Vitest aliases **`@/layers/shared/db/client`** to **`src/__tests__/mocks/db-client.ts`** in tests (see **`vitest.config.ts`**).
 
-| Project         | File pattern                                    | Runner                                                   | Purpose                                                                               |
-| --------------- | ----------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| **unit**        | `**/*.test.ts` (excludes integration & browser) | Node                                                     | Fast isolated tests (e.g. bot handlers, pure logic).                                  |
-| **integration** | `**/*.integration.test.ts`                      | Node                                                     | Broader wiring (e.g. DB / PGlite).                                                    |
-| **browser**     | `**/*.browser.test.ts`, `**/*.browser.test.tsx` | Playwright **Chromium** via `@vitest/browser-playwright` | Real DOM; use `vitest-browser-react` + `vitest/browser` locators. Headless in config. |
-
-- **Browser / Playwright install:** Chromium (and system deps) for Vitest browser mode — e.g. `pnpm --filter web exec playwright install chromium` or `playwright install --with-deps chromium`. **CI** installs **chromium** and **webkit** before `pnpm run test` so Vitest browser + E2E both work.
-
-Vitest aliases **`@/layers/shared/db/client`** to **`src/__tests__/mocks/db-client.ts`** in tests (see `vitest.config.ts`).
+**Browser / Playwright (this package):** `pnpm --filter web exec playwright install chromium` or `playwright install --with-deps chromium`. E2E WebKit: `pnpm --filter web exec playwright install --with-deps webkit`.
 
 ## E2E (Playwright)
 

@@ -4,7 +4,7 @@ Use this skill whenever writing or modifying automated tests in this repository.
 
 ## Test runner
 
-Vitest with **projects** is configured in **`apps/web/`** — see **[`apps/web/AGENTS.md`](../../apps/web/AGENTS.md)** for layout, projects table, and aliases. Summary:
+The **three-project** split (unit / integration / browser) is the **repository-wide** convention — see **root [`AGENTS.md`](../../AGENTS.md)** (Testing). **`apps/web`** implements it in **`vitest.config.ts`**; see **[`apps/web/AGENTS.md`](../../apps/web/AGENTS.md)** for aliases. Summary:
 
 | Project       | Files                                      | Environment                               |
 | ------------- | ------------------------------------------ | ----------------------------------------- |
