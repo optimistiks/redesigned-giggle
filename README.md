@@ -24,7 +24,7 @@ pnpm install
 
 ## Docker (TanStack Start sample)
 
-The repo includes a root [`compose.yaml`](compose.yaml) (project **`redesigned-giggle`**) for the **`web-tanstack`** app. Always pass **`--profile dev`** or **`--profile prod`** (plain `docker compose up` selects no services):
+The repo includes a root [`compose.yaml`](compose.yaml) (project **`redesigned-giggle`**) for the **`web-tanstack`** app. **Dev** uses named volumes for workspace **`node_modules`** paths (see that file). Always pass **`--profile dev`** or **`--profile prod`** (plain `docker compose up` selects no services):
 
 ```bash
 docker compose --profile dev up --build

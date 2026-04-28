@@ -16,6 +16,8 @@ Listens on **`0.0.0.0:3000`** for Docker compatibility. Do not run alongside **N
 
 Compose is at the **repository root** (`compose.yaml`, project **`redesigned-giggle`**). Build context is the monorepo root; **`Dockerfile`** for this app is **`apps/web-tanstack/Dockerfile`**.
 
+**Dev** uses **named volumes** for **`/repo/node_modules`**, **`/repo/apps/web-tanstack/node_modules`**, and **`/pnpm/store`** (not host bind mounts), so the container **`node`** user owns installs. See **`README.md`** for rebuild / **`down -v`** when dependencies change.
+
 Always pass a **profile** (every service is profile-gated):
 
 ```bash

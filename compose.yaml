@@ -20,7 +20,10 @@ services:
       target: development
     volumes:
       - .:/repo
+      # Named volumes (not host bind mounts) so deps match the image `node` user
+      # and tools (e.g. Vite) can write under package node_modules.
       - web_tanstack_node_modules:/repo/node_modules
+      - web_tanstack_app_node_modules:/repo/apps/web-tanstack/node_modules
       - web_tanstack_pnpm_store:/pnpm/store
     working_dir: /repo
     ports:
@@ -42,4 +45,5 @@ services:
 
 volumes:
   web_tanstack_node_modules:
+  web_tanstack_app_node_modules:
   web_tanstack_pnpm_store:
