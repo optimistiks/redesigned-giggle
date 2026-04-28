@@ -34,6 +34,7 @@ yarn-error.log*
 # local env files
 .env*.local
 .env.test
+apps/web-tanstack/.env
 
 # vercel
 .vercel

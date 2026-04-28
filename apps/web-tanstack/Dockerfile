@@ -1,16 +1,23 @@
 # Monorepo-aware image. Build context must be the repository root.
 # See https://pnpm.io/docker (BuildKit cache mount + store-dir).
+# UID/GID: https://nickjanetakis.com/blog/running-docker-containers-as-a-non-root-user-with-a-custom-uid-and-gid
 #
 # Only `web-tanstack` is part of the install graph; `apps/web` (Next.js) is not
 # copied into the image (bind mount at /repo still includes it on the host).
 
 FROM node:24-bookworm-slim AS base
+ARG UID=1000
+ARG GID=1000
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 RUN corepack enable \
   && corepack prepare pnpm@10.32.0 --activate \
   && pnpm config set store-dir /pnpm/store \
-  && npm install -g turbo@2.8.20
+  && npm install -g turbo@2.8.20 \
+  && groupmod -g "${GID}" node \
+  && usermod -u "${UID}" -g "${GID}" node \
+  && mkdir -p /pnpm/store \
+  && chown -R node:node /pnpm
 
 # Production-oriented install (reproducible) — used by build → production.
 FROM base AS build-deps
@@ -24,15 +31,14 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
 # prod stays locked while dev can update lockfile inside the container when needed.
 FROM base AS development
 WORKDIR /repo
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
-COPY apps/web-tanstack/package.json apps/web-tanstack/
+RUN chown node:node /repo
+COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
+COPY --chown=node:node apps/web-tanstack/package.json apps/web-tanstack/
 ENV NODE_ENV=development
 ENV CI=true
+USER node
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
   pnpm install
-RUN mkdir -p /repo/node_modules /pnpm/store \
-  && chown -R node:node /repo /pnpm/store
-USER node
 EXPOSE 3000
 CMD ["turbo", "run", "dev", "--filter=web-tanstack"]
 
