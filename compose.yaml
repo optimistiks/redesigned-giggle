@@ -1,0 +1,49 @@
+# Project-wide Docker Compose. Always pass a profile — there is no default stack:
+#   docker compose --profile dev up --build
+#   docker compose --profile prod up --build
+#
+# Optional local overrides: gitignored `compose.override.yaml` (copy
+# `compose.override.yaml.example`). Merged when present.
+# https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/
+#
+# UID/GID for the image `node` user default to 1000 in `apps/web-tanstack/Dockerfile`
+# (`ARG UID=1000` / `ARG GID=1000`). Override via `compose.override.yaml` if needed.
+
+name: redesigned-giggle
+
+services:
+  web-tanstack-dev:
+    profiles: [dev]
+    build:
+      context: .
+      dockerfile: apps/web-tanstack/Dockerfile
+      target: development
+    volumes:
+      - .:/repo
+      # Named volumes (not host bind mounts) so deps match the image `node` user
+      # and tools (e.g. Vite) can write under package node_modules.
+      - web_tanstack_node_modules:/repo/node_modules
+      - web_tanstack_app_node_modules:/repo/apps/web-tanstack/node_modules
+      - web_tanstack_pnpm_store:/pnpm/store
+    working_dir: /repo
+    ports:
+      - '3000:3000'
+    environment:
+      NODE_ENV: development
+
+  web-tanstack-prod:
+    profiles: [prod]
+    build:
+      context: .
+      dockerfile: apps/web-tanstack/Dockerfile
+      target: production
+    ports:
+      - '3000:3000'
+    environment:
+      NODE_ENV: production
+      PORT: '3000'
+
+volumes:
+  web_tanstack_node_modules:
+  web_tanstack_app_node_modules:
+  web_tanstack_pnpm_store:

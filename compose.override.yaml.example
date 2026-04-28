@@ -1,0 +1,19 @@
+# Copy to `compose.override.yaml` (gitignored) to override build args or any service
+# fields. Example: match host UID/GID for bind-mounted repo permissions on Linux/WSL.
+#
+#   cp compose.override.yaml.example compose.override.yaml
+#
+# From the repository root: `docker compose --profile dev up --build` (or `prod`) merges
+# this file automatically when it sits beside `compose.yaml`.
+
+services:
+  web-tanstack-dev:
+    build:
+      args:
+        UID: '501'
+        GID: '20'
+  web-tanstack-prod:
+    build:
+      args:
+        UID: '501'
+        GID: '20'

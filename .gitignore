@@ -2,6 +2,7 @@
 
 # dependencies
 node_modules
+.pnpm-store
 /.pnp
 .pnp.js
 .yarn/install-state.gz
@@ -33,6 +34,9 @@ yarn-error.log*
 # local env files
 .env*.local
 .env.test
+
+# Docker Compose local overrides
+compose.override.yaml
 
 # vercel
 .vercel

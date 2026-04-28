@@ -22,6 +22,17 @@ dependencies using the command:
 pnpm install
 ```
 
+## Docker (TanStack Start sample)
+
+The repo includes a root [`compose.yaml`](compose.yaml) (project **`redesigned-giggle`**) for the **`web-tanstack`** app. **Dev** uses named volumes for workspace **`node_modules`** paths (see that file). Always pass **`--profile dev`** or **`--profile prod`** (plain `docker compose up` selects no services):
+
+```bash
+docker compose --profile dev up --build
+docker compose --profile prod up --build
+```
+
+Optional local overrides: copy [`compose.override.yaml.example`](compose.override.yaml.example) to **`compose.override.yaml`** (gitignored). Details: [`apps/web-tanstack/README.md`](apps/web-tanstack/README.md).
+
 ## Scripts
 
 This project contains the following scripts:

@@ -4,13 +4,13 @@ Use this skill whenever writing or modifying automated tests in this repository.
 
 ## Test runner
 
-Vitest with **projects** in `apps/web/vitest.config.ts`:
+The **three-project** split (unit / integration / browser) is the **repository-wide** convention — see **root [`AGENTS.md`](../../AGENTS.md)** (Testing). **`apps/web`** implements it in **`vitest.config.ts`**; see **[`apps/web/AGENTS.md`](../../apps/web/AGENTS.md)** for aliases. Summary:
 
-| Project       | Files                         | Environment |
-| ------------- | ----------------------------- | ------------- |
-| `unit`        | `**/*.test.ts` (not integration / browser) | Node |
-| `integration` | `**/*.integration.test.ts`   | Node |
-| `browser`     | `**/*.browser.test.ts(x)`     | Playwright Chromium (Vitest browser mode) |
+| Project       | Files                                      | Environment                               |
+| ------------- | ------------------------------------------ | ----------------------------------------- |
+| `unit`        | `**/*.test.ts` (not integration / browser) | Node                                      |
+| `integration` | `**/*.integration.test.ts`                 | Node                                      |
+| `browser`     | `**/*.browser.test.ts(x)`                  | Playwright Chromium (Vitest browser mode) |
 
 Run all from the workspace root:
 

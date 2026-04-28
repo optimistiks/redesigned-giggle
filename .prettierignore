@@ -3,8 +3,11 @@ node_modules
 out
 build
 .turbo
+.output
 coverage
 playwright-report
 test-results
 pnpm-lock.yaml
 **/next-env.d.ts
+**/routeTree.gen.ts
+compose.override.yaml.example

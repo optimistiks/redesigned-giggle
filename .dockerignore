@@ -1,0 +1,23 @@
+# Used when Docker build context is the monorepo root (see root compose.yaml).
+node_modules
+**/node_modules
+.turbo
+**/.turbo
+.next
+**/.next
+.output
+**/.output
+.git
+**/.git
+dist
+**/dist
+coverage
+**/coverage
+playwright-report
+**/playwright-report
+test-results
+**/test-results
+.env
+**/.env
+.env.*
+**/.env.*
