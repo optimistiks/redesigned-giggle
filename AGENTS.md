@@ -206,6 +206,19 @@ The **update script** (runs automatically on VM startup) handles:
 - `apps/web` dev server works without a Telegram client; `src/mockEnv.ts` mocks the Telegram SDK in the browser.
 - `apps/web` `/api/bot` route **throws at import time** if `BOT_TOKEN` is unset — this is expected behavior, not a bug. The env is provided via Vercel env pull.
 
+### Docker Compose (`apps/web-tanstack`)
+
+Docker and Docker Compose are pre-installed in the Cloud Agent VM. The `web-tanstack` app has a Docker Compose setup at the repo root (`compose.yaml`). **Always pass a profile** — there is no default stack:
+
+```bash
+docker compose --profile dev up --build   # dev with Vite HMR
+docker compose --profile prod up --build  # production Nitro build
+```
+
+- Both profiles expose **port 3000** — do not run simultaneously with each other or with a host dev server on the same port.
+- Dev profile uses **named volumes** for `node_modules` and pnpm store. Run `docker compose --profile dev down -v` to clear volumes after dependency changes.
+- The Docker daemon uses **fuse-overlayfs** storage driver and **iptables-legacy** (Cloud Agent VM workaround).
+
 ### Gotchas
 
 - Unit/integration tests in `apps/web` use **PGlite** (in-process Postgres mock) via Vitest alias — no real `DATABASE_URL` needed for `pnpm run test`.
