@@ -186,3 +186,29 @@ The table below lists **every** installed skill under **`.agents/skills/`** (eac
 | `.agents/skills/vercel-composition-patterns/SKILL.md`         | React composition patterns — refactoring boolean-prop components                                                                                                 |
 | `.agents/skills/vercel-react-best-practices/SKILL.md`         | React/Next.js performance optimization from Vercel Engineering                                                                                                   |
 | `.agents/skills/web-design-guidelines/SKILL.md`               | UI review, accessibility audit, UX/design best practices                                                                                                         |
+
+## Cursor Cloud specific instructions
+
+### Environment bootstrap
+
+The **update script** (runs automatically on VM startup) handles:
+
+1. **Node.js 24** via nvm (installed as nvm default).
+2. **corepack** enabled, **pnpm 10.32.0** activated.
+3. **`pnpm install`** for all workspace dependencies.
+4. **Playwright browsers** (chromium + webkit with system deps).
+5. **Vercel env pull** for `apps/web/.env.local` (requires `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` secrets).
+6. Copies `.env.local` → `.env.test` so Vitest `--mode test` picks up env.
+
+### Running services
+
+- **`apps/web`** (Next.js) and **`apps/web-tanstack`** (TanStack Start) both use **port 3000** — never run them simultaneously.
+- `apps/web` dev server works without a Telegram client; `src/mockEnv.ts` mocks the Telegram SDK in the browser.
+- `apps/web` `/api/bot` route **throws at import time** if `BOT_TOKEN` is unset — this is expected behavior, not a bug. The env is provided via Vercel env pull.
+
+### Gotchas
+
+- Unit/integration tests in `apps/web` use **PGlite** (in-process Postgres mock) via Vitest alias — no real `DATABASE_URL` needed for `pnpm run test`.
+- E2E tests (`pnpm run test:e2e`) auto-start a dev server via Playwright `webServer` config; they need `.env.local` with `BOT_TOKEN` and `DATABASE_URL`.
+- `apps/web-tanstack` has a `test` script (single smoke test) but **no** `test:e2e` script; root `pnpm run test:e2e` only dispatches to `web`.
+- Standard commands (`lint`, `test`, `build`, `dev`, `format`) are documented in the root `package.json` and per-app `AGENTS.md` files — refer there for details.
