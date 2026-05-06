@@ -1,0 +1,8 @@
+{
+  "build": {
+    "dockerfile": "./Dockerfile",
+    "context": ".."
+  },
+  "install": "echo \".cursor/environment.json@v16\" && .cursor/install.sh",
+  "start": "echo \".cursor/environment.json@v16\" && .cursor/start.sh"
+}
