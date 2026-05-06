@@ -29,20 +29,9 @@ Optional local overrides: **`compose.override.yaml`** (gitignored) next to root 
 
 ## Lint / test
 
-- **ESLint:** `eslint.config.js` extends **`@tanstack/eslint-config`** and adds **`eslint-plugin-boundaries`** for FSD-style rules under **`src/layers/`** (see **Architecture**). **`pnpm run lint`** from the repo root runs this package’s **`lint`** script (`eslint .`) via Turborepo alongside **`web`**.
+- **Lint:** **`eslint .`** (`eslint.config.js`). Root **`pnpm run lint`** runs this package via Turborepo alongside **`web`**.
 - **Prettier:** `format` / `format:check`.
-- **Vitest:** `pnpm --filter web-tanstack test` — root **`pnpm run test`** includes this package when it defines `test`.
-
-## Architecture (FSD + TanStack Start)
-
-Feature-Sliced Design lives under **`src/layers/`**, aligned with **`apps/web`**:
-
-**`shared` → `features` → `pages` → `app` → TanStack framework shell**
-
-- **Framework shell** (same dependency idea as Next’s **`nextjs-app`**): **`src/routes/**`**, **`src/router.tsx`**, **`src/routeTree.gen.ts`**. Those files may import **`shared`**, **`features`**, **`pages`**, and **`app`\*\*.
-- **Legacy** starter paths (**`src/components`**, **`src/integrations`**, **`src/db`**, **`src/styles.css`**) remain importable from **routes** and **router** only so existing demos keep working until they move under **`layers`**.
-- **`src/routeTree.gen.ts`** is generated with a file-level **`eslint-disable`**; TanStack’s template conflicts with strict import-order rules. Boundary rules are not applied to that file while the disable is present.
-- Example vertical slice: route **`/fsd-demo`** composes **`app`** + **`pages`**; **`pages`** composes **`features`** + **`shared`**.
+- **Vitest:** `pnpm --filter web-tanstack test` — root **`pnpm run test`** includes packages that define `test`.
 
 ## Changesets
 
