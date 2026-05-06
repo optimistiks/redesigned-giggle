@@ -80,6 +80,9 @@ function App() {
             Add routes in <code>src/routes</code> and tweak visual tokens in{' '}
             <code>src/styles.css</code>.
           </li>
+          <li>
+            See the FSD scaffold demo at <a href="/fsd-demo">/fsd-demo</a>.
+          </li>
         </ul>
       </section>
     </main>
