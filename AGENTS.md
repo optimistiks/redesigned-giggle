@@ -217,6 +217,7 @@ docker compose --profile prod up --build  # production Nitro build
 - Both profiles expose **port 3000** — do not run simultaneously with each other or with a host dev server on the same port.
 - Dev profile uses **named volumes** for `node_modules` and pnpm store. Run `docker compose --profile dev down -v` to clear volumes after dependency changes.
 - The Docker daemon uses **fuse-overlayfs** storage driver and **iptables-legacy** (Cloud Agent VM workaround).
+- **Critical: Docker daemon must be restarted on each VM session.** The VM snapshot preserves the dockerd process but iptables chains (`DOCKER-ISOLATION-STAGE-*`) are lost on restore. If `docker compose` fails with `Couldn't load target 'DOCKER-ISOLATION-STAGE-2'`, restart dockerd: `kill $(pgrep -x dockerd); sleep 2; dockerd &>/var/log/dockerd.log &` — or rely on the update script which does this automatically.
 
 ### Gotchas
 
