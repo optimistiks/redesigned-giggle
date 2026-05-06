@@ -216,8 +216,15 @@ docker compose --profile prod up --build  # production Nitro build
 
 - Both profiles expose **port 3000** — do not run simultaneously with each other or with a host dev server on the same port.
 - Dev profile uses **named volumes** for `node_modules` and pnpm store. Run `docker compose --profile dev down -v` to clear volumes after dependency changes.
-- `/etc/docker/daemon.json` sets **`"iptables": false`** and **`"storage-driver": "fuse-overlayfs"`**. Disabling iptables avoids the `DOCKER-ISOLATION-STAGE-*` chain errors that occur when the VM snapshot restores a stale dockerd whose kernel iptables state was lost.
-- **Docker daemon is restarted on each VM session** by the update script. Snapshot-restored dockerd/containerd processes are stale and must be force-killed (`SIGKILL`), and their PID/socket files cleaned up, before starting a fresh daemon. The update script handles this automatically.
+- `/etc/docker/daemon.json` (in the snapshot) sets **`"iptables": false`** and **`"storage-driver": "fuse-overlayfs"`**. Disabling iptables avoids the `DOCKER-ISOLATION-STAGE-*` chain errors that occur when the VM snapshot restores a stale dockerd whose kernel iptables state was lost.
+- **Docker daemon must be restarted before first use** in each session. The snapshot-restored dockerd/containerd are stale. Run this before any `docker` command:
+  ```bash
+  kill -9 $(pgrep -x dockerd) $(pgrep -x containerd) $(pgrep containerd-shim) 2>/dev/null
+  sleep 2
+  rm -f /var/run/docker.pid /var/run/docker.sock /var/run/docker/containerd/containerd.pid /var/run/docker/containerd/containerd.sock.ttrpc /var/run/docker/containerd/containerd-debug.sock
+  dockerd &>/var/log/dockerd.log &
+  sleep 5
+  ```
 
 ### Gotchas
 
