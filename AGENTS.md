@@ -77,10 +77,10 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 This repository is a **pnpm** + **Turborepo** monorepo (`pnpm-workspace.yaml`: `apps/*`). Workspace packages live under **`apps/`** (and **`packages/`** if added). **App-specific** build commands, stack details, and architecture boundaries for each app are in **nested `AGENTS.md`** files (see [agents.md — nested files](https://agents.md/)):
 
-| Path                                                         | Focus                                                                           |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| [`apps/web/AGENTS.md`](apps/web/AGENTS.md)                   | Next.js Telegram Mini App, Vercel env, FSD + Next `src/app/`, Vitest/E2E config |
-| [`apps/web-tanstack/AGENTS.md`](apps/web-tanstack/AGENTS.md) | TanStack Start sample, Docker Compose                                           |
+| Path                                                         | Focus                                                                                |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| [`apps/web/AGENTS.md`](apps/web/AGENTS.md)                   | Next.js Telegram Mini App, Vercel env, framework entry at **`src/app/`**, Vitest/E2E |
+| [`apps/web-tanstack/AGENTS.md`](apps/web-tanstack/AGENTS.md) | TanStack Start sample, Docker Compose                                                |
 
 Agents should read the **nearest `AGENTS.md`** to the files they edit, in addition to this root file.
 
@@ -115,15 +115,14 @@ End-to-end tests are **separate from Vitest**. Root command **`pnpm run test:e2e
 
 #### Architecture (FSD)
 
-Apps that adopt **Feature-Sliced Design** keep code under **`src/layers/`** with **`eslint-plugin-boundaries`** (or equivalent) enforcing imports:
+Apps that adopt **Feature-Sliced Design** keep product code under **`src/layers/`**. **`eslint-plugin-boundaries`** defines **elements** (layers, slices, framework shell, and any other architectural buckets you need) and **dependency rules** so static imports respect the intended graph.
 
-- **Layers** (bottom → top): `shared` → `features` → `pages` → `app`
-- A layer may only import from itself or layers **below** it.
-- **`features`** and **`pages`** are sliced — cross-slice imports within the same layer are forbidden.
-- **`shared`** has no slices; **`app`** has no slices.
-- Tests (`__tests__/`, `*.test.ts`, `*.browser.test.ts`, `*.integration.test.ts`) are typically excluded from boundary checks.
-
-The **framework entry layer** (e.g. Next.js `src/app/`) is documented in **`apps/web/AGENTS.md`**.
+- **Layers** (bottom → top): **`shared`** → **`features`** → **`pages`** → **`app`**.
+- A layer may import only from **itself** or **layers below** it.
+- **`features`** and **`pages`** are **sliced** (slice = child folder under that layer). Cross-slice imports **within the same layer** are forbidden unless you deliberately relax that in local config.
+- **`shared`** has no slices; **`app`** has no slices (deeper folders are segments, not alternate slices).
+- **Framework entry** sits above `layers`: route modules, router/bootstrap files, framework-specific trees, etc. It is usually modeled as its own element type that **may import** the four `layers` types; exact paths and allowlists live in each package’s **ESLint config**, not here.
+- **Tests**, codegen, and other non-product files are often excluded via **`boundaries/ignore`**, or checks are scoped with **`boundaries/include`**, per package.
 
 #### Conventional commits
 

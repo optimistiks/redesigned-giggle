@@ -24,12 +24,11 @@ Do not run **Next** and **`web-tanstack`** dev servers on **port 3000** at the s
 
 ## Architecture (FSD + Next.js)
 
-Feature-Sliced Design lives under **`src/layers/`** with **`eslint-plugin-boundaries`**. Full layer stack for this app:
+Shared layer and slice rules: **Architecture (FSD)** in the root **[`AGENTS.md`](../../AGENTS.md)**.
 
-**`shared` → `features` → `pages` → `app` → `nextjs-app`**
+This package’s **`eslint-plugin-boundaries`** config adds a **`nextjs-app`** element for the Next.js App Router at **`src/app/`** (route handlers, layouts, RSC boundaries). Stack: **`shared` → `features` → `pages` → `app` → `nextjs-app`**.
 
-- **`nextjs-app`** is the Next.js App Router: **`src/app/`** (route handlers, layouts, RSC boundaries).
-- Import rules: a layer may only import from itself or layers **below** it. Tests under `__tests__/` and `*.test.ts` / `*.browser.test.ts` / `*.integration.test.ts` are excluded from boundary checks.
+Tests under **`__tests__/`** and **`*.test.ts`** / **`*.browser.test.ts`** / **`*.integration.test.ts`** are excluded from boundary checks (see **`eslint.config.mjs`**).
 
 ## Testing (Vitest)
 

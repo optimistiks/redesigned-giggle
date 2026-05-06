@@ -29,8 +29,9 @@ Optional local overrides: **`compose.override.yaml`** (gitignored) next to root 
 
 ## Lint / test
 
-- This package has **Prettier** (`format` / `format:check`) but **no** ESLint script; root **`pnpm run lint`** runs **`web`** only unless other packages add `lint`.
-- This package has **no** `test` / `test:e2e` scripts; root test commands dispatch to packages that define them.
+- **Lint:** **`eslint .`** (`eslint.config.js`). Root **`pnpm run lint`** runs this package via Turborepo alongside **`web`**.
+- **Prettier:** `format` / `format:check`.
+- **Vitest:** `pnpm --filter web-tanstack test` — root **`pnpm run test`** includes packages that define `test`.
 
 ## Changesets
 
