@@ -1,5 +1,15 @@
 # web
 
+## 0.3.1
+
+### Patch Changes
+
+- 5d2c227: Refactor agent docs: root AGENTS.md for monorepo-wide rules; add nested AGENTS.md under apps/web and apps/web-tanstack.
+- 5d2c227: Document Vitest three-project layout (unit, integration, browser) in root AGENTS.md for all apps.
+- f35f83a: Add Cursor Cloud specific instructions to root AGENTS.md documenting environment bootstrap, service startup caveats, and testing gotchas for cloud agents.
+- b5cf4e9: Remove the `/stream` bot PoC and related grammY plugins (`@grammyjs/stream`, `@grammyjs/auto-retry`).
+- e40e813: Add `/stream` PoC using `@grammyjs/stream` and `@grammyjs/auto-retry` (plain text streaming per grammY stream plugin quickstart).
+
 ## 0.3.0
 
 ### Minor Changes
