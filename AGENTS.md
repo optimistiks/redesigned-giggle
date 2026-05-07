@@ -220,9 +220,6 @@ docker compose --profile prod up --build  # production Nitro build
 - **Docker daemon must be restarted before first use** in each session. The snapshot-restored dockerd/containerd are stale. Run this before any `docker` command:
   ```bash
   service docker stop || true
-  pkill -9 -f dockerd || true
-  pkill -9 -f containerd || true
-  rm -f /var/run/docker*.pid
   service docker start
   ```
 
