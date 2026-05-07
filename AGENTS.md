@@ -217,11 +217,6 @@ docker compose --profile prod up --build  # production Nitro build
 - Both profiles expose **port 3000** — do not run simultaneously with each other or with a host dev server on the same port.
 - Dev profile uses **named volumes** for `node_modules` and pnpm store. Run `docker compose --profile dev down -v` to clear volumes after dependency changes.
 - `/etc/docker/daemon.json` (in the snapshot) sets **`"iptables": false`** and **`"storage-driver": "fuse-overlayfs"`**. Disabling iptables avoids the `DOCKER-ISOLATION-STAGE-*` chain errors that occur when the VM snapshot restores a stale dockerd whose kernel iptables state was lost.
-- **Docker daemon must be restarted before first use** in each session. The snapshot-restored dockerd/containerd are stale. Run this before any `docker` command:
-  ```bash
-  service docker stop || true
-  service docker start
-  ```
 
 ### Gotchas
 
