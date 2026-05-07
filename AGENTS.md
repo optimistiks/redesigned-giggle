@@ -219,11 +219,11 @@ docker compose --profile prod up --build  # production Nitro build
 - `/etc/docker/daemon.json` (in the snapshot) sets **`"iptables": false`** and **`"storage-driver": "fuse-overlayfs"`**. Disabling iptables avoids the `DOCKER-ISOLATION-STAGE-*` chain errors that occur when the VM snapshot restores a stale dockerd whose kernel iptables state was lost.
 - **Docker daemon must be restarted before first use** in each session. The snapshot-restored dockerd/containerd are stale. Run this before any `docker` command:
   ```bash
-  kill -9 $(pgrep -x dockerd) $(pgrep -x containerd) $(pgrep containerd-shim) 2>/dev/null
-  sleep 2
-  rm -f /var/run/docker.pid /var/run/docker.sock /var/run/docker/containerd/containerd.pid /var/run/docker/containerd/containerd.sock.ttrpc /var/run/docker/containerd/containerd-debug.sock
-  dockerd &>/var/log/dockerd.log &
-  sleep 5
+  service docker stop || true
+  pkill -9 -f dockerd || true
+  pkill -9 -f containerd || true
+  rm -f /var/run/docker*.pid
+  service docker start
   ```
 
 ### Gotchas
