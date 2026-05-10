@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/devcontainers/typescript-node:24-trixie
+FROM mcr.microsoft.com/devcontainers/base:resolute
 
 # Docker setup for Cursor Cloud Agents
 # From https://cursor.com/docs/cloud-agent/setup#running-docker
