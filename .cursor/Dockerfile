@@ -78,7 +78,7 @@ WORKDIR /home/ubuntu
 
 RUN curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.4/install.sh | bash
 # set env
-ENV NVM_DIR=/root/.nvm
+ENV NVM_DIR=/home/ubuntu/.nvm
 # install node
 RUN bash -c "source $NVM_DIR/nvm.sh && nvm install $NODE_VERSION"
 # set ENTRYPOINT for reloading nvm-environment
