@@ -14,7 +14,8 @@ RUN apt-get update && apt-get install -y \
         unzip \
         wget \
         zip \
-        openssh-client
+        openssh-client \
+        curl
 
 # Docker setup for Cursor Cloud Agents
 # From https://cursor.com/docs/cloud-agent/setup#running-docker
