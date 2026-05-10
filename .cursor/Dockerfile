@@ -1,4 +1,4 @@
-FROM ubuntu:resolute
+FROM ubuntu:noble
 
 # Install development tools
 RUN apt-get update && apt-get install -y \
