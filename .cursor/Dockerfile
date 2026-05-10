@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/devcontainers/base:resolute
+FROM mcr.microsoft.com/devcontainers/base:noble
 
 # Docker setup for Cursor Cloud Agents
 # From https://cursor.com/docs/cloud-agent/setup#running-docker
