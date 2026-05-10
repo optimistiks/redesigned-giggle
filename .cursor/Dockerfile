@@ -1,5 +1,21 @@
 FROM mcr.microsoft.com/devcontainers/base:noble
 
+# Install development tools
+RUN apt-get update && apt-get install -y \
+        build-essential \
+        git \
+        git-lfs \
+        less \
+        python3 \
+        python3-pip \
+        ripgrep \
+        sudo \
+        tmux \
+        unzip \
+        wget \
+        zip \
+        openssh-client
+
 # Docker setup for Cursor Cloud Agents
 # From https://cursor.com/docs/cloud-agent/setup#running-docker
 
