@@ -1,5 +1,7 @@
-FROM node:24-noble
+FROM ubuntu:noble
+ARG NODE_VERSION=25
 
+# Added from https://github.com/amacneil/cursor-cloud-agent-dind/blob/main/.cursor/Dockerfile
 # Install development tools
 RUN apt-get update && apt-get install -y \
         build-essential \
@@ -19,7 +21,6 @@ RUN apt-get update && apt-get install -y \
 
 # Docker setup for Cursor Cloud Agents
 # From https://cursor.com/docs/cloud-agent/setup#running-docker
-
 ########################################################
 # DOCKER INSTALLATION
 ########################################################
@@ -66,13 +67,26 @@ RUN echo "ubuntu ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/ubuntu
 # Set a password for ubuntu user
 RUN echo "ubuntu:ubuntu" | chpasswd
 
-# pnpm via Corepack (matches root package.json "packageManager")
-RUN corepack enable && corepack prepare pnpm@10.32.0 --activate
+# End of Docker setup for Cloud Agents
 
 # Added from https://github.com/amacneil/cursor-cloud-agent-dind/blob/main/.cursor/Dockerfile
 # Switch user and configure environment
 USER ubuntu
 WORKDIR /home/ubuntu
-CMD ["/bin/bash"]
 
-# End of Docker setup for Cloud Agents
+# install nvm (from nvm readme)
+
+RUN curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.4/install.sh | bash
+# set env
+ENV NVM_DIR=/root/.nvm
+# install node
+RUN bash -c "source $NVM_DIR/nvm.sh && nvm install $NODE_VERSION"
+# set ENTRYPOINT for reloading nvm-environment
+ENTRYPOINT ["bash", "-c", "source $NVM_DIR/nvm.sh && exec \"$@\"", "--"]
+
+# end of nvm install
+
+# pnpm via Corepack
+RUN corepack enable && corepack prepare pnpm --activate
+
+CMD ["/bin/bash"]
