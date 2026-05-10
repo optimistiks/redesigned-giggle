@@ -52,6 +52,7 @@ RUN update-alternatives --set iptables /usr/sbin/iptables-legacy && \
 ########################################################
 
 # ensure no password authentication
+RUN mkdir -p /etc/ssh/sshd_config.d
 RUN echo 'PasswordAuthentication no\nChallengeResponseAuthentication no\nUsePAM no' > /etc/ssh/sshd_config.d/disable_password_auth.conf
 
 # Create non-root user (only if it doesn't exist)
