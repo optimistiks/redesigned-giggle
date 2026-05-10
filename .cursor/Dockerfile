@@ -1,4 +1,4 @@
-FROM ubuntu:noble
+FROM node:24-noble
 
 # Install development tools
 RUN apt-get update && apt-get install -y \
@@ -65,6 +65,9 @@ RUN usermod -aG sudo ubuntu
 RUN echo "ubuntu ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/ubuntu
 # Set a password for ubuntu user
 RUN echo "ubuntu:ubuntu" | chpasswd
+
+# pnpm via Corepack (matches root package.json "packageManager")
+RUN corepack enable && corepack prepare pnpm@10.32.0 --activate
 
 # Added from https://github.com/amacneil/cursor-cloud-agent-dind/blob/main/.cursor/Dockerfile
 # Switch user and configure environment
