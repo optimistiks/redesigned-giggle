@@ -29,4 +29,7 @@ sudo service docker start
 # Force docker command to run with the correct group
 grep -q 'docker()' ~/.bashrc || echo 'docker() { sudo -g docker docker "$@"; }' >> ~/.bashrc
 
+# check node & npm
+node -v && npm -v
+
 pnpm install

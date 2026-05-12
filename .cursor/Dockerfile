@@ -1,7 +1,7 @@
 FROM ubuntu:noble
-ARG NODE_VERSION=25
+ARG NODE_VERSION=26.1.0
 
-# Added from https://github.com/amacneil/cursor-cloud-agent-dind/blob/main/.cursor/Dockerfile
+# source: https://github.com/amacneil/cursor-cloud-agent-dind/blob/main/.cursor/Dockerfile
 # Install development tools
 RUN apt-get update && apt-get install -y \
         build-essential \
@@ -19,8 +19,7 @@ RUN apt-get update && apt-get install -y \
         openssh-client \
         curl
 
-# Docker setup for Cursor Cloud Agents
-# From https://cursor.com/docs/cloud-agent/setup#running-docker
+# source: https://cursor.com/docs/cloud-agent/setup#running-docker
 ########################################################
 # DOCKER INSTALLATION
 ########################################################
@@ -69,24 +68,30 @@ RUN echo "ubuntu:ubuntu" | chpasswd
 
 # End of Docker setup for Cloud Agents
 
-# Added from https://github.com/amacneil/cursor-cloud-agent-dind/blob/main/.cursor/Dockerfile
+# source: https://github.com/amacneil/cursor-cloud-agent-dind/blob/main/.cursor/Dockerfile
 # Switch user and configure environment
 USER ubuntu
 WORKDIR /home/ubuntu
 
-# install nvm (from nvm readme)
-
-RUN curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.4/install.sh | bash
-# set env
-ENV NVM_DIR=/home/ubuntu/.nvm
-# install node
-RUN bash -c "source $NVM_DIR/nvm.sh && nvm install $NODE_VERSION"
+# source: https://gist.github.com/remarkablemark/aacf14c29b3f01d6900d13137b21db3a?permalink_comment_id=4279765#gistcomment-4279765
+# install nvm
+RUN mkdir -p /home/ubuntu/.nvm
+ENV NVM_DIR /home/ubuntu/.nvm
+RUN curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.4/install.sh | bash \
+    && . $NVM_DIR/nvm.sh \
+    && nvm install $NODE_VERSION \
+    && nvm alias default $NODE_VERSION \
+    && nvm use default
+ENV NODE_PATH $NVM_DIR/v$NODE_VERSION/lib/node_modules
+ENV PATH $NVM_DIR/versions/node/v$NODE_VERSION/bin:$PATH
+# source: https://github.com/nvm-sh/nvm#installing-in-docker-for-cicd-jobs
 # set ENTRYPOINT for reloading nvm-environment
 ENTRYPOINT ["bash", "-c", "source $NVM_DIR/nvm.sh && exec \"$@\"", "--"]
-
+# check node & npm
+RUN node -v && npm -v
 # end of nvm install
 
-# pnpm via Corepack
-RUN corepack enable && corepack prepare pnpm --activate
+# corepack & pnpm
+RUN npm install -g corepack && corepack enable && corepack prepare pnpm --activate
 
 CMD ["/bin/bash"]
