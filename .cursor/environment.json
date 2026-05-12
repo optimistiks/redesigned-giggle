@@ -3,5 +3,5 @@
     "dockerfile": "./Dockerfile",
     "context": ".."
   },
-  "install": ".cursor/install.sh"
+  "install": "echo \"environment.json@v1\" && .cursor/install.sh"
 }
