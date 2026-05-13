@@ -6,7 +6,7 @@
 
 set -euxo pipefail
 
-echo ".cursor/install.sh@v6"
+echo ".cursor/install.sh@v7"
 
 # Configure Docker-in-Docker (DinD) to work in the Cursor agent environment
 # sudo mkdir -p /etc/docker
@@ -36,12 +36,12 @@ export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
 [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
 
 # check node & npm
-node -v && npm -v
-
-npm i -g vercel
-vercel link --yes && vercel env pull --environment=production apps/web/.env.local
-cp apps/web/.env.local apps/web/.env.test
+node -v && npm -v && pnpm -v
 
 pnpm install
+
+npm i -g vercel
+vercel link --yes apps/web && vercel env pull --environment=production apps/web/.env.local
+cp apps/web/.env.local apps/web/.env.test
 
 echo ".cursor/install.sh completed successfully"
