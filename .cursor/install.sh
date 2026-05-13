@@ -6,7 +6,7 @@
 
 set -euxo pipefail
 
-echo ".cursor/install.sh@v2"
+echo ".cursor/install.sh@v3"
 
 # Configure Docker-in-Docker (DinD) to work in the Cursor agent environment
 # sudo mkdir -p /etc/docker
@@ -24,8 +24,8 @@ sudo service docker stop || true
 sudo pkill -f dockerd || true
 sudo rm -f /var/run/docker*.pid
 
-# Start Docker
-sudo service docker start
+# Start Docker (do it in start.sh script instead) because that's what the docs say at https://cursor.com/docs/cloud-agent/setup#startup-commands
+# sudo service docker start
 
 # For some reason the agent shell isn't picking up group membership
 # Force docker command to run with the correct group
