@@ -2,9 +2,11 @@
 
 # https://cursor.com/docs/cloud-agent/setup#startup-commands
 
-echo ".cursor/start.sh@v3"
+echo ".cursor/start.sh@v4"
 
 set -euxo pipefail
 
 # Start Docker
 sudo service docker start
+
+echo ".cursor/start.sh completed successfully"

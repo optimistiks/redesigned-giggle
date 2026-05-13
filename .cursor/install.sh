@@ -6,7 +6,7 @@
 
 set -euxo pipefail
 
-echo ".cursor/install.sh@v3"
+echo ".cursor/install.sh@v4"
 
 # Configure Docker-in-Docker (DinD) to work in the Cursor agent environment
 # sudo mkdir -p /etc/docker
@@ -31,7 +31,13 @@ sudo rm -f /var/run/docker*.pid
 # Force docker command to run with the correct group
 grep -q 'docker()' ~/.bashrc || echo 'docker() { sudo -g docker docker "$@"; }' >> ~/.bashrc
 
+# ensure Node is on PATH by using nvm script
+export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+
 # check node & npm
 node -v && npm -v
 
 pnpm install
+
+echo ".cursor/install.sh completed successfully"
