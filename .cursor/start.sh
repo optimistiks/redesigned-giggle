@@ -2,7 +2,7 @@
 
 # https://cursor.com/docs/cloud-agent/setup#startup-commands
 
-echo ".cursor/start.sh@v5"
+echo ".cursor/start.sh@v7"
 
 set -euxo pipefail
 
