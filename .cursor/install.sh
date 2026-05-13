@@ -6,7 +6,7 @@
 
 set -euxo pipefail
 
-echo ".cursor/install.sh@v4"
+echo ".cursor/install.sh@v5"
 
 # Configure Docker-in-Docker (DinD) to work in the Cursor agent environment
 # sudo mkdir -p /etc/docker
