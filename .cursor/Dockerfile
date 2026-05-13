@@ -96,4 +96,7 @@ RUN node -v && npm -v
 # corepack & pnpm
 RUN npm install -g corepack && corepack enable && corepack prepare pnpm --activate
 
+# playwright browsers
+RUN npx playwright install --with-deps chromium webkit
+
 CMD ["/bin/bash"]
