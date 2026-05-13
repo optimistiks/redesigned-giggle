@@ -1,7 +1,7 @@
 FROM ubuntu:noble
 ARG NODE_VERSION=26.1.0
 
-RUN echo ".cursor/Dockerfile@v4"
+RUN echo ".cursor/Dockerfile@v5"
 
 # source: https://github.com/amacneil/cursor-cloud-agent-dind/blob/main/.cursor/Dockerfile
 # Install development tools
