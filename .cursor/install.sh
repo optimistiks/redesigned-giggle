@@ -38,6 +38,11 @@ export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
 # check node & npm
 node -v && npm -v
 
+pnpm i -g vercel
+
+vercel env pull --environment=production apps/web/.env.local
+cp apps/web/.env.local apps/web/.env.test
+
 pnpm install
 
 echo ".cursor/install.sh completed successfully"
