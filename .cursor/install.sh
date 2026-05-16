@@ -40,7 +40,7 @@ node -v && npm -v && pnpm -v
 
 pnpm install
 # playwright without system deps, install them in Dockerfile instead
-pnpm --filter web exec playwright install chromium webkit
+pnpm exec playwright install chromium webkit
 
 npm i -g vercel
 vercel link --repo --yes && vercel env pull --environment=production apps/web/.env.local
