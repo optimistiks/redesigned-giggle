@@ -25,6 +25,8 @@ docker compose --profile dev up --build
 docker compose --profile prod up --build
 ```
 
+**Postgres:** **`dev`** and **`prod`** both start **`postgres:17-alpine`** (named volume **`postgres_data`**, host bind **`127.0.0.1:5432`**). Defaults: user **`postgres`**, password **`web_tanstack_local`**, database **`web_tanstack`** — override via **`POSTGRES_*`** / repo-root **`.env`**. **`DATABASE_URL`** is set on the web services from those values; migrations are **manual** (`pnpm --filter web-tanstack db:migrate`). See **`README.md`** (Compose → Postgres).
+
 Optional local overrides: **`compose.override.yaml`** (gitignored) next to root **`compose.yaml`** — copy **`compose.override.yaml.example`**. See **`README.md`** in this folder for details.
 
 ## Lint / test

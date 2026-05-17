@@ -8,10 +8,33 @@
 #
 # UID/GID for the image `node` user default to 1000 in `apps/web-tanstack/Dockerfile`
 # (`ARG UID=1000` / `ARG GID=1000`). Override via `compose.override.yaml` if needed.
+#
+# Postgres (dev + prod profiles): local-only defaults; override POSTGRES_USER,
+# POSTGRES_PASSWORD, POSTGRES_DB via the shell or a root `.env` (web DATABASE_URL
+# is built from the same values). Migrations are manual — see apps/web-tanstack/README.md.
+# To set a custom DATABASE_URL for the app only, use compose.override.yaml.
 
 name: redesigned-giggle
 
 services:
+  postgres:
+    profiles: [dev, prod]
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-web_tanstack_local}
+      POSTGRES_DB: ${POSTGRES_DB:-web_tanstack}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - '127.0.0.1:5432:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
   web-tanstack-dev:
     profiles: [dev]
     build:
@@ -28,8 +51,12 @@ services:
     working_dir: /repo
     ports:
       - '3000:3000'
+    depends_on:
+      postgres:
+        condition: service_healthy
     environment:
       NODE_ENV: development
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-web_tanstack_local}@postgres:5432/${POSTGRES_DB:-web_tanstack}
 
   web-tanstack-prod:
     profiles: [prod]
@@ -39,11 +66,16 @@ services:
       target: production
     ports:
       - '3000:3000'
+    depends_on:
+      postgres:
+        condition: service_healthy
     environment:
       NODE_ENV: production
       PORT: '3000'
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-web_tanstack_local}@postgres:5432/${POSTGRES_DB:-web_tanstack}
 
 volumes:
+  postgres_data:
   web_tanstack_node_modules:
   web_tanstack_app_node_modules:
   web_tanstack_pnpm_store:

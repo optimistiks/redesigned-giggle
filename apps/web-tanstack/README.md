@@ -27,6 +27,32 @@ docker compose --profile dev up --build
 docker compose --profile prod up --build
 ```
 
+### Postgres (Compose)
+
+Both **`dev`** and **`prod`** profiles start a **`postgres:17-alpine`** service with a **named volume** (`postgres_data`) so data survives container restarts. The database listens on the host at **`127.0.0.1:5432`** only (not LAN-wide).
+
+Default credentials (override with **`POSTGRES_USER`**, **`POSTGRES_PASSWORD`**, **`POSTGRES_DB`** in the environment or a repo-root **`.env`** loaded by Compose):
+
+| Variable            | Default              |
+| ------------------- | -------------------- |
+| `POSTGRES_USER`     | `postgres`           |
+| `POSTGRES_PASSWORD` | `web_tanstack_local` |
+| `POSTGRES_DB`       | `web_tanstack`       |
+
+The web containers receive **`DATABASE_URL`** pointing at the **`postgres`** service hostname. If you change only the app URL, use **`compose.override.yaml`** so it stays consistent with the database.
+
+**Migrations are not run automatically.** After the first `up` (or whenever schema changes), apply migrations from a shell that can reach the DB, for example from the **dev** container (cwd **`/repo`**):
+
+```bash
+pnpm --filter web-tanstack db:migrate
+```
+
+From the **host** (same defaults), you can use:
+
+`postgresql://postgres:web_tanstack_local@127.0.0.1:5432/web_tanstack`
+
+**`docker compose … down -v`** removes **all** named volumes for this project, including **`postgres_data`** (wiping the database). Use **`down`** without **`-v`** to keep Postgres data while stopping containers.
+
 After **`pnpm-lock.yaml`** or workspace **`package.json`** files change, rebuild the dev image so **`RUN pnpm install`** runs again. If installs still look stale, remove dev volumes ( **`down -v`** ) so **`node_modules`** re-seeds from the image:
 
 ```bash
