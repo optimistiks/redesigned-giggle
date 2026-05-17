@@ -6,16 +6,16 @@
 
 set -euxo pipefail
 
-echo ".cursor/install.sh@v19"
+echo ".cursor/install.sh@v20"
 
 # Configure Docker-in-Docker (DinD) to work in the Cursor agent environment
-# sudo mkdir -p /etc/docker
-# sudo tee /etc/docker/daemon.json > /dev/null <<EOF
-# {
-#   "iptables": false,
-#   "storage-driver": "vfs"
-# }
-# EOF
+sudo mkdir -p /etc/docker
+sudo tee /etc/docker/daemon.json > /dev/null <<EOF
+{
+  "iptables": false,
+  "storage-driver": "vfs"
+}
+EOF
 
 # For some reason the agent shell isn't picking up group membership
 # Force docker command to run with the correct group
