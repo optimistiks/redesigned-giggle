@@ -39,7 +39,9 @@ Default credentials (override with **`POSTGRES_USER`**, **`POSTGRES_PASSWORD`**,
 | `POSTGRES_PASSWORD` | `web_tanstack_local` |
 | `POSTGRES_DB`       | `web_tanstack`       |
 
-The web containers receive **`DATABASE_URL`** pointing at the **`postgres`** service hostname. If you change only the app URL, use **`compose.override.yaml`** so it stays consistent with the database.
+The web containers receive **`DATABASE_URL`**: by default it is built from the same **`POSTGRES_*`** values against the **`postgres`** service hostname. You can set **`DATABASE_URL`** in the shell or repo-root **`.env`** to override the whole URL (see [Compose interpolation](https://docs.docker.com/reference/compose-file/interpolation/)); keep it aligned with the **`postgres`** service credentials. Passwords with reserved URL characters must be percent-encoded.
+
+For structural Compose edits (ports, extra services), use **`compose.override.yaml`**.
 
 **Migrations are not run automatically.** After the first `up` (or whenever schema changes), apply migrations from a shell that can reach the DB, for example from the **dev** container (cwd **`/repo`**):
 

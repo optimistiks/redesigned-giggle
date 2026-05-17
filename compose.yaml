@@ -10,9 +10,10 @@
 # (`ARG UID=1000` / `ARG GID=1000`). Override via `compose.override.yaml` if needed.
 #
 # Postgres (dev + prod profiles): local-only defaults; override POSTGRES_USER,
-# POSTGRES_PASSWORD, POSTGRES_DB via the shell or a root `.env` (web DATABASE_URL
-# is built from the same values). Migrations are manual — see apps/web-tanstack/README.md.
-# To set a custom DATABASE_URL for the app only, use compose.override.yaml.
+# POSTGRES_PASSWORD, POSTGRES_DB via the shell or a root `.env` (see Docker Compose
+# interpolation precedence). DATABASE_URL defaults to the same connection string;
+# set DATABASE_URL explicitly to override the whole URL. Migrations are manual —
+# see apps/web-tanstack/README.md.
 
 name: redesigned-giggle
 
@@ -56,7 +57,7 @@ services:
         condition: service_healthy
     environment:
       NODE_ENV: development
-      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-web_tanstack_local}@postgres:5432/${POSTGRES_DB:-web_tanstack}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-web_tanstack_local}@postgres:5432/${POSTGRES_DB:-web_tanstack}}
 
   web-tanstack-prod:
     profiles: [prod]
@@ -72,7 +73,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: '3000'
-      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-web_tanstack_local}@postgres:5432/${POSTGRES_DB:-web_tanstack}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-web_tanstack_local}@postgres:5432/${POSTGRES_DB:-web_tanstack}}
 
 volumes:
   postgres_data:
