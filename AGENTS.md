@@ -218,6 +218,34 @@ docker compose --profile prod up --build  # production Nitro build
 - Dev profile uses **named volumes** for `node_modules` and pnpm store. Run `docker compose --profile dev down -v` to clear volumes after dependency changes.
 - `/etc/docker/daemon.json` (in the snapshot) sets **`"iptables": false`** and **`"storage-driver": "fuse-overlayfs"`**. Disabling iptables avoids the `DOCKER-ISOLATION-STAGE-*` chain errors that occur when the VM snapshot restores a stale dockerd whose kernel iptables state was lost.
 
+### Dev Containers
+
+This repository includes **`.devcontainer/devcontainer.json`**, which uses **Docker Compose** (root **`compose.yaml`**) per the [Dev Container docker-compose guide](https://containers.dev/guide/dockerfile#docker-compose) and [VS Code: Use Docker Compose](https://code.visualstudio.com/docs/devcontainers/create-dev-container#_use-docker-compose).
+
+**Prerequisites:** Docker (and Docker Compose v2) on the host.
+
+From the **repository root** (the folder that contains **`.devcontainer/`**):
+
+```bash
+pnpm dlx @devcontainers/cli up --workspace-folder .
+```
+
+This builds and starts the **`web-tanstack-dev`** service from **`compose.yaml`** (the dev image runs **`turbo run dev --filter=web-tanstack`**). Published ports are defined in Compose (**`3000:3000`** today); when the container is up, open **`http://localhost:3000/`** to verify the app.
+
+Run one-off commands inside the dev container (after **`up`**):
+
+```bash
+pnpm dlx @devcontainers/cli exec --workspace-folder . -- pnpm --filter web-tanstack test
+```
+
+Editor workflows use the same **`.devcontainer/devcontainer.json`** (for example **Dev Containers: Reopen in Container** in VS Code). Prefer **`pnpm dlx @devcontainers/cli`** for CLI use so the **[@devcontainers/cli](https://github.com/devcontainers/cli)** version is fetched on demand and matches the documented entrypoint.
+
+**Port collision:** Do not run this stack alongside **`apps/web`** dev—or any other process—on **port 3000**.
+
+**Tear down:** From the repository root, stop the dev stack with Compose when needed, for example **`docker compose --profile dev down`** (use **`down -v`** to reset named volumes; see the Docker Compose section above).
+
+**Compose profiles:** **`devcontainer.json`** sets **`runServices`** to **`["web-tanstack-dev"]`** as an anchor so profile-gated services resolve reliably with Dev Containers tooling (background: [vscode-remote-release#5795](https://github.com/microsoft/vscode-remote-release/issues/5795)).
+
 ### Gotchas
 
 - Unit/integration tests in `apps/web` use **PGlite** (in-process Postgres mock) via Vitest alias — no real `DATABASE_URL` needed for `pnpm run test`.

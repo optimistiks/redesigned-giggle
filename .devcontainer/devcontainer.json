@@ -1,0 +1,6 @@
+{
+  "dockerComposeFile": "../compose.yaml",
+  "service": "web-tanstack-dev",
+  "runServices": ["web-tanstack-dev"],
+  "workspaceFolder": "/repo"
+}
