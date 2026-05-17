@@ -224,27 +224,33 @@ This repository includes **`.devcontainer/devcontainer.json`**, which uses **Doc
 
 **Prerequisites:** Docker (and Docker Compose v2) on the host.
 
-From the **repository root** (the folder that contains **`.devcontainer/`**):
+**`pnpm dlx` and `docker`:** **`@devcontainers/cli`** runs the real **`docker`** binary from a **Node** child process. Some shells (including some **Cursor Agent** environments) define **`docker`** as a function that runs **`sudo -g docker docker …`**, which **does not** apply to **`pnpm dlx`**. If **`devcontainer`** fails with **`permission denied … /var/run/docker.sock`**, pass **`--docker-path`** to the repo helper (it tries unprivileged **`docker`** first, then **`sudo -n -g docker docker`**):
 
 ```bash
-pnpm dlx @devcontainers/cli up --workspace-folder .
+export DEVCONTAINER_DOCKER="$(git rev-parse --show-toplevel)/scripts/devcontainer-docker.sh"
+pnpm dlx @devcontainers/cli read-configuration --workspace-folder . --docker-path "$DEVCONTAINER_DOCKER"
+pnpm dlx @devcontainers/cli up --workspace-folder . --docker-path "$DEVCONTAINER_DOCKER"
 ```
+
+If **`docker info`** already works in the **same** non-interactive context as **`pnpm dlx`**, you can omit **`--docker-path`**.
 
 This builds and starts the **`web-tanstack-dev`** service from **`compose.yaml`** (the dev image runs **`turbo run dev --filter=web-tanstack`**). Published ports are defined in Compose (**`3000:3000`** today); when the container is up, open **`http://localhost:3000/`** to verify the app.
 
 Run one-off commands inside the dev container (after **`up`**):
 
 ```bash
-pnpm dlx @devcontainers/cli exec --workspace-folder . -- pnpm --filter web-tanstack test
+pnpm dlx @devcontainers/cli exec --workspace-folder . --docker-path "$DEVCONTAINER_DOCKER" -- pnpm --filter web-tanstack test
 ```
 
 Editor workflows use the same **`.devcontainer/devcontainer.json`** (for example **Dev Containers: Reopen in Container** in VS Code). Prefer **`pnpm dlx @devcontainers/cli`** for CLI use so the **[@devcontainers/cli](https://github.com/devcontainers/cli)** version is fetched on demand and matches the documented entrypoint.
 
 **Port collision:** Do not run this stack alongside **`apps/web`** dev—or any other process—on **port 3000**.
 
-**Tear down:** From the repository root, stop the dev stack with Compose when needed, for example **`docker compose --profile dev down`** (use **`down -v`** to reset named volumes; see the Docker Compose section above).
+**Tear down:** From the repository root, stop the dev stack with Compose when needed, for example **`docker compose --profile dev down`** (use **`down -v`** to reset named volumes; see the Docker Compose section above). If your shell only reaches Docker through **`sudo -g docker`**, use **`"$DEVCONTAINER_DOCKER" compose --profile dev down`** instead.
 
 **Compose profiles:** **`devcontainer.json`** sets **`runServices`** to **`["web-tanstack-dev"]`** as an anchor so profile-gated services resolve reliably with Dev Containers tooling (background: [vscode-remote-release#5795](https://github.com/microsoft/vscode-remote-release/issues/5795)).
+
+**Docker networking on the host:** If **`compose up`** fails with **`DOCKER-ISOLATION-STAGE-*`** / **iptables** errors, that is the **host Docker daemon** (see the **Docker Compose** note on **`/etc/docker/daemon.json`** above), not **`devcontainer.json`**. Fix or restart **Docker** before retrying **`devcontainer up`**.
 
 ### Gotchas
 
