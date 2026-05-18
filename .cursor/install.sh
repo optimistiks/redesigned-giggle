@@ -12,8 +12,7 @@ echo ".cursor/install.sh@v20"
 sudo mkdir -p /etc/docker
 sudo tee /etc/docker/daemon.json > /dev/null <<EOF
 {
-  "iptables": false,
-  "storage-driver": "vfs"
+  "storage-driver": "fuse-overlayfs"
 }
 EOF
 
