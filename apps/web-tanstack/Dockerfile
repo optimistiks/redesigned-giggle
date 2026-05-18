@@ -13,7 +13,10 @@ ARG UID
 ARG GID
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
-RUN corepack enable \
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends curl \
+  && rm -rf /var/lib/apt/lists/* \
+  && corepack enable \
   && corepack prepare pnpm@10.32.0 --activate \
   && pnpm config set store-dir /pnpm/store \
   && npm install -g turbo@2.8.20 \
@@ -63,7 +66,7 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store,uid=${UID},gid=${GID} \
   turbo run build --filter=web-tanstack
 
 # Runtime uses the same pnpm workspace + `db:migrate` (drizzle-kit) as dev; only Compose
-# wires migrations to run automatically before `start:server`.
+# wires migrations to run automatically before `start`.
 FROM base AS production
 WORKDIR /repo
 ENV NODE_ENV=production
@@ -72,4 +75,4 @@ COPY --from=build --chown=node:node /repo/package.json /repo/pnpm-lock.yaml /rep
 COPY --from=build --chown=node:node /repo/node_modules ./node_modules
 COPY --from=build --chown=node:node /repo/apps/web-tanstack ./apps/web-tanstack
 EXPOSE 3000
-CMD ["sh", "-c", "pnpm --filter web-tanstack run db:migrate && pnpm --filter web-tanstack run start:server"]
+CMD ["bash", "-c", "pnpm --filter web-tanstack run db:migrate && pnpm --filter web-tanstack run start"]

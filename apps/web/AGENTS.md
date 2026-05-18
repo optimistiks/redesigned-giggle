@@ -43,7 +43,7 @@ This package implements the **three Vitest projects** (unit / integration / brow
 - **Config:** `playwright.config.ts`
 - **Specs:** `e2e/**/*.spec.ts`
 - **Project:** **Mobile Safari** — `devices['iPhone 12']` (WebKit)
-- **Command:** `pnpm run test:e2e` from repo root starts **`pnpm dev`** via `webServer` and loads **`.env.local` / `.env.test`** for secrets (e.g. **`BOT_TOKEN`**). **`reuseExistingServer`** is enabled only when **`PW_REUSE_SERVER=1`** (avoids hitting another process already bound to port **3000**, for example **TanStack** from Docker Compose).
+- **Command:** `pnpm run test:e2e` from repo root starts **`pnpm dev`** via `webServer` and loads **`.env.local` / `.env.test`** for secrets (e.g. **`BOT_TOKEN`**).
 - **WebKit install:** e.g. `pnpm --filter web exec playwright install --with-deps webkit`
 
 ## Changesets

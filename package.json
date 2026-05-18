@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
-    "start": "turbo run start",
+    "start": "turbo run start --filter=web",
     "lint": "turbo run lint",
     "test": "turbo run test",
     "test:browser": "turbo run test:browser",

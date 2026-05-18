@@ -45,10 +45,10 @@ For structural Compose edits (ports, extra services), use **`compose.override.ya
 
 The web services publish **port 3000 on the host at `127.0.0.1` only** (same pattern as Postgres on **`127.0.0.1:5432`**). To listen on all interfaces, uncomment the **`ports`** override in **`compose.override.yaml.example`**.
 
-**Compose `prod` profile:** the **`web-tanstack-prod`** entrypoint runs the same **`pnpm --filter web-tanstack db:migrate`** (**`drizzle-kit migrate`**) as in dev, then **`start:server`** (no seed). For **`dev`**, run migrations (and optional seed) yourself — for example from the **dev** container (cwd **`/repo`**):
+**Compose `prod` profile:** the **`web-tanstack-prod`** entrypoint runs **`pnpm --filter web-tanstack run db:migrate && pnpm --filter web-tanstack run start`** (same **`drizzle-kit migrate`** as dev, then Nitro; no seed). For **`dev`**, run migrations (and optional seed) yourself — for example from the **dev** container (cwd **`/repo`**):
 
 ```bash
-pnpm --filter web-tanstack db:setup
+pnpm --filter web-tanstack run db:migrate && pnpm --filter web-tanstack run db:seed
 ```
 
 That runs **`db:migrate`** then **`db:seed`**. Run **`pnpm --filter web-tanstack db:migrate`** alone if you only need schema without reseeding.
@@ -84,11 +84,15 @@ turbo run dev --filter=web-tanstack
 
 ```bash
 pnpm --filter web-tanstack build
-pnpm --filter web-tanstack start:server
+pnpm --filter web-tanstack start
 ```
 
-**`start:prod`** runs **`db:migrate`** (**`drizzle-kit`**, same as **`pnpm --filter web-tanstack db:migrate`** in Docker) then **`start:server`**.
+To migrate then serve locally (mirrors the production container entrypoint):
 
-There is no root `start` script for this package so `pnpm run start` at the monorepo root keeps targeting only the Next.js app (`web`).
+```bash
+pnpm --filter web-tanstack run db:migrate && pnpm --filter web-tanstack start
+```
+
+At the monorepo root, **`pnpm run start`** runs **`turbo run start --filter=web`** (Next.js only). Use **`pnpm --filter web-tanstack start`** for this app’s Nitro server.
 
 See also: [TanStack Start — Node.js / Docker](https://tanstack.com/start/v0/docs/framework/react/guide/hosting#nodejs--docker).
