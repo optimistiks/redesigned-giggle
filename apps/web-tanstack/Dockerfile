@@ -65,7 +65,13 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store,uid=${UID},gid=${GID} \
 FROM base AS production
 WORKDIR /app
 ENV NODE_ENV=production
-USER node
+USER root
 COPY --from=build --chown=node:node /repo/apps/web-tanstack/.output ./.output
+COPY --from=build --chown=node:node /repo/apps/web-tanstack/drizzle ./drizzle
+COPY --from=build --chown=node:node /repo/apps/web-tanstack/scripts/migrate-runtime.mjs ./scripts/migrate-runtime.mjs
+RUN cd /app \
+  && npm install --omit=dev --no-package-lock drizzle-orm@0.45.1 pg@8.16.3 \
+  && chown -R node:node /app/node_modules
+USER node
 EXPOSE 3000
-CMD ["node", ".output/server/index.mjs"]
+CMD ["sh", "-c", "node ./scripts/migrate-runtime.mjs && node ./.output/server/index.mjs"]

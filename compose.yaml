@@ -2,6 +2,10 @@
 #   docker compose --profile dev up --build
 #   docker compose --profile prod up --build
 #
+# After dependency / lockfile changes: rebuild images; dev named volumes can cache
+# stale node_modules — use `docker compose --profile dev down -v` then `up --build`
+# (see apps/web-tanstack/README.md).
+#
 # Optional local overrides: gitignored `compose.override.yaml` (copy
 # `compose.override.yaml.example`). Merged when present.
 # https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/
@@ -12,8 +16,9 @@
 # Postgres (dev + prod profiles): local-only defaults; override POSTGRES_USER,
 # POSTGRES_PASSWORD, POSTGRES_DB via the shell or a root `.env` (see Docker Compose
 # interpolation precedence). DATABASE_URL defaults to the same connection string;
-# set DATABASE_URL explicitly to override the whole URL. Migrations are manual —
-# see apps/web-tanstack/README.md.
+# set DATABASE_URL explicitly to override the whole URL. Compose **prod** runs DB
+# migrations on web container start (no seed); **dev** migrations stay manual — see
+# apps/web-tanstack/README.md.
 
 name: redesigned-giggle
 
@@ -21,6 +26,7 @@ services:
   postgres:
     profiles: [dev, prod]
     image: postgres:17-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-web_tanstack_local}
@@ -38,6 +44,7 @@ services:
 
   web-tanstack-dev:
     profiles: [dev]
+    restart: unless-stopped
     build:
       context: .
       dockerfile: apps/web-tanstack/Dockerfile
@@ -51,22 +58,35 @@ services:
       - web_tanstack_pnpm_store:/pnpm/store
     working_dir: /repo
     ports:
-      - '3000:3000'
+      - '127.0.0.1:3000:3000'
     depends_on:
       postgres:
         condition: service_healthy
     environment:
       NODE_ENV: development
       DATABASE_URL: ${DATABASE_URL:-postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-web_tanstack_local}@postgres:5432/${POSTGRES_DB:-web_tanstack}}
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 90s
 
   web-tanstack-prod:
     profiles: [prod]
+    restart: unless-stopped
     build:
       context: .
       dockerfile: apps/web-tanstack/Dockerfile
       target: production
     ports:
-      - '3000:3000'
+      - '127.0.0.1:3000:3000'
     depends_on:
       postgres:
         condition: service_healthy
@@ -74,6 +94,18 @@ services:
       NODE_ENV: production
       PORT: '3000'
       DATABASE_URL: ${DATABASE_URL:-postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-web_tanstack_local}@postgres:5432/${POSTGRES_DB:-web_tanstack}}
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 60s
 
 volumes:
   postgres_data:

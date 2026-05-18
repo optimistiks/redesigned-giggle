@@ -9,10 +9,13 @@
   "scripts": {
     "dev": "vite dev --host 0.0.0.0 --port 3000",
     "build": "vite build",
+    "start:server": "node .output/server/index.mjs",
+    "start:prod": "pnpm run db:migrate:runtime && pnpm run start:server",
     "preview": "vite preview",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "db:migrate:runtime": "node ./scripts/migrate-runtime.mjs",
     "db:push": "drizzle-kit push",
     "db:pull": "drizzle-kit pull",
     "db:studio": "drizzle-kit studio",

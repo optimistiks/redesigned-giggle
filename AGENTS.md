@@ -214,7 +214,7 @@ docker compose --profile dev up --build   # dev with Vite HMR
 docker compose --profile prod up --build  # production Nitro build
 ```
 
-- Both profiles expose **port 3000** — do not run simultaneously with each other or with a host dev server on the same port.
+- Both profiles publish the web app on **`127.0.0.1:3000`** only — do not run simultaneously with each other or with a host dev server on the same port.
 - Both profiles also start **Postgres** (`postgres:17-alpine`) with a named data volume; the DB is published on **`127.0.0.1:5432`** only. See **`apps/web-tanstack/README.md`** (Compose → Postgres).
 - Dev profile uses **named volumes** for `node_modules` and pnpm store. Run `docker compose --profile dev down -v` to clear volumes after dependency changes (**`-v`** also wipes the Compose Postgres volume).
 - `/etc/docker/daemon.json` (in the snapshot) sets **`"iptables": false`** and **`"storage-driver": "fuse-overlayfs"`**. Disabling iptables avoids the `DOCKER-ISOLATION-STAGE-*` chain errors that occur when the VM snapshot restores a stale dockerd whose kernel iptables state was lost.

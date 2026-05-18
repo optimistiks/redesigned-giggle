@@ -25,7 +25,7 @@ docker compose --profile dev up --build
 docker compose --profile prod up --build
 ```
 
-**Postgres:** **`dev`** and **`prod`** both start **`postgres:17-alpine`** (named volume **`postgres_data`**, host bind **`127.0.0.1:5432`**). Defaults: user **`postgres`**, password **`web_tanstack_local`**, database **`web_tanstack`** — override via **`POSTGRES_*`** / repo-root **`.env`**. **`DATABASE_URL`** on the web services uses nested Compose interpolation (`${DATABASE_URL:-postgresql://…}`) so you can override the full URL or only **`POSTGRES_*`**; migrations are **manual** (`pnpm --filter web-tanstack db:migrate`). See **`README.md`** (Compose → Postgres).
+**Postgres:** **`dev`** and **`prod`** both start **`postgres:17-alpine`** (named volume **`postgres_data`**, host bind **`127.0.0.1:5432`**). Web services use **`127.0.0.1:3000`** on the host (override via **`compose.override.yaml`**). Defaults: user **`postgres`**, password **`web_tanstack_local`**, database **`web_tanstack`** — override via **`POSTGRES_*`** / repo-root **`.env`**. **`DATABASE_URL`** on the web services uses nested Compose interpolation (`${DATABASE_URL:-postgresql://…}`) so you can override the full URL or only **`POSTGRES_*`**. **`prod`** runs SQL migrations on container start (**no seed**). For **`dev`**, run **`pnpm --filter web-tanstack db:migrate`** after **`up`** when the schema changes; see **`README.md`** (Compose → Postgres).
 
 Optional local overrides: **`compose.override.yaml`** (gitignored) next to root **`compose.yaml`** — copy **`compose.override.yaml.example`**. See **`README.md`** in this folder for details.
 
