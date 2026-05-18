@@ -45,11 +45,13 @@ For structural Compose edits (ports, extra services), use **`compose.override.ya
 
 The web services publish **port 3000 on the host at `127.0.0.1` only** (same pattern as Postgres on **`127.0.0.1:5432`**). To listen on all interfaces, uncomment the **`ports`** override in **`compose.override.yaml.example`**.
 
-**Compose `prod` profile:** the **`web-tanstack-prod`** container runs **SQL migrations** from **`drizzle/`** on startup, then starts the Nitro server (**no seed**). **`dev`** still expects you to run migrations yourself — for example from the **dev** container (cwd **`/repo`**):
+**Compose `prod` profile:** the **`web-tanstack-prod`** entrypoint runs the same **`pnpm --filter web-tanstack db:migrate`** (**`drizzle-kit migrate`**) as in dev, then **`start:server`** (no seed). For **`dev`**, run migrations (and optional seed) yourself — for example from the **dev** container (cwd **`/repo`**):
 
 ```bash
-pnpm --filter web-tanstack db:migrate
+pnpm --filter web-tanstack db:setup
 ```
+
+That runs **`db:migrate`** then **`db:seed`**. Run **`pnpm --filter web-tanstack db:migrate`** alone if you only need schema without reseeding.
 
 To generate new SQL migrations after editing **`src/db/schema.ts`**:
 
@@ -85,7 +87,7 @@ pnpm --filter web-tanstack build
 pnpm --filter web-tanstack start:server
 ```
 
-**`start:prod`** runs **`db:migrate:runtime`** (same migration runner as the production Docker image) then **`start:server`**.
+**`start:prod`** runs **`db:migrate`** (**`drizzle-kit`**, same as **`pnpm --filter web-tanstack db:migrate`** in Docker) then **`start:server`**.
 
 There is no root `start` script for this package so `pnpm run start` at the monorepo root keeps targeting only the Next.js app (`web`).
 

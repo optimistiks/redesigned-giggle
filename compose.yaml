@@ -16,9 +16,9 @@
 # Postgres (dev + prod profiles): local-only defaults; override POSTGRES_USER,
 # POSTGRES_PASSWORD, POSTGRES_DB via the shell or a root `.env` (see Docker Compose
 # interpolation precedence). DATABASE_URL defaults to the same connection string;
-# set DATABASE_URL explicitly to override the whole URL. Compose **prod** runs DB
-# migrations on web container start (no seed); **dev** migrations stay manual — see
-# apps/web-tanstack/README.md.
+# set DATABASE_URL explicitly to override the whole URL. Compose **prod** runs
+# **`pnpm --filter web-tanstack db:migrate`** (same **`drizzle-kit migrate`** as dev) on
+# web container start (not seed); **dev** migrations stay manual — see apps/web-tanstack/README.md.
 
 name: redesigned-giggle
 

@@ -62,16 +62,14 @@ COPY apps/web-tanstack apps/web-tanstack
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store,uid=${UID},gid=${GID} \
   turbo run build --filter=web-tanstack
 
+# Runtime uses the same pnpm workspace + `db:migrate` (drizzle-kit) as dev; only Compose
+# wires migrations to run automatically before `start:server`.
 FROM base AS production
-WORKDIR /app
+WORKDIR /repo
 ENV NODE_ENV=production
-USER root
-COPY --from=build --chown=node:node /repo/apps/web-tanstack/.output ./.output
-COPY --from=build --chown=node:node /repo/apps/web-tanstack/drizzle ./drizzle
-COPY --from=build --chown=node:node /repo/apps/web-tanstack/scripts/migrate-runtime.mjs ./scripts/migrate-runtime.mjs
-RUN cd /app \
-  && npm install --omit=dev --no-package-lock drizzle-orm@0.45.1 pg@8.16.3 \
-  && chown -R node:node /app/node_modules
 USER node
+COPY --from=build --chown=node:node /repo/package.json /repo/pnpm-lock.yaml /repo/pnpm-workspace.yaml /repo/turbo.json ./
+COPY --from=build --chown=node:node /repo/node_modules ./node_modules
+COPY --from=build --chown=node:node /repo/apps/web-tanstack ./apps/web-tanstack
 EXPOSE 3000
-CMD ["sh", "-c", "node ./scripts/migrate-runtime.mjs && node ./.output/server/index.mjs"]
+CMD ["sh", "-c", "pnpm --filter web-tanstack run db:migrate && pnpm --filter web-tanstack run start:server"]
