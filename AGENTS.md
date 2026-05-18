@@ -219,6 +219,27 @@ docker compose --profile prod up --build  # production Nitro build
 - Dev profile uses **named volumes** for `node_modules` and pnpm store. Run `docker compose --profile dev down -v` to clear volumes after dependency changes (**`-v`** also wipes the Compose Postgres volume).
 - `/etc/docker/daemon.json` (in the snapshot) sets **`"iptables": false`** and **`"storage-driver": "fuse-overlayfs"`**. Disabling iptables avoids the `DOCKER-ISOLATION-STAGE-*` chain errors that occur when the VM snapshot restores a stale dockerd whose kernel iptables state was lost.
 
+#### Docker daemon recovery (iptables / `DOCKER-ISOLATION-STAGE-*`)
+
+If **`docker compose up`**, **`docker network create`**, or similar fails with iptables errors (e.g. **`Couldn't load target 'DOCKER-ISOLATION-STAGE-2'`** / missing **`DOCKER-ISOLATION-STAGE-*`** chain), treat the Docker daemon as wedged and reset it **before** retrying.
+
+Run this sequence **in order** (same steps as **`.cursor/start.sh`** lines 10–14, but **omit** the `|| true` suffixes used in that script so **`service docker stop`** and **`pkill`** do not hide failures):
+
+```bash
+sudo service docker stop
+sudo pkill -f dockerd
+sudo rm -f /var/run/docker*.pid
+sudo service docker start
+```
+
+**Verify** bridge networking is healthy:
+
+```bash
+docker network create --driver bridge mynet1
+```
+
+If that succeeds, **`docker network rm mynet1`** and retry Compose. **`service docker stop`** may print a **`docker-ssd.pid` / “refused to die”** message; **`pkill`** and **`rm`** still clear stale **`dockerd`** / pid files so **`service docker start`** can bring up a working daemon.
+
 ### Gotchas
 
 - Unit/integration tests in `apps/web` use **PGlite** (in-process Postgres mock) via Vitest alias — no real `DATABASE_URL` needed for `pnpm run test`.

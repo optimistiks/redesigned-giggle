@@ -29,6 +29,8 @@ docker compose --profile prod up --build
 
 Optional local overrides: **`compose.override.yaml`** (gitignored) next to root **`compose.yaml`** — copy **`compose.override.yaml.example`**. See **`README.md`** in this folder for details.
 
+If Docker fails with iptables / **`DOCKER-ISOLATION-STAGE-*`** when creating networks, follow **root [`AGENTS.md`](../../AGENTS.md) → Docker Compose → Docker daemon recovery (iptables)**.
+
 ## Lint / test
 
 - **Lint:** **`eslint .`** (`eslint.config.js`). Root **`pnpm run lint`** runs this package via Turborepo alongside **`web`**.
