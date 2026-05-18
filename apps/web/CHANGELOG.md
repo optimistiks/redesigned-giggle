@@ -1,5 +1,12 @@
 # web
 
+## 0.3.2
+
+### Patch Changes
+
+- a533e8f: Consolidate FSD and eslint-plugin-boundaries guidance in root AGENTS.md; keep framework-specific boundary details in each app’s nested AGENTS.md.
+- b0e6cfa: Compose: loopback-only web port, restart policies, web **`curl`** healthchecks (image installs **`curl`**), and header note for rebuild after dependency changes. Production image copies the pnpm workspace from the build stage and runs **`pnpm --filter web-tanstack run db:migrate && pnpm --filter web-tanstack run start`** under **`USER node`** with **`bash`**; **`web-tanstack`** exposes **`start`** for Nitro. Root **`package.json`** **`start`** script is **`turbo run start --filter=web`** so it does not launch **`web-tanstack`** alongside Next. Restore **`db:seed`** / **`drizzle-seed`**. Document prod vs dev migration behavior and compose override port example.
+
 ## 0.3.1
 
 ### Patch Changes
