@@ -27,6 +27,44 @@ docker compose --profile dev up --build
 docker compose --profile prod up --build
 ```
 
+### Postgres (Compose)
+
+Both **`dev`** and **`prod`** profiles start a **`postgres:17-alpine`** service with a **named volume** (`postgres_data`) so data survives container restarts. The database listens on the host at **`127.0.0.1:5432`** only (not LAN-wide).
+
+Default credentials (override with **`POSTGRES_USER`**, **`POSTGRES_PASSWORD`**, **`POSTGRES_DB`** in the environment or a repo-root **`.env`** loaded by Compose):
+
+| Variable            | Default              |
+| ------------------- | -------------------- |
+| `POSTGRES_USER`     | `postgres`           |
+| `POSTGRES_PASSWORD` | `web_tanstack_local` |
+| `POSTGRES_DB`       | `web_tanstack`       |
+
+The web containers receive **`DATABASE_URL`**: by default it is built from the same **`POSTGRES_*`** values against the **`postgres`** service hostname. You can set **`DATABASE_URL`** in the shell or repo-root **`.env`** to override the whole URL (see [Compose interpolation](https://docs.docker.com/reference/compose-file/interpolation/)); keep it aligned with the **`postgres`** service credentials. Passwords with reserved URL characters must be percent-encoded.
+
+For structural Compose edits (ports, extra services), use **`compose.override.yaml`**.
+
+The web services publish **port 3000 on the host at `127.0.0.1` only** (same pattern as Postgres on **`127.0.0.1:5432`**). To listen on all interfaces, uncomment the **`ports`** override in **`compose.override.yaml.example`**.
+
+**Compose `prod` profile:** the **`web-tanstack-prod`** entrypoint runs **`pnpm --filter web-tanstack run db:migrate && pnpm --filter web-tanstack run start`** (same **`drizzle-kit migrate`** as dev, then Nitro; no seed). For **`dev`**, run migrations (and optional seed) yourself — for example from the **dev** container (cwd **`/repo`**):
+
+```bash
+pnpm --filter web-tanstack run db:migrate && pnpm --filter web-tanstack run db:seed
+```
+
+That runs **`db:migrate`** then **`db:seed`**. Run **`pnpm --filter web-tanstack db:migrate`** alone if you only need schema without reseeding.
+
+To generate new SQL migrations after editing **`src/db/schema.ts`**:
+
+```bash
+pnpm --filter web-tanstack db:generate
+```
+
+From the **host** (same defaults), you can use:
+
+`postgresql://postgres:web_tanstack_local@127.0.0.1:5432/web_tanstack`
+
+**`docker compose … down -v`** removes **all** named volumes for this project, including **`postgres_data`** (wiping the database). Use **`down`** without **`-v`** to keep Postgres data while stopping containers.
+
 After **`pnpm-lock.yaml`** or workspace **`package.json`** files change, rebuild the dev image so **`RUN pnpm install`** runs again. If installs still look stale, remove dev volumes ( **`down -v`** ) so **`node_modules`** re-seeds from the image:
 
 ```bash
@@ -46,9 +84,15 @@ turbo run dev --filter=web-tanstack
 
 ```bash
 pnpm --filter web-tanstack build
-node apps/web-tanstack/.output/server/index.mjs
+pnpm --filter web-tanstack start
 ```
 
-There is no root `start` script for this package so `pnpm run start` at the monorepo root keeps targeting only the Next.js app (`web`).
+To migrate then serve locally (mirrors the production container entrypoint):
+
+```bash
+pnpm --filter web-tanstack run db:migrate && pnpm --filter web-tanstack start
+```
+
+At the monorepo root, **`pnpm run start`** runs **`turbo run start --filter=web`** (Next.js only). Use **`pnpm --filter web-tanstack start`** for this app’s Nitro server.
 
 See also: [TanStack Start — Node.js / Docker](https://tanstack.com/start/v0/docs/framework/react/guide/hosting#nodejs--docker).

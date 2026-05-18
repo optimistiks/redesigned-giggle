@@ -12,8 +12,13 @@ services:
       args:
         UID: '501'
         GID: '20'
+    # Expose the dev server on the LAN (default in compose.yaml is loopback only).
+    # ports:
+    #   - '3000:3000'
   web-tanstack-prod:
     build:
       args:
         UID: '501'
         GID: '20'
+    # ports:
+    #   - '3000:3000'
