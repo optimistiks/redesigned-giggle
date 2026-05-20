@@ -3,6 +3,6 @@
     "dockerfile": "./Dockerfile",
     "context": ".."
   },
-  "install": "echo \".cursor/environment.json@v20\" && .cursor/install.sh",
-  "start": "echo \".cursor/environment.json@v20\" && .cursor/start.sh"
+  "install": "echo \".cursor/environment.json@v21\" && .cursor/install.sh",
+  "start": "echo \".cursor/environment.json@v21\" && .cursor/start.sh"
 }
