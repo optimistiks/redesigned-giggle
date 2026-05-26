@@ -88,8 +88,8 @@ Agents should read the **nearest `AGENTS.md`** to the files they edit, in additi
 
 - **Node.js 24** is required (`"engines": { "node": "24.x" }` in root `package.json`). Installed as the nvm default by the update script — future agents get it automatically.
 - **pnpm** is managed via **corepack** (reads `"packageManager": "pnpm@10.32.0"` from root `package.json`). No global pnpm install needed.
-- **Root scripts** (`dev`, `build`, `start`, `lint`, `test`, `test:browser`, `test:e2e`, `format`, `format:check`) are run from the **workspace root** and dispatched via **Turborepo** (`turbo.json`). Individual packages opt in via their own `package.json` `scripts`.
-- **Format:** `pnpm run format` / `pnpm run format:check` — Prettier across packages that define `format` / `format:check`.
+- **Root scripts** (`dev`, `build`, `start`, `lint`, `test`, `test:browser`, `test:e2e`, `format`, `format:fix`) are run from the **workspace root** and dispatched via **Turborepo** (`turbo.json`). Individual packages opt in via their own `package.json` `scripts`.
+- **Format:** `pnpm run format` / `pnpm run format:fix` — Prettier across packages that define `format` / `format:fix`.
 
 #### Testing
 

@@ -34,7 +34,7 @@ If Docker fails with iptables / **`DOCKER-ISOLATION-STAGE-*`** when creating net
 ## Lint / test
 
 - **Lint:** **`eslint .`** (`eslint.config.js`). Root **`pnpm run lint`** runs this package via Turborepo alongside **`web`**.
-- **Prettier:** `format` / `format:check`.
+- **Prettier:** `format` / `format:fix`.
 - **Vitest:** `pnpm --filter web-tanstack test` — root **`pnpm run test`** includes packages that define `test`.
 
 ## Changesets

@@ -24,7 +24,7 @@
     "format": {
       "cache": false
     },
-    "format:check": {
+    "format:fix": {
       "cache": false
     },
     "test": {
