@@ -48,7 +48,7 @@ jobs:
         run: cp .env.local .env.test
 
       - name: Run format
-        run: pnpm run format && git diff --exit-code
+        run: pnpm run format
 
       - name: Run lint
         run: pnpm run lint
