@@ -173,11 +173,12 @@ The **update script** (runs automatically on VM startup) handles:
 Docker and Docker Compose are pre-installed in the Cloud Agent VM. The `web-tanstack` app has a Docker Compose setup at the repo root (`compose.yaml`). **Always pass a profile** — there is no default stack:
 
 ```bash
-docker compose --profile dev up --build   # dev with Vite HMR
-docker compose --profile prod up --build  # production Nitro build
+DOTENV_PRIVATE_KEY=<from .env.keys> dotenvx run --convention=flow -- docker compose --profile dev up --build
+DOTENV_PRIVATE_KEY=<…> dotenvx run --convention=flow -- docker compose --profile prod up --build
 ```
 
-- Both profiles publish the web app on **`127.0.0.1:3000`** only — do not run simultaneously with each other or with a host dev server on the same port.
+- Required env is in committed encrypted **`.env`** (`POSTGRES_*`, `WEB_APP_PORT`); see **`.env.example`**. No compose defaults — use **`${VAR:?}`** interpolation.
+- Web app port comes from **`WEB_APP_PORT`** (published on **`127.0.0.1`** only). Do not run both profiles or a host dev server on the same port.
 - Both profiles also start **Postgres** (`postgres:17-alpine`) with a named data volume; the DB is published on **`127.0.0.1:5432`** only. See **`apps/web-tanstack/README.md`** (Compose → Postgres).
 - Dev profile uses **named volumes** for `node_modules` and pnpm store. Run `docker compose --profile dev down -v` to clear volumes after dependency changes (**`-v`** also wipes the Compose Postgres volume).
 - `/etc/docker/daemon.json` sets **`"storage-driver": "fuse-overlayfs"`** (see **`.cursor/Dockerfile`**; the live VM file matches).

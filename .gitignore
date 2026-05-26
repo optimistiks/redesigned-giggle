@@ -33,6 +33,7 @@ yarn-error.log*
 
 # local env files
 .env*.local
+.env.keys
 .env.test
 
 # Docker Compose local overrides

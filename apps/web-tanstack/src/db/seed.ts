@@ -1,18 +1,9 @@
-import { config } from 'dotenv'
-import { dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import './load-env.ts'
+
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { reset, seed } from 'drizzle-seed'
 
 import * as schema from './schema.ts'
-
-const __dirname = dirname(fileURLToPath(import.meta.url))
-config({
-  path: [
-    resolve(__dirname, '../../.env.local'),
-    resolve(__dirname, '../../.env'),
-  ],
-})
 
 const url = process.env.DATABASE_URL
 if (!url) {
