@@ -21,7 +21,7 @@ echo ".cursor/install.sh@v21"
 
 # For some reason the agent shell isn't picking up group membership
 # Force docker command to run with the correct group
-grep -q 'docker()' ~/.bashrc || echo 'docker() { sudo -g docker docker "$@"; }' >> ~/.bashrc
+grep -q 'docker()' ~/.bashrc || echo 'docker() { sudo -g docker -E docker "$@"; }' >> ~/.bashrc
 
 # ensure Node is on PATH by using nvm script
 export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"

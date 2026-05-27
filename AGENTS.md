@@ -170,22 +170,38 @@ The **update script** (runs automatically on VM startup) handles:
 
 ### Docker Compose (`apps/web-tanstack`)
 
-Docker and Docker Compose are pre-installed in the Cloud Agent VM. The `web-tanstack` app has a Docker Compose setup at the repo root (`compose.yaml`). **Always pass a profile** — there is no default stack:
+Docker and Docker Compose are pre-installed on Cloud Agent VMs. The `web-tanstack` stack lives at the repo root (`compose.yaml`). **Always pass a profile** — there is no default stack.
+
+**Start (decrypt `.env`, then Compose):**
 
 ```bash
-DOTENV_PRIVATE_KEY=<from .env.keys> dotenvx run --convention=flow -- docker compose --profile dev up --build
-DOTENV_PRIVATE_KEY=<…> dotenvx run --convention=flow -- docker compose --profile prod up --build
+export DOTENV_PRIVATE_KEY=<from .env.keys>
+pnpm exec dotenvx run --convention=flow -- sg docker -c \
+  'docker compose --profile dev up --build'
+pnpm exec dotenvx run --convention=flow -- sg docker -c \
+  'docker compose --profile prod up --build'
 ```
 
-- Required env is in committed encrypted **`.env`** (`POSTGRES_*`, `WEB_APP_PORT`); see **`.env.example`**. No compose defaults — use **`${VAR:?}`** interpolation.
-- Web app port comes from **`WEB_APP_PORT`** (published on **`127.0.0.1`** only). Do not run both profiles or a host dev server on the same port.
-- Both profiles also start **Postgres** (`postgres:17-alpine`) with a named data volume; the DB is published on **`127.0.0.1:5432`** only. See **`apps/web-tanstack/README.md`** (Compose → Postgres).
-- Dev profile uses **named volumes** for `node_modules` and pnpm store. Run `docker compose --profile dev down -v` to clear volumes after dependency changes (**`-v`** also wipes the Compose Postgres volume).
-- `/etc/docker/daemon.json` sets **`"storage-driver": "fuse-overlayfs"`** (see **`.cursor/Dockerfile`**; the live VM file matches).
+Use the same `sg docker -c '…'` wrapper for `down`, `logs`, etc. On a normal host where your login session already has the **`docker`** group, `dotenvx run --convention=flow -- docker compose …` is enough.
 
-If **`docker compose up`**, **`docker network create`**, or similar fails with iptables errors (e.g. **`Couldn't load target 'DOCKER-ISOLATION-STAGE-2'`** / missing **`DOCKER-ISOLATION-STAGE-*`** chain), treat the Docker daemon as wedged and reset it **before** retrying.
+- Required env is in committed encrypted **`.env`** (`POSTGRES_*`, `WEB_APP_PORT`); see **`.env.example`**. Compose uses **`${VAR:?}`** — no inline defaults.
+- **`DOTENV_PRIVATE_KEY`** must be in the environment for Compose interpolation and for web services (not stored in `.env`).
+- Web port: **`WEB_APP_PORT`** → container **`PORT`**, published on **`127.0.0.1` only**. Do not run both profiles or **`apps/web`** on the same host port.
+- **Postgres** (`postgres:17-alpine`, **`127.0.0.1:5432`**) in both profiles. **`DATABASE_URL`** is built in Compose from **`POSTGRES_*`**. See **`apps/web-tanstack/README.md`**.
+- Dev **named volumes** cache `node_modules`; after lockfile changes: `… sg docker -c 'docker compose --profile dev down -v'` then rebuild.
+- Storage driver: **`fuse-overlayfs`** in **`.cursor/Dockerfile`** / `/etc/docker/daemon.json`.
 
-Run this sequence **in order** (same steps as **`.cursor/start.sh`** lines 10–14, but **omit** the `|| true` suffixes used in that script so **`service docker stop`** and **`pkill`** do not hide failures):
+#### Cloud Agent: Docker access (no root for Compose)
+
+- **`.cursor/Dockerfile`** adds **`ubuntu`** to the **`docker`** group (`usermod -aG docker ubuntu`).
+- Agent shells often show `groups` **without** `docker` even though `getent group docker` lists `ubuntu` — supplementary groups are not refreshed in an existing session.
+- **`.cursor/install.sh`** adds a **`docker()`** bash function: `sudo -g docker -E docker "$@"` (runs as the **`docker`** group, preserves env). Use **`docker compose`** in an **interactive** shell so that wrapper applies.
+- **`dotenvx run -- docker compose`** invokes **`/usr/bin/docker` directly**, bypassing the wrapper → **permission denied** on the socket. Use **`sg docker -c 'docker compose …'`** instead (no **`sudo -E`**, no root).
+- **Do not** run **`sudo -E docker compose`** or **`sudo docker compose`** for this stack — that escalates to **root** and is unnecessary.
+
+#### Docker daemon recovery (iptables / wedged networks)
+
+If **`docker compose up`**, **`docker network create`**, or similar fails with iptables errors (e.g. **`Couldn't load target 'DOCKER-ISOLATION-STAGE-2'`** / missing **`DOCKER-ISOLATION-STAGE-*`**), reset the **daemon** (this is the only step that needs **`sudo`** for service control), then retry Compose:
 
 ```bash
 sudo service docker stop
@@ -194,13 +210,32 @@ sudo rm -f /var/run/docker*.pid
 sudo service docker start
 ```
 
-**Verify** bridge networking is healthy:
+**Verify** bridge networking (use **`sg docker`** if your session lacks the group on `id`):
 
 ```bash
-docker network create --driver bridge mynet1
+sg docker -c 'docker network create --driver bridge mynet1'
+sg docker -c 'docker network rm mynet1'
 ```
 
-If that succeeds, **`docker network rm mynet1`** and retry Compose. **`service docker stop`** may print a **`docker-ssd.pid` / “refused to die”** message; **`pkill`** and **`rm`** still clear stale **`dockerd`** / pid files so **`service docker start`** can bring up a working daemon.
+`service docker stop` may print **`docker-ssd.pid` / “refused to die”**; **`pkill`** and **`rm`** still clear stale pid files so **`service docker start`** can recover.
+
+#### Compose smoke check (agents)
+
+After env changes, confirm both profiles serve the app (port from decrypted **`WEB_APP_PORT`**, usually **3000**):
+
+```bash
+export DOTENV_PRIVATE_KEY=<from .env.keys>
+pnpm exec dotenvx run --convention=flow -- sg docker -c \
+  'docker compose --profile dev up --build -d'
+curl -fsS "http://127.0.0.1:${WEB_APP_PORT:-3000}/" >/dev/null
+pnpm exec dotenvx run --convention=flow -- sg docker -c 'docker compose --profile dev down'
+pnpm exec dotenvx run --convention=flow -- sg docker -c \
+  'docker compose --profile prod up --build -d'
+curl -fsS "http://127.0.0.1:${WEB_APP_PORT:-3000}/" >/dev/null
+pnpm exec dotenvx run --convention=flow -- sg docker -c 'docker compose --profile prod down'
+```
+
+Stop any stack before starting **`apps/web`** E2E (also uses port **3000**).
 
 ### Gotchas
 

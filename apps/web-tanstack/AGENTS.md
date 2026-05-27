@@ -12,7 +12,7 @@ Requires **`PORT`** (set **`WEB_APP_PORT`** in root `.env` / `.env.local`, or ex
 DOTENV_PRIVATE_KEY=<key> dotenvx run --convention=flow -- pnpm --filter web-tanstack dev
 ```
 
-`load-env.ts` runs from **`vite.config.ts`** (and Drizzle scripts). Do not run alongside **Next** (`apps/web`) on the same host port.
+`src/db/load-env.ts` runs from **`vite.config.ts`** (and Drizzle scripts). Do not run alongside **Next** (`apps/web`) on the same host port.
 
 Host **`db:migrate`** / **`db:seed`** need **`DATABASE_URL`** (Compose sets this in containers). Example for local Postgres on **`127.0.0.1:5432`**:
 
@@ -26,9 +26,14 @@ DATABASE_URL=postgresql://postgres:web_tanstack_local@127.0.0.1:5432/web_tanstac
 Compose is at the **repository root** (`compose.yaml`). Decrypt env, then start a profile:
 
 ```bash
-DOTENV_PRIVATE_KEY=<key> dotenvx run --convention=flow -- docker compose --profile dev up --build
-DOTENV_PRIVATE_KEY=<key> dotenvx run --convention=flow -- docker compose --profile prod up --build
+export DOTENV_PRIVATE_KEY=<key>
+pnpm exec dotenvx run --convention=flow -- sg docker -c \
+  'docker compose --profile dev up --build'
+pnpm exec dotenvx run --convention=flow -- sg docker -c \
+  'docker compose --profile prod up --build'
 ```
+
+On Cloud Agent VMs, **`sg docker`** is required because **`dotenvx run -- docker compose`** calls `/usr/bin/docker` directly (see root **`AGENTS.md`** → Docker access). On a normal host in the **`docker`** group, omit **`sg docker -c`**.
 
 Required keys are in committed encrypted **`.env`** (see **`.env.example`**). Overrides: gitignored **`.env.local`** or ambient env. **`WEB_APP_PORT`** maps to container **`PORT`**; **`DATABASE_URL`** is built in Compose from **`POSTGRES_*`**.
 
