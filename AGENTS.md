@@ -204,22 +204,13 @@ Use the same **`sg docker -c '…'`** pattern for **`down`**, **`logs`**, **`con
 
 #### Docker daemon recovery (iptables / wedged networks)
 
-If **`docker compose up`**, **`docker network create`**, or similar fails with iptables errors (e.g. **`Couldn't load target 'DOCKER-ISOLATION-STAGE-2'`** / missing **`DOCKER-ISOLATION-STAGE-*`**), reset the **daemon** (this is the only step that needs **`sudo`** for service control), then retry Compose:
+If **`docker compose up`**, **`docker network create`**, or similar fails with iptables errors (e.g. **`Couldn't load target 'DOCKER-ISOLATION-STAGE-2'`** / missing **`DOCKER-ISOLATION-STAGE-*`**), reset the daemon, verify bridge networking, then retry Compose. Same **`|| true`** on **`stop`** / **`pkill`** as **`.cursor/start.sh`** so a missing **`dockerd`** does not abort the script:
 
 ```bash
-sudo service docker stop
-sudo pkill -f dockerd
-sudo rm -f /var/run/docker*.pid
-sudo service docker start
+sudo service docker stop || true; sudo pkill -f dockerd || true; sudo rm -f /var/run/docker*.pid; sudo service docker start; sleep 3; if docker network create --driver bridge mynet1 >/dev/null 2>&1; then docker network rm mynet1 >/dev/null 2>&1; echo 'docker networking ok'; elif sg docker -c 'docker network create --driver bridge mynet1' >/dev/null 2>&1; then sg docker -c 'docker network rm mynet1' >/dev/null 2>&1; echo 'docker networking ok'; else echo 'docker networking not ok'; fi
 ```
 
-**Verify** bridge networking is healthy:
-
-```bash
-docker network create --driver bridge mynet1
-```
-
-If that succeeds, **`docker network rm mynet1`** and retry Compose. If you get **permission denied** on the socket, use **`sg docker -c '…'`** (see above). **`service docker stop`** may print **`docker-ssd.pid` / “refused to die”**; **`pkill`** and **`rm`** still clear stale pid files so **`service docker start`** can bring up a working daemon.
+**`docker networking ok`** only when **`mynet1`** is created successfully after the restart (then removed). **`docker networking not ok`** if create still fails. **`service docker stop`** may print **`docker-ssd.pid` / “refused to die”**; **`pkill`** and **`rm`** still clear stale pid files. If create fails with **permission denied** on the socket, the **`sg docker`** branch covers Cloud Agent VMs (see **`sg docker`** above).
 
 ### Gotchas
 
