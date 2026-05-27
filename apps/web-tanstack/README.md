@@ -13,7 +13,7 @@ Overrides: gitignored **`.env.local`**, or ambient env ([dotenvx precedence](htt
 From the repository root (requires **`DOTENV_PRIVATE_KEY`**; **`PORT`** comes from **`WEB_APP_PORT`** in `.env`):
 
 ```bash
-DOTENV_PRIVATE_KEY=<key> dotenvx run --convention=flow -- pnpm --filter web-tanstack dev
+DOTENV_PRIVATE_KEY=<key> pnpm --filter web-tanstack exec dotenvx run --convention=flow -- pnpm --filter web-tanstack dev
 ```
 
 ## Docker Compose
@@ -21,8 +21,8 @@ DOTENV_PRIVATE_KEY=<key> dotenvx run --convention=flow -- pnpm --filter web-tans
 Compose: **[`compose.yaml`](/compose.yaml)**. Always decrypt on the host, then pass a profile:
 
 ```bash
-DOTENV_PRIVATE_KEY=<key> dotenvx run --convention=flow -- docker compose --profile dev up --build
-DOTENV_PRIVATE_KEY=<key> dotenvx run --convention=flow -- docker compose --profile prod up --build
+DOTENV_PRIVATE_KEY=<key> pnpm --filter web-tanstack exec dotenvx run --convention=flow -- docker compose --profile dev up --build
+DOTENV_PRIVATE_KEY=<key> pnpm --filter web-tanstack exec dotenvx run --convention=flow -- docker compose --profile prod up --build
 ```
 
 No defaults in `compose.yaml` — every required variable must come from decrypted `.env` (or overrides). **`WEB_APP_PORT`** is published on **`127.0.0.1`** and passed to the app as **`PORT`**. **`DATABASE_URL`** is assembled in Compose from **`POSTGRES_*`** (not stored in `.env`).
@@ -50,7 +50,7 @@ Compose injects **`DATABASE_URL`** into containers. On the host, set it explicit
 
 ```bash
 DATABASE_URL=postgresql://postgres:web_tanstack_local@127.0.0.1:5432/web_tanstack \
-  DOTENV_PRIVATE_KEY=<key> dotenvx run --convention=flow -- pnpm --filter web-tanstack db:migrate
+  DOTENV_PRIVATE_KEY=<key> pnpm --filter web-tanstack exec dotenvx run --convention=flow -- pnpm --filter web-tanstack db:migrate
 ```
 
 Structural edits (ports, UID): gitignored **`compose.override.yaml`** — copy **[`compose.override.yaml.example`](/compose.override.yaml.example)**.

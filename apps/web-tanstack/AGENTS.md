@@ -9,16 +9,16 @@ Also read the **root [`AGENTS.md`](../../AGENTS.md)** for monorepo-wide rules, C
 Requires **`PORT`** (set **`WEB_APP_PORT`** in root `.env` / `.env.local`, or export **`PORT`**) and **`DOTENV_PRIVATE_KEY`** (from team store / `.env.keys`):
 
 ```bash
-DOTENV_PRIVATE_KEY=<key> dotenvx run --convention=flow -- pnpm --filter web-tanstack dev
+DOTENV_PRIVATE_KEY=<key> pnpm --filter web-tanstack exec dotenvx run --convention=flow -- pnpm --filter web-tanstack dev
 ```
 
-`src/db/load-env.ts` runs from **`vite.config.ts`** (and Drizzle scripts). Do not run alongside **Next** (`apps/web`) on the same host port.
+`src/layers/shared/env/load-env.ts` runs from **`vite.config.ts`** (and Drizzle scripts). Do not run alongside **Next** (`apps/web`) on the same host port.
 
 Host **`db:migrate`** / **`db:seed`** need **`DATABASE_URL`** (Compose sets this in containers). Example for local Postgres on **`127.0.0.1:5432`**:
 
 ```bash
 DATABASE_URL=postgresql://postgres:web_tanstack_local@127.0.0.1:5432/web_tanstack \
-  DOTENV_PRIVATE_KEY=<key> dotenvx run --convention=flow -- pnpm --filter web-tanstack db:migrate
+  DOTENV_PRIVATE_KEY=<key> pnpm --filter web-tanstack exec dotenvx run --convention=flow -- pnpm --filter web-tanstack db:migrate
 ```
 
 ## Docker Compose
@@ -27,9 +27,9 @@ Compose is at the **repository root** (`compose.yaml`). Decrypt env, then start 
 
 ```bash
 export DOTENV_PRIVATE_KEY=<key>
-pnpm exec dotenvx run --convention=flow -- sg docker -c \
+pnpm --filter web-tanstack exec dotenvx run --convention=flow -- sg docker -c \
   'docker compose --profile dev up --build'
-pnpm exec dotenvx run --convention=flow -- sg docker -c \
+pnpm --filter web-tanstack exec dotenvx run --convention=flow -- sg docker -c \
   'docker compose --profile prod up --build'
 ```
 

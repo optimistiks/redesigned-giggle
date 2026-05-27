@@ -175,8 +175,8 @@ Docker and Docker Compose are pre-installed on Cloud Agent VMs. The `web-tanstac
 **Start (decrypt `.env`, then Compose):**
 
 ```bash
-DOTENV_PRIVATE_KEY=<from .env.keys> dotenvx run --convention=flow -- docker compose --profile dev up --build
-DOTENV_PRIVATE_KEY=<…> dotenvx run --convention=flow -- docker compose --profile prod up --build
+DOTENV_PRIVATE_KEY=<from .env.keys> pnpm --filter web-tanstack exec dotenvx run --convention=flow -- docker compose --profile dev up --build
+DOTENV_PRIVATE_KEY=<…> pnpm --filter web-tanstack exec dotenvx run --convention=flow -- docker compose --profile prod up --build
 ```
 
 On Cloud Agent VMs, if you see **permission denied** on the Docker socket, see **`sg docker`** below (same idea as **Docker daemon recovery** for iptables).
@@ -196,7 +196,7 @@ If **`docker compose`** (or **`dotenvx run -- … docker compose`**) fails with 
 
 ```bash
 export DOTENV_PRIVATE_KEY=<from .env.keys>
-pnpm exec dotenvx run --convention=flow -- sg docker -c \
+pnpm --filter web-tanstack exec dotenvx run --convention=flow -- sg docker -c \
   'docker compose --profile dev up --build'
 ```
 

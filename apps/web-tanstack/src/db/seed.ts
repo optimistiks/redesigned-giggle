@@ -1,4 +1,4 @@
-import '../load-env.ts'
+import '../layers/shared/env/load-env.ts'
 
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { reset, seed } from 'drizzle-seed'

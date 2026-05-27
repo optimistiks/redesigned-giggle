@@ -35,7 +35,6 @@ const fsdBoundaries = {
       'src/components/**/*.{ts,tsx}',
       'src/integrations/**/*.{ts,tsx}',
       'src/db/**/*.{ts,tsx}',
-      'src/load-env.ts',
       'src/styles.css',
     ],
     'boundaries/ignore': ['src/**/*.test.ts'],
@@ -58,7 +57,6 @@ const fsdBoundaries = {
         mode: 'full',
       },
       { type: 'legacy-db', pattern: 'src/db/**/*', mode: 'full' },
-      { type: 'bootstrap', pattern: 'src/load-env.ts', mode: 'full' },
       { type: 'entry-styles', pattern: 'src/styles.css', mode: 'full' },
       { type: 'app', pattern: 'src/layers/app', mode: 'folder' },
       {
@@ -172,7 +170,7 @@ const fsdBoundaries = {
           },
           {
             from: { type: 'legacy-db' },
-            allow: { to: { type: ['legacy-db', 'bootstrap'] } },
+            allow: { to: { type: ['legacy-db', 'shared'] } },
           },
         ],
       },
