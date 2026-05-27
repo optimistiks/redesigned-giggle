@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "vite dev --host 0.0.0.0",
     "build": "vite build",
-    "start": "tsx ./scripts/start-server.ts",
+    "start": "dotenvx run --convention=flow -- node .output/server/index.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",

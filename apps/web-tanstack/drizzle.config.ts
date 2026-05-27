@@ -1,4 +1,4 @@
-import './src/db/load-env.ts'
+import './src/load-env.ts'
 
 import { defineConfig } from 'drizzle-kit'
 
