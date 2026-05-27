@@ -175,29 +175,32 @@ Docker and Docker Compose are pre-installed on Cloud Agent VMs. The `web-tanstac
 **Start (decrypt `.env`, then Compose):**
 
 ```bash
-export DOTENV_PRIVATE_KEY=<from .env.keys>
-pnpm exec dotenvx run --convention=flow -- sg docker -c \
-  'docker compose --profile dev up --build'
-pnpm exec dotenvx run --convention=flow -- sg docker -c \
-  'docker compose --profile prod up --build'
+DOTENV_PRIVATE_KEY=<from .env.keys> dotenvx run --convention=flow -- docker compose --profile dev up --build
+DOTENV_PRIVATE_KEY=<…> dotenvx run --convention=flow -- docker compose --profile prod up --build
 ```
 
-Use the same `sg docker -c '…'` wrapper for `down`, `logs`, etc. On a normal host where your login session already has the **`docker`** group, `dotenvx run --convention=flow -- docker compose …` is enough.
+On Cloud Agent VMs, if you see **permission denied** on the Docker socket, see **`sg docker`** below (same idea as **Docker daemon recovery** for iptables).
 
 - Required env is in committed encrypted **`.env`** (`POSTGRES_*`, `WEB_APP_PORT`); see **`.env.example`**. Compose uses **`${VAR:?}`** — no inline defaults.
 - **`DOTENV_PRIVATE_KEY`** must be in the environment for Compose interpolation and for web services (not stored in `.env`).
 - Web port: **`WEB_APP_PORT`** → container **`PORT`**, published on **`127.0.0.1` only**. Do not run both profiles or **`apps/web`** on the same host port.
 - **Postgres** (`postgres:17-alpine`, **`127.0.0.1:5432`**) in both profiles. **`DATABASE_URL`** is built in Compose from **`POSTGRES_*`**. See **`apps/web-tanstack/README.md`**.
-- Dev **named volumes** cache `node_modules`; after lockfile changes: `… sg docker -c 'docker compose --profile dev down -v'` then rebuild.
+- Dev **named volumes** cache `node_modules`; after lockfile changes: `docker compose --profile dev down -v` then rebuild.
 - Storage driver: **`fuse-overlayfs`** in **`.cursor/Dockerfile`** / `/etc/docker/daemon.json`.
 
-#### Cloud Agent: Docker access (no root for Compose)
+#### Cloud Agent: Docker socket (`sg docker`)
 
-- **`.cursor/Dockerfile`** adds **`ubuntu`** to the **`docker`** group (`usermod -aG docker ubuntu`).
-- Agent shells often show `groups` **without** `docker` even though `getent group docker` lists `ubuntu` — supplementary groups are not refreshed in an existing session.
-- **`.cursor/install.sh`** adds a **`docker()`** bash function: `sudo -g docker -E docker "$@"` (runs as the **`docker`** group, preserves env). Use **`docker compose`** in an **interactive** shell so that wrapper applies.
-- **`dotenvx run -- docker compose`** invokes **`/usr/bin/docker` directly**, bypassing the wrapper → **permission denied** on the socket. Use **`sg docker -c 'docker compose …'`** instead (no **`sudo -E`**, no root).
-- **Do not** run **`sudo -E docker compose`** or **`sudo docker compose`** for this stack — that escalates to **root** and is unnecessary.
+On Cloud Agent VMs, **`ubuntu` is in the `docker` group** (see **`.cursor/Dockerfile`**), but the agent shell often does not list **`docker`** in `groups` even though `getent group docker` includes **`ubuntu`**. Interactive shells may use the **`docker()`** wrapper from **`.cursor/install.sh`**; **`dotenvx run -- docker compose`** calls **`/usr/bin/docker` directly** and skips that wrapper.
+
+If **`docker compose`** (or **`dotenvx run -- … docker compose`**) fails with **permission denied** on **`unix:///var/run/docker.sock`**, run the Compose command with the **`docker` group** via **`sg`** (switch group — not root, not **`sudo -E`**):
+
+```bash
+export DOTENV_PRIVATE_KEY=<from .env.keys>
+pnpm exec dotenvx run --convention=flow -- sg docker -c \
+  'docker compose --profile dev up --build'
+```
+
+Use the same **`sg docker -c '…'`** pattern for **`down`**, **`logs`**, **`config`**, and network checks. On a normal host where **`groups`** already includes **`docker`**, plain **`dotenvx run --convention=flow -- docker compose …`** is enough. Do not use **`sudo -E docker compose`** or **`sudo docker compose`** for this stack.
 
 #### Docker daemon recovery (iptables / wedged networks)
 
@@ -210,32 +213,13 @@ sudo rm -f /var/run/docker*.pid
 sudo service docker start
 ```
 
-**Verify** bridge networking (use **`sg docker`** if your session lacks the group on `id`):
+**Verify** bridge networking is healthy:
 
 ```bash
-sg docker -c 'docker network create --driver bridge mynet1'
-sg docker -c 'docker network rm mynet1'
+docker network create --driver bridge mynet1
 ```
 
-`service docker stop` may print **`docker-ssd.pid` / “refused to die”**; **`pkill`** and **`rm`** still clear stale pid files so **`service docker start`** can recover.
-
-#### Compose smoke check (agents)
-
-After env changes, confirm both profiles serve the app (port from decrypted **`WEB_APP_PORT`**, usually **3000**):
-
-```bash
-export DOTENV_PRIVATE_KEY=<from .env.keys>
-pnpm exec dotenvx run --convention=flow -- sg docker -c \
-  'docker compose --profile dev up --build -d'
-curl -fsS "http://127.0.0.1:${WEB_APP_PORT:-3000}/" >/dev/null
-pnpm exec dotenvx run --convention=flow -- sg docker -c 'docker compose --profile dev down'
-pnpm exec dotenvx run --convention=flow -- sg docker -c \
-  'docker compose --profile prod up --build -d'
-curl -fsS "http://127.0.0.1:${WEB_APP_PORT:-3000}/" >/dev/null
-pnpm exec dotenvx run --convention=flow -- sg docker -c 'docker compose --profile prod down'
-```
-
-Stop any stack before starting **`apps/web`** E2E (also uses port **3000**).
+If that succeeds, **`docker network rm mynet1`** and retry Compose. If you get **permission denied** on the socket, use **`sg docker -c '…'`** (see above). **`service docker stop`** may print **`docker-ssd.pid` / “refused to die”**; **`pkill`** and **`rm`** still clear stale pid files so **`service docker start`** can bring up a working daemon.
 
 ### Gotchas
 
