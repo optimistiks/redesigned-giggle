@@ -54,7 +54,6 @@ ENV CI=true
 USER node
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store,uid=${UID},gid=${GID} \
   pnpm install
-EXPOSE 3000
 CMD ["turbo", "run", "dev", "--filter=web-tanstack"]
 
 # Production build artifact (.output via Nitro).

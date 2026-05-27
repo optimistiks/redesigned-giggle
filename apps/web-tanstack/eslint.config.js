@@ -170,7 +170,7 @@ const fsdBoundaries = {
           },
           {
             from: { type: 'legacy-db' },
-            allow: { to: { type: ['legacy-db'] } },
+            allow: { to: { type: ['legacy-db', 'shared'] } },
           },
         ],
       },

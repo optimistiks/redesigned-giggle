@@ -1,7 +1,6 @@
-import { config } from 'dotenv'
-import { defineConfig } from 'drizzle-kit'
+import './src/layers/shared/env/load-env.ts'
 
-config({ path: ['.env.local', '.env'] })
+import { defineConfig } from 'drizzle-kit'
 
 export default defineConfig({
   out: './drizzle',

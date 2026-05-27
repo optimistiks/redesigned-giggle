@@ -170,36 +170,47 @@ The **update script** (runs automatically on VM startup) handles:
 
 ### Docker Compose (`apps/web-tanstack`)
 
-Docker and Docker Compose are pre-installed in the Cloud Agent VM. The `web-tanstack` app has a Docker Compose setup at the repo root (`compose.yaml`). **Always pass a profile** — there is no default stack:
+Docker and Docker Compose are pre-installed on Cloud Agent VMs. The `web-tanstack` stack lives at the repo root (`compose.yaml`). **Always pass a profile** — there is no default stack.
+
+**Start (decrypt `.env`, then Compose):**
 
 ```bash
-docker compose --profile dev up --build   # dev with Vite HMR
-docker compose --profile prod up --build  # production Nitro build
+DOTENV_PRIVATE_KEY=<from .env.keys> pnpm --filter web-tanstack exec dotenvx run --convention=flow -- docker compose --profile dev up --build
+DOTENV_PRIVATE_KEY=<…> pnpm --filter web-tanstack exec dotenvx run --convention=flow -- docker compose --profile prod up --build
 ```
 
-- Both profiles publish the web app on **`127.0.0.1:3000`** only — do not run simultaneously with each other or with a host dev server on the same port.
-- Both profiles also start **Postgres** (`postgres:17-alpine`) with a named data volume; the DB is published on **`127.0.0.1:5432`** only. See **`apps/web-tanstack/README.md`** (Compose → Postgres).
-- Dev profile uses **named volumes** for `node_modules` and pnpm store. Run `docker compose --profile dev down -v` to clear volumes after dependency changes (**`-v`** also wipes the Compose Postgres volume).
-- `/etc/docker/daemon.json` sets **`"storage-driver": "fuse-overlayfs"`** (see **`.cursor/Dockerfile`**; the live VM file matches).
+On Cloud Agent VMs, if you see **permission denied** on the Docker socket, see **`sg docker`** below (same idea as **Docker daemon recovery** for iptables).
 
-If **`docker compose up`**, **`docker network create`**, or similar fails with iptables errors (e.g. **`Couldn't load target 'DOCKER-ISOLATION-STAGE-2'`** / missing **`DOCKER-ISOLATION-STAGE-*`** chain), treat the Docker daemon as wedged and reset it **before** retrying.
+- Required env is in committed encrypted **`.env`** (`POSTGRES_*`, `WEB_APP_PORT`); see **`.env.example`**. Compose uses **`${VAR:?}`** — no inline defaults.
+- **`DOTENV_PRIVATE_KEY`** must be in the environment for Compose interpolation and for web services (not stored in `.env`).
+- Web port: **`WEB_APP_PORT`** → container **`PORT`**, published on **`127.0.0.1` only**. Do not run both profiles or **`apps/web`** on the same host port.
+- **Postgres** (`postgres:17-alpine`, **`127.0.0.1:5432`**) in both profiles. **`DATABASE_URL`** is built in Compose from **`POSTGRES_*`**. See **`apps/web-tanstack/README.md`**.
+- Dev **named volumes** cache `node_modules`; after lockfile changes: `docker compose --profile dev down -v` then rebuild.
+- Storage driver: **`fuse-overlayfs`** in **`.cursor/Dockerfile`** / `/etc/docker/daemon.json`.
 
-Run this sequence **in order** (same steps as **`.cursor/start.sh`** lines 10–14, but **omit** the `|| true` suffixes used in that script so **`service docker stop`** and **`pkill`** do not hide failures):
+#### Cloud Agent: Docker socket (`sg docker`)
+
+On Cloud Agent VMs, **`ubuntu` is in the `docker` group** (see **`.cursor/Dockerfile`**), but the agent shell often does not list **`docker`** in `groups` even though `getent group docker` includes **`ubuntu`**. Interactive shells may use the **`docker()`** wrapper from **`.cursor/install.sh`**; **`dotenvx run -- docker compose`** calls **`/usr/bin/docker` directly** and skips that wrapper.
+
+If **`docker compose`** (or **`dotenvx run -- … docker compose`**) fails with **permission denied** on **`unix:///var/run/docker.sock`**, run the Compose command with the **`docker` group** via **`sg`** (switch group — not root, not **`sudo -E`**):
 
 ```bash
-sudo service docker stop
-sudo pkill -f dockerd
-sudo rm -f /var/run/docker*.pid
-sudo service docker start
+export DOTENV_PRIVATE_KEY=<from .env.keys>
+pnpm --filter web-tanstack exec dotenvx run --convention=flow -- sg docker -c \
+  'docker compose --profile dev up --build'
 ```
 
-**Verify** bridge networking is healthy:
+Use the same **`sg docker -c '…'`** pattern for **`down`**, **`logs`**, **`config`**, and network checks. On a normal host where **`groups`** already includes **`docker`**, plain **`dotenvx run --convention=flow -- docker compose …`** is enough. Do not use **`sudo -E docker compose`** or **`sudo docker compose`** for this stack.
+
+#### Docker daemon recovery (iptables / wedged networks)
+
+If **`docker compose up`**, **`docker network create`**, or similar fails with iptables errors (e.g. **`Couldn't load target 'DOCKER-ISOLATION-STAGE-2'`** / missing **`DOCKER-ISOLATION-STAGE-*`**), run:
 
 ```bash
-docker network create --driver bridge mynet1
+sudo service docker stop || true; sudo pkill -f dockerd || true; sudo rm -f /var/run/docker*.pid; sudo service docker start; sleep 3; if docker network create --driver bridge mynet1 >/dev/null 2>&1; then docker network rm mynet1 >/dev/null 2>&1; echo 'docker networking ok'; elif sg docker -c 'docker network create --driver bridge mynet1' >/dev/null 2>&1; then sg docker -c 'docker network rm mynet1' >/dev/null 2>&1; echo 'docker networking ok'; else echo 'docker networking not ok'; fi
 ```
 
-If that succeeds, **`docker network rm mynet1`** and retry Compose. **`service docker stop`** may print a **`docker-ssd.pid` / “refused to die”** message; **`pkill`** and **`rm`** still clear stale **`dockerd`** / pid files so **`service docker start`** can bring up a working daemon.
+Prints **`docker networking ok`** if **`mynet1`** is created after the restart (then removed); **`docker networking not ok`** otherwise. Then retry Compose.
 
 ### Gotchas
 

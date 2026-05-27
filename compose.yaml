@@ -1,6 +1,11 @@
-# Project-wide Docker Compose. Always pass a profile — there is no default stack:
-#   docker compose --profile dev up --build
-#   docker compose --profile prod up --build
+# Project-wide Docker Compose. Always pass a profile — there is no default stack.
+#
+# Decrypt env for Compose interpolation, then start the stack:
+#   DOTENV_PRIVATE_KEY=<from .env.keys> dotenvx run --convention=flow -- docker compose --profile dev up --build
+#   DOTENV_PRIVATE_KEY=<…> dotenvx run --convention=flow -- docker compose --profile prod up --build
+#
+# Required variables live in committed encrypted `.env` (see `.env.example`). Overrides:
+# gitignored `.env.local` or ambient env (dotenvx precedence). Private key: `.env.keys` (gitignored).
 #
 # After dependency / lockfile changes: rebuild images; dev named volumes can cache
 # stale node_modules — use `docker compose --profile dev down -v` then `up --build`
@@ -13,12 +18,9 @@
 # UID/GID for the image `node` user default to 1000 in `apps/web-tanstack/Dockerfile`
 # (`ARG UID=1000` / `ARG GID=1000`). Override via `compose.override.yaml` if needed.
 #
-# Postgres (dev + prod profiles): local-only defaults; override POSTGRES_USER,
-# POSTGRES_PASSWORD, POSTGRES_DB via the shell or a root `.env` (see Docker Compose
-# interpolation precedence). DATABASE_URL defaults to the same connection string;
-# set DATABASE_URL explicitly to override the whole URL. Compose **prod** runs
-# **`pnpm --filter web-tanstack db:migrate`** (same **`drizzle-kit migrate`** as dev) on
-# web container start (not seed); **dev** migrations stay manual — see apps/web-tanstack/README.md.
+# Postgres (dev + prod profiles): `POSTGRES_*` from decrypted `.env`. Compose builds
+# `DATABASE_URL` for web services. **prod** runs `db:migrate` on web container start;
+# **dev** migrations stay manual — see apps/web-tanstack/README.md.
 
 name: redesigned-giggle
 
@@ -28,9 +30,9 @@ services:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-web_tanstack_local}
-      POSTGRES_DB: ${POSTGRES_DB:-web_tanstack}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
@@ -51,22 +53,22 @@ services:
       target: development
     volumes:
       - .:/repo
-      # Named volumes (not host bind mounts) so deps match the image `node` user
-      # and tools (e.g. Vite) can write under package node_modules.
       - web_tanstack_node_modules:/repo/node_modules
       - web_tanstack_app_node_modules:/repo/apps/web-tanstack/node_modules
       - web_tanstack_pnpm_store:/pnpm/store
     working_dir: /repo
     ports:
-      - '127.0.0.1:3000:3000'
+      - '127.0.0.1:${WEB_APP_PORT:?WEB_APP_PORT is required}:${WEB_APP_PORT:?WEB_APP_PORT is required}'
     depends_on:
       postgres:
         condition: service_healthy
     environment:
       NODE_ENV: development
-      DATABASE_URL: ${DATABASE_URL:-postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-web_tanstack_local}@postgres:5432/${POSTGRES_DB:-web_tanstack}}
+      DOTENV_PRIVATE_KEY: ${DOTENV_PRIVATE_KEY:?DOTENV_PRIVATE_KEY is required}
+      PORT: ${WEB_APP_PORT:?WEB_APP_PORT is required}
+      DATABASE_URL: postgresql://${POSTGRES_USER:?}:${POSTGRES_PASSWORD:?}@postgres:5432/${POSTGRES_DB:?}
     healthcheck:
-      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:3000/']
+      test: ['CMD-SHELL', 'curl -fsS http://127.0.0.1:$$PORT/']
       interval: 10s
       timeout: 5s
       retries: 12
@@ -80,16 +82,17 @@ services:
       dockerfile: apps/web-tanstack/Dockerfile
       target: production
     ports:
-      - '127.0.0.1:3000:3000'
+      - '127.0.0.1:${WEB_APP_PORT:?WEB_APP_PORT is required}:${WEB_APP_PORT:?WEB_APP_PORT is required}'
     depends_on:
       postgres:
         condition: service_healthy
     environment:
       NODE_ENV: production
-      PORT: '3000'
-      DATABASE_URL: ${DATABASE_URL:-postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-web_tanstack_local}@postgres:5432/${POSTGRES_DB:-web_tanstack}}
+      DOTENV_PRIVATE_KEY: ${DOTENV_PRIVATE_KEY:?DOTENV_PRIVATE_KEY is required}
+      PORT: ${WEB_APP_PORT:?WEB_APP_PORT is required}
+      DATABASE_URL: postgresql://${POSTGRES_USER:?}:${POSTGRES_PASSWORD:?}@postgres:5432/${POSTGRES_DB:?}
     healthcheck:
-      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:3000/']
+      test: ['CMD-SHELL', 'curl -fsS http://127.0.0.1:$$PORT/']
       interval: 10s
       timeout: 5s
       retries: 6
