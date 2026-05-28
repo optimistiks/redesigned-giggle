@@ -16,10 +16,8 @@ ENV PATH="$PNPM_HOME:$PATH"
 RUN apt-get update \
   && apt-get install -y --no-install-recommends curl \
   && rm -rf /var/lib/apt/lists/* \
-  && corepack enable \
-  && corepack prepare pnpm@10.32.0 --activate \
+  && npm install -g corepack \
   && pnpm config set store-dir /pnpm/store \
-  && npm install -g turbo@2.8.20 \
   && groupmod -g "${GID}" node \
   && usermod -u "${UID}" -g "${GID}" node \
   && mkdir -p /pnpm/store \
