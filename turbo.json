@@ -21,6 +21,9 @@
     "lint": {
       "cache": false
     },
+    "type-check": {
+      "cache": false
+    },
     "format": {
       "cache": false
     },

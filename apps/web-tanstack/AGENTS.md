@@ -6,40 +6,46 @@ Also read the **root [`AGENTS.md`](../../AGENTS.md)** for monorepo-wide rules, C
 
 ## Local dev (host)
 
-Requires **`PORT`** (set **`WEB_APP_PORT`** in root `.env` / `.env.local`, or export **`PORT`**) and **`DOTENV_PRIVATE_KEY`** (from team store / `.env.keys`):
+From the repository root:
 
 ```bash
-DOTENV_PRIVATE_KEY=<key> pnpm --filter web-tanstack exec dotenvx run --convention=flow -- pnpm --filter web-tanstack dev
+cp apps/web-tanstack/.env.example apps/web-tanstack/.env
+pnpm install
+pnpm dev
 ```
 
-`src/layers/shared/env/load-env.ts` runs from **`vite.config.ts`** (and Drizzle scripts). Do not run alongside **Next** (`apps/web`) on the same host port.
+TanStack Start / Vite load **`apps/web-tanstack/.env`** automatically. Required vars: **`PORT`**, **`DATABASE_URL`**, and **`POSTGRES_*`** (for dev Postgres compose). Do not run alongside **Next** (`apps/web`) on the same host port.
 
-Host **`db:migrate`** / **`db:seed`** need **`DATABASE_URL`** (Compose sets this in containers). Example for local Postgres on **`127.0.0.1:5432`**:
+### Postgres (optional)
+
+Start a local Postgres container when you need the database:
 
 ```bash
-DATABASE_URL=postgresql://postgres:web_tanstack_local@127.0.0.1:5432/web_tanstack \
-  DOTENV_PRIVATE_KEY=<key> pnpm --filter web-tanstack exec dotenvx run --convention=flow -- pnpm --filter web-tanstack db:migrate
+cd apps/web-tanstack
+docker compose -f compose.dev.yaml up -d
+pnpm --filter web-tanstack db:migrate
 ```
 
-## Docker Compose
+Without Postgres running, **`pnpm dev`** still starts the app; DB calls fail until the container is up.
 
-Compose is at the **repository root** (`compose.yaml`). Decrypt env, then start a profile:
+### DB commands
+
+Drizzle CLI scripts load **`.env`** via **`dotenv`** (`drizzle.config.ts`, `db:seed`):
 
 ```bash
-export DOTENV_PRIVATE_KEY=<key>
-pnpm --filter web-tanstack exec dotenvx run --convention=flow -- sg docker -c \
-  'docker compose --profile dev up --build'
-pnpm --filter web-tanstack exec dotenvx run --convention=flow -- sg docker -c \
-  'docker compose --profile prod up --build'
+pnpm --filter web-tanstack db:migrate
+pnpm --filter web-tanstack db:seed
 ```
 
-On Cloud Agent VMs, **`sg docker`** is required because **`dotenvx run -- docker compose`** calls `/usr/bin/docker` directly (see root **`AGENTS.md`** → Docker access). On a normal host in the **`docker`** group, omit **`sg docker -c`**.
+## Production Docker image
 
-Required keys are in committed encrypted **`.env`** (see **`.env.example`**). Overrides: gitignored **`.env.local`** or ambient env. **`WEB_APP_PORT`** maps to container **`PORT`**; **`DATABASE_URL`** is built in Compose from **`POSTGRES_*`**.
+Production-only **`Dockerfile`** at **`apps/web-tanstack/Dockerfile`**. Build from the **repository root**:
 
-**`prod`** runs **`db:migrate`** then **`start`** on container start (**no seed**). For **`dev`**, run migrate/seed manually — see **`README.md`**.
+```bash
+docker build -f apps/web-tanstack/Dockerfile -t web-tanstack .
+```
 
-If Docker fails with iptables / **`DOCKER-ISOLATION-STAGE-*`**, follow **root [`AGENTS.md`](../../AGENTS.md) → Docker Compose → Docker daemon recovery**.
+Runtime expects **`DATABASE_URL`** and **`PORT`** from the container environment (Kamal later). Migrations are **not** run on container start.
 
 ## Lint / test
 

@@ -2,57 +2,56 @@
 
 Minimal [TanStack Start](https://tanstack.com/start) sample in this monorepo (Nitro Node preset).
 
-## Environment (dotenvx)
+## Environment
 
-Secrets live in committed **encrypted** [`.env`](/.env) at the repo root (`POSTGRES_*`, `WEB_APP_PORT`). See [`.env.example`](/.env.example). Private key: **`.env.keys`** (gitignored — get `DOTENV_PRIVATE_KEY` from your team).
-
-Overrides: gitignored **`.env.local`**, or ambient env ([dotenvx precedence](https://dotenvx.com/docs/cli/run-environment-variable-precedence)). Load order: [`dotenvx run --convention=flow`](https://dotenvx.com/docs/cli/run-convention-flow).
-
-## Local dev (host Node)
-
-From the repository root (requires **`DOTENV_PRIVATE_KEY`**; **`PORT`** comes from **`WEB_APP_PORT`** in `.env`):
+Copy the example env file before first run:
 
 ```bash
-DOTENV_PRIVATE_KEY=<key> pnpm --filter web-tanstack exec dotenvx run --convention=flow -- pnpm --filter web-tanstack dev
+cp apps/web-tanstack/.env.example apps/web-tanstack/.env
 ```
 
-## Docker Compose
+Variables live in gitignored **`apps/web-tanstack/.env`**. See **`.env.example`** for defaults. TanStack Start / Vite load env automatically for **`pnpm dev`**; Drizzle CLI scripts load **`.env`** via **`dotenv`**.
 
-Compose: **[`compose.yaml`](/compose.yaml)**. Always decrypt on the host, then pass a profile:
+| Variable            | Example                                                                |
+| ------------------- | ---------------------------------------------------------------------- |
+| `PORT`              | `3000`                                                                 |
+| `DATABASE_URL`      | `postgresql://postgres:web_tanstack_local@127.0.0.1:5432/web_tanstack` |
+| `POSTGRES_USER`     | `postgres`                                                             |
+| `POSTGRES_PASSWORD` | `web_tanstack_local`                                                   |
+| `POSTGRES_DB`       | `web_tanstack`                                                         |
+
+## Local dev
+
+From the repository root:
 
 ```bash
-DOTENV_PRIVATE_KEY=<key> pnpm --filter web-tanstack exec dotenvx run --convention=flow -- docker compose --profile dev up --build
-DOTENV_PRIVATE_KEY=<key> pnpm --filter web-tanstack exec dotenvx run --convention=flow -- docker compose --profile prod up --build
+pnpm install
+pnpm dev
 ```
 
-No defaults in `compose.yaml` — every required variable must come from decrypted `.env` (or overrides). **`WEB_APP_PORT`** is published on **`127.0.0.1`** and passed to the app as **`PORT`**. **`DATABASE_URL`** is assembled in Compose from **`POSTGRES_*`** (not stored in `.env`).
+Root **`pnpm dev`** runs all workspace **`dev`** scripts except legacy **`apps/web`** (Next.js).
 
-### Postgres (Compose)
+## Postgres (dev compose)
 
-Both profiles start **`postgres:17-alpine`** (`postgres_data` volume, host **`127.0.0.1:5432`**).
-
-| Variable (in `.env`) | POC value            |
-| -------------------- | -------------------- |
-| `POSTGRES_USER`      | `postgres`           |
-| `POSTGRES_PASSWORD`  | `web_tanstack_local` |
-| `POSTGRES_DB`        | `web_tanstack`       |
-| `WEB_APP_PORT`       | `3000`               |
-
-**`prod`:** `db:migrate` then `start` on container start. **`dev`:** migrate/seed manually inside the dev container (`cwd` `/repo`):
+Optional local Postgres via **[`compose.dev.yaml`](./compose.dev.yaml)**:
 
 ```bash
-pnpm --filter web-tanstack run db:migrate && pnpm --filter web-tanstack run db:seed
+cd apps/web-tanstack
+docker compose -f compose.dev.yaml up -d
+pnpm --filter web-tanstack db:migrate
+pnpm --filter web-tanstack db:seed   # optional
 ```
 
-### Host DB commands (outside Compose)
+Postgres publishes **`127.0.0.1:5432`**. Stop with **`docker compose -f compose.dev.yaml down`**.
 
-Compose injects **`DATABASE_URL`** into containers. On the host, set it explicitly, e.g.:
+## Production Docker image
+
+Build from the **repository root** (monorepo context):
 
 ```bash
-DATABASE_URL=postgresql://postgres:web_tanstack_local@127.0.0.1:5432/web_tanstack \
-  DOTENV_PRIVATE_KEY=<key> pnpm --filter web-tanstack exec dotenvx run --convention=flow -- pnpm --filter web-tanstack db:migrate
+docker build -f apps/web-tanstack/Dockerfile -t web-tanstack .
 ```
 
-Structural edits (ports, UID): gitignored **`compose.override.yaml`** — copy **[`compose.override.yaml.example`](/compose.override.yaml.example)**.
+Pass **`DATABASE_URL`** and **`PORT`** at runtime. Migrations are not run on container start.
 
 See **[`AGENTS.md`](./AGENTS.md)** and root **[`AGENTS.md`](/AGENTS.md)** for monorepo conventions.

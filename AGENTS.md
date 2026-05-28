@@ -80,7 +80,7 @@ This repository is a **pnpm** + **Turborepo** monorepo (`pnpm-workspace.yaml`: `
 | Path                                                         | Focus                                                                                |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
 | [`apps/web/AGENTS.md`](apps/web/AGENTS.md)                   | Next.js Telegram Mini App, Vercel env, framework entry at **`src/app/`**, Vitest/E2E |
-| [`apps/web-tanstack/AGENTS.md`](apps/web-tanstack/AGENTS.md) | TanStack Start sample, Docker Compose                                                |
+| [`apps/web-tanstack/AGENTS.md`](apps/web-tanstack/AGENTS.md) | TanStack Start sample, dev Postgres compose, production Dockerfile                   |
 
 Agents should read the **nearest `AGENTS.md`** to the files they edit, in addition to this root file.
 
@@ -88,7 +88,7 @@ Agents should read the **nearest `AGENTS.md`** to the files they edit, in additi
 
 - **Node.js 26.2** is required. Installed as the nvm default by the update script — future agents get it automatically.
 - **pnpm** is managed via **corepack** (reads `"packageManager": "pnpm@10.32.0"` from root `package.json`). No global pnpm install needed.
-- **Root scripts** (`dev`, `build`, `start`, `lint`, `test`, `test:browser`, `test:e2e`, `format`, `format:fix`) are run from the **workspace root** and dispatched via **Turborepo** (`turbo.json`). Individual packages opt in via their own `package.json` `scripts`.
+- **Root scripts** (`dev`, `build`, `start`, `lint`, `type-check`, `test`, `test:browser`, `test:e2e`, `format`, `format:fix`) are run from the **workspace root** and dispatched via **Turborepo** (`turbo.json`). Individual packages opt in via their own `package.json` `scripts`.
 - **Format:** `pnpm run format` / `pnpm run format:fix` — Prettier across packages that define `format` / `format:fix`.
 
 #### Testing
@@ -142,6 +142,7 @@ After implementation is done, **you MUST run these checks and fix any failures b
 ```
 pnpm run format          # auto-fix formatting
 pnpm run lint            # ESLint (packages that define lint)
+pnpm run type-check      # TypeScript (packages that define type-check)
 pnpm run build           # production build
 pnpm run test            # Vitest (per package wiring)
 pnpm run test:e2e        # Playwright E2E (per package wiring)
@@ -168,39 +169,36 @@ The **update script** (runs automatically on VM startup) handles:
 - `apps/web` dev server works without a Telegram client; `src/mockEnv.ts` mocks the Telegram SDK in the browser.
 - `apps/web` `/api/bot` route **throws at import time** if `BOT_TOKEN` is unset — this is expected behavior, not a bug. The env is provided via Vercel env pull.
 
-### Docker Compose (`apps/web-tanstack`)
+### Docker Compose (dev Postgres)
 
-Docker and Docker Compose are pre-installed on Cloud Agent VMs. The `web-tanstack` stack lives at the repo root (`compose.yaml`). **Always pass a profile** — there is no default stack.
+Docker and Docker Compose are pre-installed on Cloud Agent VMs. Dev Postgres for **`web-tanstack`** lives at **`apps/web-tanstack/compose.dev.yaml`** (Postgres only — the app runs on the host via **`pnpm dev`**).
 
-**Start (decrypt `.env`, then Compose):**
+**Start Postgres:**
 
 ```bash
-DOTENV_PRIVATE_KEY=<from .env.keys> pnpm --filter web-tanstack exec dotenvx run --convention=flow -- docker compose --profile dev up --build
-DOTENV_PRIVATE_KEY=<…> pnpm --filter web-tanstack exec dotenvx run --convention=flow -- docker compose --profile prod up --build
+cd apps/web-tanstack
+cp .env.example .env   # if not done yet
+docker compose -f compose.dev.yaml up -d
 ```
 
-On Cloud Agent VMs, if you see **permission denied** on the Docker socket, see **`sg docker`** below (same idea as **Docker daemon recovery** for iptables).
+On Cloud Agent VMs, if you see **permission denied** on the Docker socket, see **`sg docker`** below.
 
-- Required env is in committed encrypted **`.env`** (`POSTGRES_*`, `WEB_APP_PORT`); see **`.env.example`**. Compose uses **`${VAR:?}`** — no inline defaults.
-- **`DOTENV_PRIVATE_KEY`** must be in the environment for Compose interpolation and for web services (not stored in `.env`).
-- Web port: **`WEB_APP_PORT`** → container **`PORT`**, published on **`127.0.0.1` only**. Do not run both profiles or **`apps/web`** on the same host port.
-- **Postgres** (`postgres:17-alpine`, **`127.0.0.1:5432`**) in both profiles. **`DATABASE_URL`** is built in Compose from **`POSTGRES_*`**. See **`apps/web-tanstack/README.md`**.
-- Dev **named volumes** cache `node_modules`; after lockfile changes: `docker compose --profile dev down -v` then rebuild.
+- Required env is in gitignored **`apps/web-tanstack/.env`**; see **`.env.example`**. Compose reads the same file via **`env_file`**.
+- **Postgres** (`postgres:17-alpine`, **`127.0.0.1:5432`**). Run **`pnpm --filter web-tanstack db:migrate`** after Postgres is healthy.
 - Storage driver: **`fuse-overlayfs`** in **`.cursor/Dockerfile`** / `/etc/docker/daemon.json`.
 
 #### Cloud Agent: Docker socket (`sg docker`)
 
-On Cloud Agent VMs, **`ubuntu` is in the `docker` group** (see **`.cursor/Dockerfile`**), but the agent shell often does not list **`docker`** in `groups` even though `getent group docker` includes **`ubuntu`**. Interactive shells may use the **`docker()`** wrapper from **`.cursor/install.sh`**; **`dotenvx run -- docker compose`** calls **`/usr/bin/docker` directly** and skips that wrapper.
+On Cloud Agent VMs, **`ubuntu` is in the `docker` group** (see **`.cursor/Dockerfile`**), but the agent shell often does not list **`docker`** in `groups` even though `getent group docker` includes **`ubuntu`**. Interactive shells may use the **`docker()`** wrapper from **`.cursor/install.sh`**; direct **`/usr/bin/docker compose`** calls skip that wrapper.
 
-If **`docker compose`** (or **`dotenvx run -- … docker compose`**) fails with **permission denied** on **`unix:///var/run/docker.sock`**, run the Compose command with the **`docker` group** via **`sg`** (switch group — not root, not **`sudo -E`**):
+If **`docker compose`** fails with **permission denied** on **`unix:///var/run/docker.sock`**, run Compose with the **`docker` group** via **`sg`** (switch group — not root, not **`sudo -E`**):
 
 ```bash
-export DOTENV_PRIVATE_KEY=<from .env.keys>
-pnpm --filter web-tanstack exec dotenvx run --convention=flow -- sg docker -c \
-  'docker compose --profile dev up --build'
+cd apps/web-tanstack
+sg docker -c 'docker compose -f compose.dev.yaml up -d'
 ```
 
-Use the same **`sg docker -c '…'`** pattern for **`down`**, **`logs`**, **`config`**, and network checks. On a normal host where **`groups`** already includes **`docker`**, plain **`dotenvx run --convention=flow -- docker compose …`** is enough. Do not use **`sudo -E docker compose`** or **`sudo docker compose`** for this stack.
+Use the same **`sg docker -c '…'`** pattern for **`down`**, **`logs`**, and **`config`**. On a normal host where **`groups`** already includes **`docker`**, plain **`docker compose …`** is enough.
 
 #### Docker daemon recovery (iptables / wedged networks)
 
@@ -217,4 +215,4 @@ Prints **`docker networking ok`** if **`mynet1`** is created after the restart (
 - Unit/integration tests in `apps/web` use **PGlite** (in-process Postgres mock) via Vitest alias — no real `DATABASE_URL` needed for `pnpm run test`.
 - E2E tests (`pnpm run test:e2e`) auto-start a dev server via Playwright `webServer` config; they need `.env.local` with `BOT_TOKEN` and `DATABASE_URL`.
 - `apps/web-tanstack` has a `test` script (single smoke test) but **no** `test:e2e` script; root `pnpm run test:e2e` only dispatches to `web`.
-- Standard commands (`lint`, `test`, `build`, `dev`, `format`) are documented in the root `package.json` and per-app `AGENTS.md` files — refer there for details.
+- Standard commands (`lint`, `type-check`, `test`, `build`, `dev`, `format`) are documented in the root `package.json` and per-app `AGENTS.md` files — refer there for details.

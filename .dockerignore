@@ -1,4 +1,4 @@
-# Used when Docker build context is the monorepo root (see root compose.yaml).
+# Used when Docker build context is the monorepo root (see apps/web-tanstack/Dockerfile).
 node_modules
 **/node_modules
 .turbo

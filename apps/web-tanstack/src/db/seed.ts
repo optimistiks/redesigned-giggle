@@ -1,17 +1,16 @@
-import '../layers/shared/env/load-env.ts'
-
+import 'dotenv/config'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { reset, seed } from 'drizzle-seed'
 
 import * as schema from './schema.ts'
 
-const url = process.env.DATABASE_URL
-if (!url) {
+if (!process.env.DATABASE_URL) {
   throw new Error('DATABASE_URL is required to run db:seed')
 }
 
+const db = drizzle(process.env.DATABASE_URL, { schema })
+
 async function main() {
-  const db = drizzle(url, { schema })
   await reset(db, schema)
   await seed(db, { todos: schema.todos })
 }

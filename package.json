@@ -7,9 +7,10 @@
   },
   "packageManager": "pnpm@11.4.0+sha512.f0febc7e37552ab485494a914241b338e0b3580b93d54ce31f00933015880863129038a1b4ae4e414a0ee63ac35bf21197e990172c4a68256450b5636310968f",
   "scripts": {
-    "dev": "turbo run dev",
+    "dev": "turbo run dev --filter=!web",
     "build": "turbo run build",
-    "start": "turbo run start --filter=web",
+    "type-check": "turbo run type-check",
+    "start": "turbo run start --filter=web-tanstack",
     "lint": "turbo run lint",
     "test": "turbo run test",
     "test:browser": "turbo run test:browser",
@@ -27,7 +28,6 @@
   },
   "devDependencies": {
     "@changesets/cli": "^2.30.0",
-    "@dotenvx/dotenvx": "1.69.1",
     "@playwright/test": "^1.60.0",
     "commitizen": "^4.3.1",
     "cz-conventional-changelog": "^3.3.0",

@@ -22,16 +22,19 @@ dependencies using the command:
 pnpm install
 ```
 
-## Docker (TanStack Start sample)
+## Local dev (TanStack Start)
 
-The repo includes a root [`compose.yaml`](compose.yaml) (project **`redesigned-giggle`**) for the **`web-tanstack`** app. **Dev** uses named volumes for workspace **`node_modules`** paths (see that file). Always pass **`--profile dev`** or **`--profile prod`** (plain `docker compose up` selects no services):
+Copy env and install, then run from the repo root:
 
 ```bash
-docker compose --profile dev up --build
-docker compose --profile prod up --build
+cp apps/web-tanstack/.env.example apps/web-tanstack/.env
+pnpm install
+pnpm dev
 ```
 
-Optional local overrides: copy [`compose.override.yaml.example`](compose.override.yaml.example) to **`compose.override.yaml`** (gitignored). Details: [`apps/web-tanstack/README.md`](apps/web-tanstack/README.md).
+Root **`pnpm dev`** runs all workspace **`dev`** scripts except legacy **`apps/web`** (Next.js). The TanStack app runs on the host (not Docker). Optional Postgres: see [`apps/web-tanstack/README.md`](apps/web-tanstack/README.md).
+
+Details: [`apps/web-tanstack/README.md`](apps/web-tanstack/README.md).
 
 ## Scripts
 
