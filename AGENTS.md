@@ -86,7 +86,7 @@ Agents should read the **nearest `AGENTS.md`** to the files they edit, in additi
 
 #### Build / Dev / Test
 
-- **Node.js 24** is required (`"engines": { "node": "24.x" }` in root `package.json`). Installed as the nvm default by the update script — future agents get it automatically.
+- **Node.js 26.2** is required. Installed as the nvm default by the update script — future agents get it automatically.
 - **pnpm** is managed via **corepack** (reads `"packageManager": "pnpm@10.32.0"` from root `package.json`). No global pnpm install needed.
 - **Root scripts** (`dev`, `build`, `start`, `lint`, `test`, `test:browser`, `test:e2e`, `format`, `format:fix`) are run from the **workspace root** and dispatched via **Turborepo** (`turbo.json`). Individual packages opt in via their own `package.json` `scripts`.
 - **Format:** `pnpm run format` / `pnpm run format:fix` — Prettier across packages that define `format` / `format:fix`.
@@ -155,7 +155,7 @@ Also ensure a **changeset** is included when required (see **Changesets** above)
 
 The **update script** (runs automatically on VM startup) handles:
 
-1. **Node.js 24** via nvm (installed as nvm default).
+1. **Node.js 26.2** via nvm (installed as nvm default).
 2. **corepack** enabled, **pnpm 10.32.0** activated.
 3. **`pnpm install`** for all workspace dependencies.
 4. **Playwright browsers** (chromium + webkit with system deps).

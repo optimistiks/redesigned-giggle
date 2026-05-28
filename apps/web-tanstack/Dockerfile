@@ -8,7 +8,7 @@
 ARG UID=1000
 ARG GID=1000
 
-FROM node:24-bookworm-slim AS base
+FROM node:26.2-slim AS base
 ARG UID
 ARG GID
 ENV PNPM_HOME="/pnpm"

@@ -1,5 +1,5 @@
 FROM ubuntu:noble
-ARG NODE_VERSION=26.1.0
+ARG NODE_VERSION=26.2
 
 RUN echo ".cursor/Dockerfile@v21"
 
