@@ -1,9 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
 
-import { loadPackageEnv } from './scripts/load-package-env.ts'
-
-loadPackageEnv('development')
-
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,

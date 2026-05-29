@@ -32,7 +32,7 @@ Without Postgres, **`pnpm dev`** still starts; DB routes fail until the containe
 
 ### DB commands
 
-Drizzle CLI and **`db:seed`** load env via Vite **`loadEnv`** (same chain as dev; see **`scripts/load-package-env.ts`**). Schema: **`src/layers/shared/db/schema.ts`**.
+Drizzle CLI and **`db:seed`** load **`.env`** + **`.env.local`** via inline **`dotenv`** in **`drizzle.config.ts`** / **`scripts/db-seed.ts`**. Schema: **`src/layers/shared/db/schema.ts`**.
 
 ```bash
 pnpm --filter web-tanstack db:migrate
@@ -77,7 +77,7 @@ Demo vertical slices: **`/fsd-demo`** (`src/layers/*/fsd-demo/`), **`/demo/todos
 
 ## Testing (Vitest)
 
-This package implements the **three Vitest projects** (unit / integration / browser) described in the root **[`AGENTS.md`](../../AGENTS.md)**. Config: **`vitest.config.ts`**. Single command: **`vitest run`**; env via **`loadPackageEnv('test')`** (Vite env chain; run **`env:decrypt`** first for secrets).
+This package implements the **three Vitest projects** (unit / integration / browser) described in the root **[`AGENTS.md`](../../AGENTS.md)**. Config: **`vitest.config.ts`**. Single command: **`vitest run`** (Vitest loads env; run **`env:decrypt`** first for secrets in **`.env.local`**).
 
 **This package only:** Vitest aliases **`@/layers/shared/db/client`** to **`src/__tests__/mocks/db-client.ts`** in tests (PGlite in-memory Postgres for integration tests).
 

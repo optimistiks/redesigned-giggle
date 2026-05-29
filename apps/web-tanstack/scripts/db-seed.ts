@@ -1,12 +1,13 @@
+import { config as loadDotenv } from 'dotenv'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { reset, seed } from 'drizzle-seed'
 
 import * as schema from '@/layers/shared/db/schema'
 
-import { loadPackageEnv } from './load-package-env.ts'
 import { resyncPostgresSerialSequence } from './utils.ts'
 
-loadPackageEnv('development')
+loadDotenv({ path: '.env.local' })
+loadDotenv()
 
 if (!process.env.DATABASE_URL) {
   throw new Error('DATABASE_URL is required to run db:seed')

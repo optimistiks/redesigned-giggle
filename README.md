@@ -27,8 +27,8 @@ pnpm install
 Copy env and install, then run from the repo root:
 
 ```bash
-cp apps/web-tanstack/.env.example apps/web-tanstack/.env
 pnpm install
+pnpm --filter web-tanstack env:decrypt   # requires age key; see apps/web-tanstack/README.md
 pnpm dev
 ```
 

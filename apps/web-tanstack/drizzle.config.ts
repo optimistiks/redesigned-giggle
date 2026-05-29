@@ -1,8 +1,9 @@
+import { config as loadDotenv } from 'dotenv'
 import { defineConfig } from 'drizzle-kit'
 
-import { loadPackageEnv } from './scripts/load-package-env.ts'
-
-loadPackageEnv('development')
+// Ambient process.env wins; then .env.local; then .env (dotenv default: no override).
+loadDotenv({ path: '.env.local' })
+loadDotenv()
 
 if (!process.env.DATABASE_URL) {
   throw new Error('DATABASE_URL is not set')

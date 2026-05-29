@@ -41,8 +41,12 @@ export default defineConfig({
           exclude: [...configDefaults.exclude, 'e2e/**'],
           browser: {
             enabled: true,
-            provider: playwright(),
             headless: true,
+            provider: playwright({
+              launchOptions: {
+                channel: 'chromium',
+              },
+            }),
             instances: [{ browser: 'chromium' }],
           },
         },
