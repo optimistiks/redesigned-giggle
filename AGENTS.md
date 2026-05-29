@@ -187,13 +187,15 @@ Docker and Docker Compose are pre-installed on Cloud Agent VMs. Dev Postgres for
 
 ```bash
 cd apps/web-tanstack
-cp .env.example .env   # if not done yet
+pnpm env:decrypt   # requires SOPS_AGE_KEY or SOPS_AGE_KEY_FILE
 docker compose -f compose.dev.yaml up -d
 ```
 
+If **`SOPS_AGE_KEY`** and **`SOPS_AGE_KEY_FILE`** are unset, **stop and ask the user** to provide an age private key before DB- or Compose-dependent work. Do not copy **`.env.example`** for secrets.
+
 On Cloud Agent VMs, if you see **permission denied** on the Docker socket, see **`sg docker`** below.
 
-- Required env is in gitignored **`apps/web-tanstack/.env`**; see **`.env.example`**. Compose reads the same file via **`env_file`**.
+- Public env is in committed **`apps/web-tanstack/.env`**; secrets are in **`.env.enc`** (SOPS). **`pnpm env:decrypt`** writes gitignored **`.env.local`**. Compose reads **`.env`** and **`.env.local`** via **`env_file`**.
 - **Postgres** on **`127.0.0.1:5432`** (image in **`compose.dev.yaml`**). Run **`pnpm --filter web-tanstack db:migrate`** after Postgres is healthy.
 - Storage driver: **`fuse-overlayfs`** in **`.cursor/Dockerfile`** / `/etc/docker/daemon.json`.
 

@@ -9,6 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       CI: "true"
+      SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -25,6 +26,16 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Install age and sops
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y age
+          curl -fsSL "https://github.com/getsops/sops/releases/download/v3.13.1/sops-v3.13.1.linux.amd64" -o /tmp/sops
+          sudo install -m 755 /tmp/sops /usr/local/bin/sops
+
+      - name: Decrypt web-tanstack secrets
+        run: pnpm --filter web-tanstack env:decrypt
+
       - name: Run format
         run: pnpm exec turbo run format --filter=!web
 
@@ -36,3 +47,9 @@ jobs:
 
       - name: Run build
         run: pnpm exec turbo run build --filter=!web
+
+      - name: Install Playwright browsers (web-tanstack Vitest browser)
+        run: pnpm --filter web-tanstack exec playwright install --with-deps chromium
+
+      - name: Run test
+        run: pnpm exec turbo run test --filter=web-tanstack

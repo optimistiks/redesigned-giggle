@@ -1,12 +1,8 @@
-import path from 'node:path'
-
-import { config as loadEnv } from 'dotenv'
 import { defineConfig, devices } from '@playwright/test'
 
-loadEnv({
-  path: path.resolve(process.cwd(), '.env'),
-  quiet: true,
-})
+import { loadPackageEnv } from './scripts/load-package-env.ts'
+
+loadPackageEnv('development')
 
 export default defineConfig({
   testDir: './e2e',

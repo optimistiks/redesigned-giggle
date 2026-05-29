@@ -1,12 +1,9 @@
 import { resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
-import { config as loadEnv } from 'dotenv'
 import { playwright } from '@vitest/browser-playwright'
 import { configDefaults, defineConfig } from 'vitest/config'
 
 const rootDir = __dirname
-
-loadEnv({ path: resolve(rootDir, '.env'), quiet: true })
 
 export default defineConfig({
   plugins: [react()],
