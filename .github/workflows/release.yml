@@ -13,6 +13,20 @@ jobs:
     runs-on: ubuntu-latest
     env:
       CI: "true"
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: web_tanstack_local
+          POSTGRES_DB: web_tanstack
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d web_tanstack"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -58,6 +72,18 @@ jobs:
 
       - name: Run test
         run: pnpm run test
+
+      - name: Prepare web-tanstack Postgres for E2E
+        working-directory: apps/web-tanstack
+        run: |
+          cat > .env <<'EOF'
+          PORT=3000
+          DATABASE_URL=postgresql://postgres:web_tanstack_local@127.0.0.1:5432/web_tanstack
+          POSTGRES_USER=postgres
+          POSTGRES_PASSWORD=web_tanstack_local
+          POSTGRES_DB=web_tanstack
+          EOF
+          pnpm db:migrate
 
       - name: Run e2e tests
         run: pnpm run test:e2e
