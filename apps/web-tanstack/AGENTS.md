@@ -86,7 +86,7 @@ This package implements the **three Vitest projects** (unit / integration / brow
 
 - **Config:** `playwright.config.ts`
 - **Specs:** `e2e/**/*.spec.ts`
-- **Projects:** **Desktop Chrome** and **Mobile Safari** (`devices['iPhone 12']`)
+- **Projects:** **Desktop Chrome** (`channel: 'chromium'` — new headless mode) and **Mobile Safari** (`devices['iPhone 12']`)
 - **Command:** `pnpm run test:e2e` from repo root starts **`pnpm dev`** via `webServer` and loads **`.env`** (requires **`DATABASE_URL`** — local: **`compose.dev.yaml`** + **`db:migrate`**).
 - **WebKit install:** e.g. `pnpm --filter web-tanstack exec playwright install --with-deps webkit`
 

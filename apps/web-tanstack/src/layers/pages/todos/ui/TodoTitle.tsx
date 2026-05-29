@@ -1,4 +1,4 @@
-import { normalizeTodoTitle } from '@/layers/shared/lib/normalize-todo-title'
+import { normalizeTodoTitle } from '@/layers/features/todos/lib/normalize-todo-title'
 
 type TodoTitleProps = {
   title: string
