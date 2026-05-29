@@ -26,7 +26,7 @@ function getPrimaryKeyColumnName(table: Table) {
  * @see https://github.com/drizzle-team/drizzle-orm/issues/3915#issuecomment-2762075363
  */
 export async function resyncPostgresSerialSequence(
-  db: NodePgDatabase,
+  db: NodePgDatabase<Record<string, unknown>>,
   table: Table,
 ) {
   const tableName = getTableName(table)

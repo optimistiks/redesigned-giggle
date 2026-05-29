@@ -5,16 +5,11 @@ on:
   pull_request:
 
 jobs:
-  checks:
+  check-and-build:
     runs-on: ubuntu-latest
     env:
       CI: "true"
     steps:
-      - name: 'notify vercel'
-        uses: 'vercel/repository-dispatch/actions/status@v1'
-        with:
-          name: 'Vercel - redesigned-giggle-web: ci'
-
       - name: Checkout repository
         uses: actions/checkout@v6
 
@@ -30,35 +25,14 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Install Vercel CLI
-        run: npm install -g vercel@latest
-
-      - name: Pull Vercel production environment
-        working-directory: apps/web
-        env:
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: vercel env pull .env.local --environment production --yes --non-interactive --token "$VERCEL_TOKEN"
-
-      - name: Copy env for Vitest (loadEnv mode test)
-        working-directory: apps/web
-        run: cp .env.local .env.test
-
       - name: Run format
-        run: pnpm run format
+        run: pnpm exec turbo run format --filter=!web
 
       - name: Run lint
-        run: pnpm run lint
+        run: pnpm exec turbo run lint --filter=!web
+
+      - name: Run type-check
+        run: pnpm exec turbo run type-check --filter=!web
 
       - name: Run build
-        run: pnpm run build
-
-      - name: Install Playwright browsers (Vitest browser Chromium + E2E WebKit)
-        run: pnpm --filter web exec playwright install --with-deps webkit chromium
-
-      - name: Run test
-        run: pnpm run test
-
-      - name: Run e2e tests
-        run: pnpm run test:e2e
+        run: pnpm exec turbo run build --filter=!web

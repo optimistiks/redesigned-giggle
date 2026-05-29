@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as FsdDemoRouteImport } from './routes/fsd-demo'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DemoTodosRouteImport } from './routes/demo/todos'
 import { Route as DemoTanstackQueryRouteImport } from './routes/demo/tanstack-query'
 import { Route as DemoDrizzleRouteImport } from './routes/demo/drizzle'
 
@@ -28,6 +29,11 @@ const AboutRoute = AboutRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoTodosRoute = DemoTodosRouteImport.update({
+  id: '/demo/todos',
+  path: '/demo/todos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DemoTanstackQueryRoute = DemoTanstackQueryRouteImport.update({
@@ -47,6 +53,7 @@ export interface FileRoutesByFullPath {
   '/fsd-demo': typeof FsdDemoRoute
   '/demo/drizzle': typeof DemoDrizzleRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
+  '/demo/todos': typeof DemoTodosRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,6 +61,7 @@ export interface FileRoutesByTo {
   '/fsd-demo': typeof FsdDemoRoute
   '/demo/drizzle': typeof DemoDrizzleRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
+  '/demo/todos': typeof DemoTodosRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -62,6 +70,7 @@ export interface FileRoutesById {
   '/fsd-demo': typeof FsdDemoRoute
   '/demo/drizzle': typeof DemoDrizzleRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
+  '/demo/todos': typeof DemoTodosRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -71,8 +80,15 @@ export interface FileRouteTypes {
     | '/fsd-demo'
     | '/demo/drizzle'
     | '/demo/tanstack-query'
+    | '/demo/todos'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/fsd-demo' | '/demo/drizzle' | '/demo/tanstack-query'
+  to:
+    | '/'
+    | '/about'
+    | '/fsd-demo'
+    | '/demo/drizzle'
+    | '/demo/tanstack-query'
+    | '/demo/todos'
   id:
     | '__root__'
     | '/'
@@ -80,6 +96,7 @@ export interface FileRouteTypes {
     | '/fsd-demo'
     | '/demo/drizzle'
     | '/demo/tanstack-query'
+    | '/demo/todos'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -88,6 +105,7 @@ export interface RootRouteChildren {
   FsdDemoRoute: typeof FsdDemoRoute
   DemoDrizzleRoute: typeof DemoDrizzleRoute
   DemoTanstackQueryRoute: typeof DemoTanstackQueryRoute
+  DemoTodosRoute: typeof DemoTodosRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -113,6 +131,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/demo/todos': {
+      id: '/demo/todos'
+      path: '/demo/todos'
+      fullPath: '/demo/todos'
+      preLoaderRoute: typeof DemoTodosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/demo/tanstack-query': {
       id: '/demo/tanstack-query'
       path: '/demo/tanstack-query'
@@ -136,6 +161,7 @@ const rootRouteChildren: RootRouteChildren = {
   FsdDemoRoute: FsdDemoRoute,
   DemoDrizzleRoute: DemoDrizzleRoute,
   DemoTanstackQueryRoute: DemoTanstackQueryRoute,
+  DemoTodosRoute: DemoTodosRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

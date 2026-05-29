@@ -224,5 +224,5 @@ Prints **`docker networking ok`** if **`mynet1`** is created after the restart (
 
 - Unit/integration tests in `apps/web` use **PGlite** (in-process Postgres mock) via Vitest alias — no real `DATABASE_URL` needed for `pnpm run test`.
 - E2E tests (`pnpm run test:e2e`) auto-start a dev server via Playwright `webServer` config; they need `.env.local` with `BOT_TOKEN` and `DATABASE_URL`.
-- `apps/web-tanstack` has a `test` script (single smoke test) but **no** `test:e2e` script; root `pnpm run test:e2e` only dispatches to `web`.
+- `apps/web-tanstack` implements the same three Vitest projects as `apps/web` plus **`test:e2e`** (Playwright; requires Postgres for DB routes).
 - Standard commands (`lint`, `type-check`, `test`, `build`, `dev`, `format`) are documented in the root `package.json` and per-app `AGENTS.md` files — refer there for details.

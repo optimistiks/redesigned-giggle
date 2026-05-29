@@ -1,9 +1,8 @@
-name: Vercel deployment promoted
+# Legacy workflow — disabled (manual trigger only).
+name: Legacy Vercel deployment promoted
 
 on:
-  repository_dispatch:
-    types:
-      - vercel.deployment.promoted
+  workflow_dispatch:
 
 jobs:
   set-webhook:

@@ -33,7 +33,14 @@ const fsdBoundaries = {
       'scripts/**/*.{ts}',
       'src/styles.css',
     ],
-    'boundaries/ignore': ['src/**/*.test.ts'],
+    'boundaries/ignore': [
+      'src/**/*.test.ts',
+      'src/**/*.browser.test.ts',
+      'src/**/*.browser.test.tsx',
+      'src/**/*.integration.test.ts',
+      'src/__tests__/**',
+      'e2e/**',
+    ],
     'boundaries/elements': [
       {
         type: 'tanstack-route-tree',

@@ -70,15 +70,30 @@ Shared layer and slice rules: **Architecture (FSD)** in the root **[`AGENTS.md`]
 - **`tanstack-router`** → may import **`app`**, **`tanstack-route-tree`**
 - **`scripts`** → may import **`shared`** and other **`scripts`** (co-located helpers)
 
-Tests (`**/*.test.ts`) are excluded from boundary checks.
+Tests (`**/*.test.ts`**, `**/_.browser.test.ts`**, `\*\*/_.browser.test.tsx`**, `**/\*.integration.test.ts`**, `src/__tests__/**`, `e2e/**`) are excluded from boundary checks.
 
-Demo vertical slice: **`/fsd-demo`** (`src/layers/*/fsd-demo/`).
+Demo vertical slices: **`/fsd-demo`** (`src/layers/*/fsd-demo/`), **`/demo/todos`** (`src/layers/*/todos/`).
 
-## Lint / type-check / test
+## Testing (Vitest)
+
+This package implements the **three Vitest projects** (unit / integration / browser) described in the root **[`AGENTS.md`](../../AGENTS.md)**. Config: **`vitest.config.ts`**. Single command: **`vitest run`**; env from **dotenv** / **`.env`**.
+
+**This package only:** Vitest aliases **`@/layers/shared/db/client`** to **`src/__tests__/mocks/db-client.ts`** in tests (PGlite in-memory Postgres for integration tests).
+
+**Browser / Playwright (this package):** `pnpm --filter web-tanstack exec playwright install chromium` or `playwright install --with-deps chromium`. E2E WebKit: `pnpm --filter web-tanstack exec playwright install --with-deps webkit`.
+
+## E2E (Playwright)
+
+- **Config:** `playwright.config.ts`
+- **Specs:** `e2e/**/*.spec.ts`
+- **Projects:** **Desktop Chrome** (`channel: 'chromium'` — new headless mode) and **Mobile Safari** (`devices['iPhone 12']`)
+- **Command:** `pnpm run test:e2e` from repo root starts **`pnpm dev`** via `webServer` and loads **`.env`** (requires **`DATABASE_URL`** — local: **`compose.dev.yaml`** + **`db:migrate`**).
+- **WebKit install:** e.g. `pnpm --filter web-tanstack exec playwright install --with-deps webkit`
+
+## Lint / type-check
 
 - **Lint:** **`eslint .`** — root **`pnpm run lint`** includes this package via Turborepo.
 - **Type-check:** **`tsc --noEmit`** — root **`pnpm run type-check`**.
-- **Vitest:** **`vitest run`** — single smoke test (`src/smoke.test.ts`); not the three-project layout (see root **AGENTS.md**; only **`apps/web`** uses that today).
 
 ## Changesets
 
