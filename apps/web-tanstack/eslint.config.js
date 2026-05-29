@@ -9,12 +9,10 @@ import boundaries from 'eslint-plugin-boundaries'
 const packageRoot = path.dirname(fileURLToPath(import.meta.url))
 
 /**
- * FSD-style layout under `src/layers` (mirrors `apps/web`):
+ * FSD-style layout under `src/layers`:
  * - `pages` and `features` use slices; `app` and `shared` have no slice.
- * - TanStack file routes + router bootstrap match `nextjs-app` import rules.
- * - Legacy `src/components`, `src/integrations`, `src/db` stay importable from
- *   routes / router only so existing starter code keeps passing lint until moved
- *   under `src/layers`.
+ * - TanStack file routes + router bootstrap import from FSD layers only.
+ * - One-off CLI scripts live under `scripts/` (may import `shared` only).
  */
 const fsdBoundaries = {
   plugins: { boundaries },
@@ -32,9 +30,7 @@ const fsdBoundaries = {
       'src/routes/**/*.{ts,tsx}',
       'src/router.tsx',
       'src/routeTree.gen.ts',
-      'src/components/**/*.{ts,tsx}',
-      'src/integrations/**/*.{ts,tsx}',
-      'src/db/**/*.{ts,tsx}',
+      'scripts/**/*.{ts}',
       'src/styles.css',
     ],
     'boundaries/ignore': ['src/**/*.test.ts'],
@@ -46,17 +42,7 @@ const fsdBoundaries = {
       },
       { type: 'tanstack-router', pattern: 'src/router.tsx', mode: 'full' },
       { type: 'tanstack-routes', pattern: 'src/routes/**/*', mode: 'full' },
-      {
-        type: 'legacy-components',
-        pattern: 'src/components/**/*',
-        mode: 'full',
-      },
-      {
-        type: 'legacy-integrations',
-        pattern: 'src/integrations/**/*',
-        mode: 'full',
-      },
-      { type: 'legacy-db', pattern: 'src/db/**/*', mode: 'full' },
+      { type: 'scripts', pattern: 'scripts/**/*', mode: 'full' },
       { type: 'entry-styles', pattern: 'src/styles.css', mode: 'full' },
       { type: 'app', pattern: 'src/layers/app', mode: 'folder' },
       {
@@ -133,23 +119,14 @@ const fsdBoundaries = {
             from: { type: 'tanstack-routes' },
             allow: {
               to: {
-                type: [
-                  'shared',
-                  'features',
-                  'pages',
-                  'app',
-                  'legacy-components',
-                  'legacy-integrations',
-                  'legacy-db',
-                  'entry-styles',
-                ],
+                type: ['shared', 'features', 'pages', 'app', 'entry-styles'],
               },
             },
           },
           {
             from: { type: 'tanstack-router' },
             allow: {
-              to: { type: ['tanstack-route-tree', 'legacy-integrations'] },
+              to: { type: ['tanstack-route-tree', 'app'] },
             },
           },
           {
@@ -157,20 +134,8 @@ const fsdBoundaries = {
             allow: { to: { type: ['tanstack-routes', 'tanstack-router'] } },
           },
           {
-            from: { type: 'legacy-components' },
-            allow: { to: { type: ['legacy-components'] } },
-          },
-          {
-            from: { type: 'legacy-integrations' },
-            allow: {
-              to: {
-                type: ['legacy-integrations', 'legacy-components', 'legacy-db'],
-              },
-            },
-          },
-          {
-            from: { type: 'legacy-db' },
-            allow: { to: { type: ['legacy-db', 'shared'] } },
+            from: { type: 'scripts' },
+            allow: { to: { type: ['shared', 'scripts'] } },
           },
         ],
       },

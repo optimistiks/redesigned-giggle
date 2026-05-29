@@ -80,14 +80,14 @@ This repository is a **pnpm** + **Turborepo** monorepo (`pnpm-workspace.yaml`: `
 | Path                                                         | Focus                                                                                |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
 | [`apps/web/AGENTS.md`](apps/web/AGENTS.md)                   | Next.js Telegram Mini App, Vercel env, framework entry at **`src/app/`**, Vitest/E2E |
-| [`apps/web-tanstack/AGENTS.md`](apps/web-tanstack/AGENTS.md) | TanStack Start sample, dev Postgres compose, production Dockerfile                   |
+| [`apps/web-tanstack/AGENTS.md`](apps/web-tanstack/AGENTS.md) | TanStack Start, FSD layers + eslint boundaries, `scripts/`, dev Postgres compose     |
 
 Agents should read the **nearest `AGENTS.md`** to the files they edit, in addition to this root file.
 
 #### Build / Dev / Test
 
-- **Node.js 26.2** is required. Installed as the nvm default by the update script — future agents get it automatically.
-- **pnpm** is managed via **corepack** (reads `"packageManager": "pnpm@10.32.0"` from root `package.json`). No global pnpm install needed.
+- **Node.js** version is pinned in root **`package.json`** **`engines`**. The update script installs it as the nvm default.
+- **pnpm** is managed via **corepack** (reads **`packageManager`** from root **`package.json`**). No global pnpm install needed.
 - **Root scripts** (`dev`, `build`, `start`, `lint`, `type-check`, `test`, `test:browser`, `test:e2e`, `format`, `format:fix`) are run from the **workspace root** and dispatched via **Turborepo** (`turbo.json`). Individual packages opt in via their own `package.json` `scripts`.
 - **Format:** `pnpm run format` / `pnpm run format:fix` — Prettier across packages that define `format` / `format:fix`.
 
@@ -122,7 +122,17 @@ Apps that adopt **Feature-Sliced Design** keep product code under **`src/layers/
 - **`features`** and **`pages`** are **sliced** (slice = child folder under that layer). Cross-slice imports **within the same layer** are forbidden unless you deliberately relax that in local config.
 - **`shared`** has no slices; **`app`** has no slices (deeper folders are segments, not alternate slices).
 - **Framework entry** sits above `layers`: route modules, router/bootstrap files, framework-specific trees, etc. It is usually modeled as its own element type that **may import** the four `layers` types; exact paths and allowlists live in each package’s **ESLint config**, not here.
+- **CLI scripts** and other non-layer tooling may live outside **`src/layers/`** (e.g. **`scripts/`** in **`web-tanstack`**). If they participate in boundary checks, each package’s ESLint config defines what they may import.
 - **Tests**, codegen, and other non-product files are often excluded via **`boundaries/ignore`**, or checks are scoped with **`boundaries/include`**, per package.
+
+#### Documentation
+
+Agent-facing docs (**`AGENTS.md`**, nested **`apps/*/AGENTS.md`**, and similar) should stay accurate without embedding **pinned versions** of tools, runtimes, or dependencies (e.g. Node, pnpm, framework majors, Docker image tags, library semver).
+
+- **Do** point readers at the source of truth: root **`package.json`** (**`engines`**, **`packageManager`**), each package’s **`package.json`**, lockfiles, **`compose*.yaml`**, and config files.
+- **Do** document stable paths, commands, env var **names**, and port numbers when they are part of the workflow.
+- **Do not** copy version strings into prose “for convenience” — they drift on every upgrade.
+- When bumping dependencies or tooling, update manifests and config; only change docs if behavior, paths, or commands changed.
 
 #### Conventional commits
 
@@ -156,8 +166,8 @@ Also ensure a **changeset** is included when required (see **Changesets** above)
 
 The **update script** (runs automatically on VM startup) handles:
 
-1. **Node.js 26.2** via nvm (installed as nvm default).
-2. **corepack** enabled, **pnpm 10.32.0** activated.
+1. **Node.js** via nvm (version from root **`package.json`** **`engines`**, installed as nvm default).
+2. **corepack** enabled; **pnpm** activated from root **`package.json`** **`packageManager`**.
 3. **`pnpm install`** for all workspace dependencies.
 4. **Playwright browsers** (chromium + webkit with system deps).
 5. **Vercel env pull** for `apps/web/.env.local` (requires `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` secrets).
@@ -184,7 +194,7 @@ docker compose -f compose.dev.yaml up -d
 On Cloud Agent VMs, if you see **permission denied** on the Docker socket, see **`sg docker`** below.
 
 - Required env is in gitignored **`apps/web-tanstack/.env`**; see **`.env.example`**. Compose reads the same file via **`env_file`**.
-- **Postgres** (`postgres:17-alpine`, **`127.0.0.1:5432`**). Run **`pnpm --filter web-tanstack db:migrate`** after Postgres is healthy.
+- **Postgres** on **`127.0.0.1:5432`** (image in **`compose.dev.yaml`**). Run **`pnpm --filter web-tanstack db:migrate`** after Postgres is healthy.
 - Storage driver: **`fuse-overlayfs`** in **`.cursor/Dockerfile`** / `/etc/docker/daemon.json`.
 
 #### Cloud Agent: Docker socket (`sg docker`)

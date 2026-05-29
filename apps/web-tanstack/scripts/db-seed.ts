@@ -2,7 +2,9 @@ import 'dotenv/config'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { reset, seed } from 'drizzle-seed'
 
-import * as schema from './schema.ts'
+import * as schema from '@/layers/shared/db/schema'
+
+import { resyncPostgresSerialSequence } from './utils.ts'
 
 if (!process.env.DATABASE_URL) {
   throw new Error('DATABASE_URL is required to run db:seed')
@@ -13,6 +15,7 @@ const db = drizzle(process.env.DATABASE_URL, { schema })
 async function main() {
   await reset(db, schema)
   await seed(db, { todos: schema.todos })
+  await resyncPostgresSerialSequence(db, schema.todos)
 }
 
 main().catch((err) => {
