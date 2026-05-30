@@ -16,7 +16,7 @@ pnpm --filter web-tanstack env:decrypt   # requires SOPS_AGE_KEY or SOPS_AGE_KEY
 pnpm dev
 ```
 
-Committed **`apps/web-tanstack/.env`** holds non-secrets; **`env:decrypt`** writes secrets to gitignored **`.env.local`**. Vite merges the standard env chain (`.env` → `.env.local` → mode files). Do not run alongside **Next** (`apps/web`) on the same host port (both default to **`PORT=3000`**).
+Committed **`apps/web-tanstack/.env`** holds non-secrets; **`env:decrypt`** writes secrets to gitignored **`.env.local`**. Vite merges the standard env chain (`.env` → `.env.local` → mode files). Dev server uses **`PORT`** from **`.env`** (default **3000**).
 
 ### Postgres (optional)
 
@@ -81,15 +81,15 @@ This package implements the **three Vitest projects** (unit / integration / brow
 
 **This package only:** Vitest aliases **`@/layers/shared/db/client`** to **`src/__tests__/mocks/db-client.ts`** in tests (PGlite in-memory Postgres for integration tests).
 
-**Browser / Playwright (this package):** `pnpm --filter web-tanstack exec playwright install chromium` or `playwright install --with-deps chromium`. E2E WebKit: `pnpm --filter web-tanstack exec playwright install --with-deps webkit`.
+**Browser / Playwright (this package):** `pnpm e2e:install-browsers` or `pnpm e2e:install-browsers --with-deps`.
 
 ## E2E (Playwright)
 
 - **Config:** `playwright.config.ts`
 - **Specs:** `e2e/**/*.spec.ts`
 - **Projects:** **Desktop Chrome** (`channel: 'chromium'` — new headless mode) and **Mobile Safari** (`devices['iPhone 12']`)
-- **Command:** `pnpm run test:e2e` from repo root starts **`pnpm dev`** via `webServer` (requires **`env:decrypt`** + **`DATABASE_URL`** in **`.env.local`** — local: **`compose.dev.yaml`** + **`db:migrate`**).
-- **WebKit install:** e.g. `pnpm --filter web-tanstack exec playwright install --with-deps webkit`
+- **Command:** `pnpm run e2e` from repo root starts **`pnpm dev`** via `webServer` (requires **`env:decrypt`** + **`DATABASE_URL`** in **`.env.local`** — local: **`compose.dev.yaml`** + **`db:migrate`**).
+- **WebKit install:** e.g. `pnpm e2e:install-browsers`
 
 ## Lint / type-check
 

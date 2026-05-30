@@ -21,23 +21,29 @@
     "lint": {
       "cache": false
     },
+    "lint:fix": {
+      "cache": false
+    },
     "type-check": {
       "cache": false
     },
-    "format": {
+    "fmt": {
       "cache": false
     },
-    "format:fix": {
+    "fmt:check": {
       "cache": false
     },
     "test": {
       "cache": false
     },
-    "test:browser": {
+    "e2e": {
       "cache": false
     },
-    "test:e2e": {
+    "e2e:install-browsers": {
       "cache": false
-    }
+    },
+    "env:decrypt": {
+      "cache": false
+    },
   }
 }

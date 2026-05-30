@@ -34,22 +34,22 @@ jobs:
           sudo install -m 755 /tmp/sops /usr/local/bin/sops
 
       - name: Decrypt web-tanstack secrets
-        run: pnpm --filter web-tanstack env:decrypt
+        run: pnpm run env:decrypt
 
       - name: Run format
-        run: pnpm exec turbo run format --filter=!web
+        run: pnpm run fmt:check
 
       - name: Run lint
-        run: pnpm exec turbo run lint --filter=!web
+        run: pnpm run lint
 
       - name: Run type-check
-        run: pnpm exec turbo run type-check --filter=!web
+        run: pnpm run type-check
 
       - name: Run build
-        run: pnpm exec turbo run build --filter=!web
+        run: pnpm run build
 
-      - name: Install Playwright browsers (web-tanstack Vitest browser)
-        run: pnpm --filter web-tanstack exec playwright install --with-deps --no-shell chromium webkit
+      - name: Install Playwright browsers
+        run: pnpm e2e:install-browsers -- --with-deps
 
       - name: Run test
-        run: pnpm exec turbo run test --filter=!web
+        run: pnpm run test

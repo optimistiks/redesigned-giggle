@@ -8,18 +8,21 @@
   "packageManager": "pnpm@11.5.0+sha512.dbfcc4f81cf48597afd4bc391ffdf12c11f1a9fb83a395bfa6b0a2d9cc2fd8ffebafdb1ccbd529632153f793904c2615b7f09fe1a345473fd1c35845172a8eb1",
   "scripts": {
     "dev": "turbo run dev --filter=!web",
-    "build": "turbo run build",
-    "type-check": "turbo run type-check",
+    "build": "turbo run build --filter=!web",
+    "type-check": "turbo run type-check --filter=!web",
     "start": "turbo run start --filter=web-tanstack",
-    "lint": "turbo run lint",
-    "test": "turbo run test",
-    "test:browser": "turbo run test:browser",
-    "test:e2e": "turbo run test:e2e",
-    "format": "turbo run format",
-    "format:fix": "turbo run format:fix",
+    "lint": "turbo run lint --filter=!web",
+    "lint:fix": "turbo run lint:fix --filter=!web",
+    "test": "turbo run test --filter=!web",
+    "e2e": "turbo run e2e --filter=!web",
+    "e2e:install-browsers": "turbo run e2e:install-browsers --filter=!web",
+    "fmt": "turbo run fmt --filter=!web",
+    "fmt:check": "turbo run fmt:check --filter=!web",
     "changeset": "changeset",
     "version-packages": "changeset version",
-    "commit": "git-cz"
+    "commit": "git-cz",
+    "check": "turbo run fmt:check lint type-check build test --filter=!web",
+    "env:decrypt": "turbo run env:decrypt --filter=!web"
   },
   "config": {
     "commitizen": {

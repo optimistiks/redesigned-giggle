@@ -55,7 +55,7 @@ pnpm --filter web-tanstack env:decrypt   # requires age key
 pnpm dev
 ```
 
-Root **`pnpm dev`** runs all workspace **`dev`** scripts except legacy **`apps/web`** (Next.js).
+Root **`pnpm dev`** runs this app's **`dev`** script via Turborepo.
 
 ## Postgres (dev compose)
 

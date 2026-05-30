@@ -36,15 +36,15 @@ This package implements the **three Vitest projects** (unit / integration / brow
 
 **This package only:** Vitest aliases **`@/layers/shared/db/client`** to **`src/__tests__/mocks/db-client.ts`** in tests (see **`vitest.config.ts`**).
 
-**Browser / Playwright (this package):** `pnpm --filter web exec playwright install chromium` or `playwright install --with-deps chromium`. E2E WebKit: `pnpm --filter web exec playwright install --with-deps webkit`.
+**Browser / Playwright (this package):** `pnpm e2e:install-browsers` or `pnpm e2e:install-browsers --with-deps`.
 
 ## E2E (Playwright)
 
 - **Config:** `playwright.config.ts`
 - **Specs:** `e2e/**/*.spec.ts`
 - **Project:** **Mobile Safari** — `devices['iPhone 12']` (WebKit)
-- **Command:** `pnpm run test:e2e` from repo root starts **`pnpm dev`** via `webServer` and loads **`.env.local` / `.env.test`** for secrets (e.g. **`BOT_TOKEN`**).
-- **WebKit install:** e.g. `pnpm --filter web exec playwright install --with-deps webkit`
+- **Command:** `pnpm run e2e` from repo root starts **`pnpm dev`** via `webServer` and loads **`.env.local` / `.env.test`** for secrets (e.g. **`BOT_TOKEN`**).
+- **WebKit install:** e.g. `pnpm e2e:install-browsers`
 
 ## Changesets
 

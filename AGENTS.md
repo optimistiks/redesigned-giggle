@@ -77,10 +77,9 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 This repository is a **pnpm** + **Turborepo** monorepo (`pnpm-workspace.yaml`: `apps/*`). Workspace packages live under **`apps/`** (and **`packages/`** if added). **App-specific** build commands, stack details, and architecture boundaries for each app are in **nested `AGENTS.md`** files (see [agents.md — nested files](https://agents.md/)):
 
-| Path                                                         | Focus                                                                                |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| [`apps/web/AGENTS.md`](apps/web/AGENTS.md)                   | Next.js Telegram Mini App, Vercel env, framework entry at **`src/app/`**, Vitest/E2E |
-| [`apps/web-tanstack/AGENTS.md`](apps/web-tanstack/AGENTS.md) | TanStack Start, FSD layers + eslint boundaries, `scripts/`, dev Postgres compose     |
+| Path                                                         | Focus                                                                            |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| [`apps/web-tanstack/AGENTS.md`](apps/web-tanstack/AGENTS.md) | TanStack Start, FSD layers + eslint boundaries, `scripts/`, dev Postgres compose |
 
 Agents should read the **nearest `AGENTS.md`** to the files they edit, in addition to this root file.
 
@@ -88,12 +87,15 @@ Agents should read the **nearest `AGENTS.md`** to the files they edit, in additi
 
 - **Node.js** version is pinned in root **`package.json`** **`engines`**. The update script installs it as the nvm default.
 - **pnpm** is managed via **corepack** (reads **`packageManager`** from root **`package.json`**). No global pnpm install needed.
-- **Root scripts** (`dev`, `build`, `start`, `lint`, `type-check`, `test`, `test:browser`, `test:e2e`, `format`, `format:fix`) are run from the **workspace root** and dispatched via **Turborepo** (`turbo.json`). Individual packages opt in via their own `package.json` `scripts`.
-- **Format:** `pnpm run format` / `pnpm run format:fix` — Prettier across packages that define `format` / `format:fix`.
+- **Root scripts** are run from the **workspace root** and dispatched via **Turborepo** (`turbo.json`). See root **`package.json`** for the full list; common ones: `dev`, `build`, `start`, `lint`, `lint:fix`, `type-check`, `test`, `e2e`, `fmt`, `fmt:check`, `check`, `env:decrypt`. Individual packages opt in via their own `package.json` `scripts`.
+- **Turbo filters:** Most root turbo scripts use **`--filter=!web`** so the legacy **`web`** workspace package is excluded until it is removed. **`start`** uses **`--filter=web-tanstack`** only. After **`web`** is deleted, drop **`--filter=!web`** from root scripts.
+- **Format:** `pnpm run fmt` / `pnpm run fmt:check` — Prettier across packages that define `fmt` / `fmt:check`.
+- **Lint (auto-fix):** `pnpm run lint:fix` — ESLint **`--fix`** in packages that define `lint:fix`.
+- **CI-style batch:** `pnpm run check` — runs **`fmt:check`**, **`lint`**, **`type-check`**, **`build`**, and **`test`** via Turborepo (same **`--filter=!web`**). Does **not** run **`e2e`**; run **`pnpm run e2e`** separately when needed.
 
 #### Testing
 
-Automated tests are owned by **workspace packages**. From the root, **`pnpm run test`** and **`pnpm run test:browser`** dispatch via Turborepo to packages that define those scripts.
+Automated tests are owned by **workspace packages**. From the root, **`pnpm run test`** dispatch via Turborepo to packages that define those scripts.
 
 **Vitest — three projects (repository-wide convention):** Any app that uses Vitest should split tests this way unless there is a deliberate exception:
 
@@ -106,12 +108,12 @@ Automated tests are owned by **workspace packages**. From the root, **`pnpm run 
 Typically a single **`vitest run --mode test`** (or equivalent) runs all three projects; env often comes from **`loadEnv`** / **`.env.test`** in the owning package.
 
 - **Patterns, timeouts, and habits:** **`.agents/skills/writing-tests.md`**.
-- **Concrete `vitest.config.ts`, paths, and test aliases** per package: that package’s **`AGENTS.md`** (today: **`apps/web`** implements this layout).
-- **Playwright for Vitest browser mode:** install Chromium (and system deps) before browser tests — e.g. `pnpm --filter <pkg> exec playwright install chromium` or `playwright install --with-deps chromium`. **CI** should install **chromium** (and **webkit** if E2E uses it) before **`pnpm run test`**.
+- **Concrete `vitest.config.ts`, paths, and test aliases** per package: that package’s **`AGENTS.md`** (see **`apps/web-tanstack/AGENTS.md`**).
+- **Playwright for Vitest browser mode:** install Browsers (and system deps) before browser tests — e.g. `pnpm e2e:install-browsers` or `pnpm e2e:install-browsers --with-deps`.
 
 #### E2E
 
-End-to-end tests are **separate from Vitest**. Root command **`pnpm run test:e2e`** runs package `test:e2e` scripts via Turborepo. **Tooling, spec paths, and browsers** are defined per package — see that package’s **`AGENTS.md`**.
+End-to-end tests are **separate from Vitest**. Root command **`pnpm run e2e`** runs package `e2e` scripts via Turborepo. **Tooling, spec paths, and browsers** are defined per package — see that package’s **`AGENTS.md`**.
 
 #### Architecture (FSD)
 
@@ -150,12 +152,12 @@ Agent-facing docs (**`AGENTS.md`**, nested **`apps/*/AGENTS.md`**, and similar) 
 After implementation is done, **you MUST run these checks and fix any failures before pushing**:
 
 ```
-pnpm run format          # auto-fix formatting
+pnpm run fmt             # auto-fix formatting
 pnpm run lint            # ESLint (packages that define lint)
 pnpm run type-check      # TypeScript (packages that define type-check)
 pnpm run build           # production build
 pnpm run test            # Vitest (per package wiring)
-pnpm run test:e2e        # Playwright E2E (per package wiring)
+pnpm run e2e             # Playwright E2E (per package wiring)
 ```
 
 Also ensure a **changeset** is included when required (see **Changesets** above).
@@ -170,14 +172,11 @@ The **update script** (runs automatically on VM startup) handles:
 2. **corepack** enabled; **pnpm** activated from root **`package.json`** **`packageManager`**.
 3. **`pnpm install`** for all workspace dependencies.
 4. **Playwright browsers** (chromium + webkit with system deps).
-5. **Vercel env pull** for `apps/web/.env.local` (requires `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` secrets).
-6. Copies `.env.local` → `.env.test` so Vitest `--mode test` picks up env.
+5. **`pnpm run env:decrypt`** for **`web-tanstack`** (requires **`SOPS_AGE_KEY`** or **`SOPS_AGE_KEY_FILE`**).
 
 ### Running services
 
-- **`apps/web`** (Next.js) and **`apps/web-tanstack`** (TanStack Start) both use **port 3000** — never run them simultaneously.
-- `apps/web` dev server works without a Telegram client; `src/mockEnv.ts` mocks the Telegram SDK in the browser.
-- `apps/web` `/api/bot` route **throws at import time** if `BOT_TOKEN` is unset — this is expected behavior, not a bug. The env is provided via Vercel env pull.
+- **`apps/web-tanstack`** (TanStack Start) listens on **`PORT`** from **`.env`** (default **3000**).
 
 ### Docker Compose (dev Postgres)
 
@@ -224,7 +223,7 @@ Prints **`docker networking ok`** if **`mynet1`** is created after the restart (
 
 ### Gotchas
 
-- Unit/integration tests in `apps/web` use **PGlite** (in-process Postgres mock) via Vitest alias — no real `DATABASE_URL` needed for `pnpm run test`.
-- E2E tests (`pnpm run test:e2e`) auto-start a dev server via Playwright `webServer` config; they need `.env.local` with `BOT_TOKEN` and `DATABASE_URL`.
-- `apps/web-tanstack` implements the same three Vitest projects as `apps/web` plus **`test:e2e`** (Playwright; requires Postgres for DB routes).
-- Standard commands (`lint`, `type-check`, `test`, `build`, `dev`, `format`) are documented in the root `package.json` and per-app `AGENTS.md` files — refer there for details.
+- Integration tests in **`web-tanstack`** use **PGlite** via a Vitest alias — no real **`DATABASE_URL`** needed for **`pnpm run test`**.
+- E2E tests (**`pnpm run e2e`**) auto-start a dev server via Playwright **`webServer`**; they need **`env:decrypt`** and **`DATABASE_URL`** in **`.env.local`** (local: **`compose.dev.yaml`** + **`db:migrate`**).
+- **`web-tanstack`** uses the three Vitest projects above plus **`e2e`** (Playwright; DB routes need Postgres).
+- Standard commands (`lint`, `type-check`, `test`, `build`, `dev`, `fmt`) are documented in the root **`package.json`** and **`apps/web-tanstack/AGENTS.md`**.

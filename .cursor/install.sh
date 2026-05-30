@@ -32,6 +32,6 @@ node -v && npm -v && pnpm -v
 
 pnpm install
 # playwright without system deps, install them in Dockerfile instead
-pnpm exec playwright install chromium webkit
+pnpm e2e:install-browsers
 
 echo ".cursor/install.sh completed successfully"
