@@ -1,4 +1,9 @@
+import { config } from 'dotenv'
 import { defineConfig, devices } from '@playwright/test'
+
+config({ path: '.env' })
+config({ path: '.env.local' })
+config({ path: '.env.test' })
 
 export default defineConfig({
   testDir: './e2e',
@@ -14,6 +19,11 @@ export default defineConfig({
     url: 'http://localhost:3000',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    env: {
+      BOT_TOKEN: process.env.BOT_TOKEN ?? '',
+      BOT_WEBHOOK_SECRET: process.env.BOT_WEBHOOK_SECRET ?? '',
+      DATABASE_URL: process.env.DATABASE_URL ?? '',
+    },
   },
   projects: [
     {

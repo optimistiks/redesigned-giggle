@@ -1,6 +1,6 @@
 # AGENTS.md — `apps/web-tanstack` (TanStack Start)
 
-Package name: **`web-tanstack`**. Minimal **TanStack Start** sample (Nitro Node preset).
+Package name: **`web-tanstack`**. **TanStack Start** app with **Telegram Mini App** UI and **grammY** bot webhook (ported from `apps/web`).
 
 Also read the **root [`AGENTS.md`](../../AGENTS.md)** for monorepo-wide rules, Changesets, and FSD layer semantics.
 
@@ -73,7 +73,9 @@ Shared layer and slice rules: **Architecture (FSD)** in the root **[`AGENTS.md`]
 
 Tests (`**/*.test.ts`**, `**/_.browser.test.ts`**, `\*\*/_.browser.test.tsx`**, `**/\*.integration.test.ts`**, `src/__tests__/**`, `e2e/**`) are excluded from boundary checks.
 
-Demo vertical slices: **`/fsd-demo`** (`src/layers/*/fsd-demo/`), **`/demo/todos`** (`src/layers/*/todos/`).
+Telegram routes: **`/`**, **`/init-data`**, **`/launch-params`**, **`/theme-params`**, **`/ton-connect`**. API: **`POST /api/bot`**, **`GET /api/me`**. Demo layer code (`todos`, `fsd-demo`) remains under **`src/layers/`** without routes.
+
+Env: **`BOT_TOKEN`**, **`BOT_WEBHOOK_SECRET`** (SOPS **`.env.enc`**), **`DATABASE_URL`**. Webhook setup: **`scripts/set-webhook.ts`**.
 
 ## Testing (Vitest)
 

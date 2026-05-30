@@ -9,21 +9,32 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as FsdDemoRouteImport } from './routes/fsd-demo'
-import { Route as AboutRouteImport } from './routes/about'
+import { Route as TonConnectRouteImport } from './routes/ton-connect'
+import { Route as ThemeParamsRouteImport } from './routes/theme-params'
+import { Route as LaunchParamsRouteImport } from './routes/launch-params'
+import { Route as InitDataRouteImport } from './routes/init-data'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as DemoTodosRouteImport } from './routes/demo/todos'
-import { Route as DemoTanstackQueryRouteImport } from './routes/demo/tanstack-query'
-import { Route as DemoDrizzleRouteImport } from './routes/demo/drizzle'
+import { Route as ApiMeRouteImport } from './routes/api/me'
+import { Route as ApiBotRouteImport } from './routes/api/bot'
 
-const FsdDemoRoute = FsdDemoRouteImport.update({
-  id: '/fsd-demo',
-  path: '/fsd-demo',
+const TonConnectRoute = TonConnectRouteImport.update({
+  id: '/ton-connect',
+  path: '/ton-connect',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AboutRoute = AboutRouteImport.update({
-  id: '/about',
-  path: '/about',
+const ThemeParamsRoute = ThemeParamsRouteImport.update({
+  id: '/theme-params',
+  path: '/theme-params',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LaunchParamsRoute = LaunchParamsRouteImport.update({
+  id: '/launch-params',
+  path: '/launch-params',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InitDataRoute = InitDataRouteImport.update({
+  id: '/init-data',
+  path: '/init-data',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -31,97 +42,113 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DemoTodosRoute = DemoTodosRouteImport.update({
-  id: '/demo/todos',
-  path: '/demo/todos',
+const ApiMeRoute = ApiMeRouteImport.update({
+  id: '/api/me',
+  path: '/api/me',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DemoTanstackQueryRoute = DemoTanstackQueryRouteImport.update({
-  id: '/demo/tanstack-query',
-  path: '/demo/tanstack-query',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DemoDrizzleRoute = DemoDrizzleRouteImport.update({
-  id: '/demo/drizzle',
-  path: '/demo/drizzle',
+const ApiBotRoute = ApiBotRouteImport.update({
+  id: '/api/bot',
+  path: '/api/bot',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
-  '/fsd-demo': typeof FsdDemoRoute
-  '/demo/drizzle': typeof DemoDrizzleRoute
-  '/demo/tanstack-query': typeof DemoTanstackQueryRoute
-  '/demo/todos': typeof DemoTodosRoute
+  '/init-data': typeof InitDataRoute
+  '/launch-params': typeof LaunchParamsRoute
+  '/theme-params': typeof ThemeParamsRoute
+  '/ton-connect': typeof TonConnectRoute
+  '/api/bot': typeof ApiBotRoute
+  '/api/me': typeof ApiMeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
-  '/fsd-demo': typeof FsdDemoRoute
-  '/demo/drizzle': typeof DemoDrizzleRoute
-  '/demo/tanstack-query': typeof DemoTanstackQueryRoute
-  '/demo/todos': typeof DemoTodosRoute
+  '/init-data': typeof InitDataRoute
+  '/launch-params': typeof LaunchParamsRoute
+  '/theme-params': typeof ThemeParamsRoute
+  '/ton-connect': typeof TonConnectRoute
+  '/api/bot': typeof ApiBotRoute
+  '/api/me': typeof ApiMeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
-  '/fsd-demo': typeof FsdDemoRoute
-  '/demo/drizzle': typeof DemoDrizzleRoute
-  '/demo/tanstack-query': typeof DemoTanstackQueryRoute
-  '/demo/todos': typeof DemoTodosRoute
+  '/init-data': typeof InitDataRoute
+  '/launch-params': typeof LaunchParamsRoute
+  '/theme-params': typeof ThemeParamsRoute
+  '/ton-connect': typeof TonConnectRoute
+  '/api/bot': typeof ApiBotRoute
+  '/api/me': typeof ApiMeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/about'
-    | '/fsd-demo'
-    | '/demo/drizzle'
-    | '/demo/tanstack-query'
-    | '/demo/todos'
+    | '/init-data'
+    | '/launch-params'
+    | '/theme-params'
+    | '/ton-connect'
+    | '/api/bot'
+    | '/api/me'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/about'
-    | '/fsd-demo'
-    | '/demo/drizzle'
-    | '/demo/tanstack-query'
-    | '/demo/todos'
+    | '/init-data'
+    | '/launch-params'
+    | '/theme-params'
+    | '/ton-connect'
+    | '/api/bot'
+    | '/api/me'
   id:
     | '__root__'
     | '/'
-    | '/about'
-    | '/fsd-demo'
-    | '/demo/drizzle'
-    | '/demo/tanstack-query'
-    | '/demo/todos'
+    | '/init-data'
+    | '/launch-params'
+    | '/theme-params'
+    | '/ton-connect'
+    | '/api/bot'
+    | '/api/me'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AboutRoute: typeof AboutRoute
-  FsdDemoRoute: typeof FsdDemoRoute
-  DemoDrizzleRoute: typeof DemoDrizzleRoute
-  DemoTanstackQueryRoute: typeof DemoTanstackQueryRoute
-  DemoTodosRoute: typeof DemoTodosRoute
+  InitDataRoute: typeof InitDataRoute
+  LaunchParamsRoute: typeof LaunchParamsRoute
+  ThemeParamsRoute: typeof ThemeParamsRoute
+  TonConnectRoute: typeof TonConnectRoute
+  ApiBotRoute: typeof ApiBotRoute
+  ApiMeRoute: typeof ApiMeRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/fsd-demo': {
-      id: '/fsd-demo'
-      path: '/fsd-demo'
-      fullPath: '/fsd-demo'
-      preLoaderRoute: typeof FsdDemoRouteImport
+    '/ton-connect': {
+      id: '/ton-connect'
+      path: '/ton-connect'
+      fullPath: '/ton-connect'
+      preLoaderRoute: typeof TonConnectRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/about': {
-      id: '/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof AboutRouteImport
+    '/theme-params': {
+      id: '/theme-params'
+      path: '/theme-params'
+      fullPath: '/theme-params'
+      preLoaderRoute: typeof ThemeParamsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/launch-params': {
+      id: '/launch-params'
+      path: '/launch-params'
+      fullPath: '/launch-params'
+      preLoaderRoute: typeof LaunchParamsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/init-data': {
+      id: '/init-data'
+      path: '/init-data'
+      fullPath: '/init-data'
+      preLoaderRoute: typeof InitDataRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -131,25 +158,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/demo/todos': {
-      id: '/demo/todos'
-      path: '/demo/todos'
-      fullPath: '/demo/todos'
-      preLoaderRoute: typeof DemoTodosRouteImport
+    '/api/me': {
+      id: '/api/me'
+      path: '/api/me'
+      fullPath: '/api/me'
+      preLoaderRoute: typeof ApiMeRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/demo/tanstack-query': {
-      id: '/demo/tanstack-query'
-      path: '/demo/tanstack-query'
-      fullPath: '/demo/tanstack-query'
-      preLoaderRoute: typeof DemoTanstackQueryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/demo/drizzle': {
-      id: '/demo/drizzle'
-      path: '/demo/drizzle'
-      fullPath: '/demo/drizzle'
-      preLoaderRoute: typeof DemoDrizzleRouteImport
+    '/api/bot': {
+      id: '/api/bot'
+      path: '/api/bot'
+      fullPath: '/api/bot'
+      preLoaderRoute: typeof ApiBotRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -157,11 +177,12 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AboutRoute: AboutRoute,
-  FsdDemoRoute: FsdDemoRoute,
-  DemoDrizzleRoute: DemoDrizzleRoute,
-  DemoTanstackQueryRoute: DemoTanstackQueryRoute,
-  DemoTodosRoute: DemoTodosRoute,
+  InitDataRoute: InitDataRoute,
+  LaunchParamsRoute: LaunchParamsRoute,
+  ThemeParamsRoute: ThemeParamsRoute,
+  TonConnectRoute: TonConnectRoute,
+  ApiBotRoute: ApiBotRoute,
+  ApiMeRoute: ApiMeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
