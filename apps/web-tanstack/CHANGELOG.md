@@ -1,5 +1,24 @@
 # web-tanstack
 
+## 0.2.0
+
+### Minor Changes
+
+- a4e1db2: Remove dotenvx and root Compose; add app-scoped plain `.env`, host-only dev via root `pnpm dev`, Postgres-only `compose.dev.yaml`, and a production-only Dockerfile (no migrate on start).
+
+### Patch Changes
+
+- 8ccd206: Document Cloud Agent Docker access (`sg docker`, no root `sudo` for Compose) and iptables daemon recovery in AGENTS.md. Preserve env in `.cursor/install.sh` docker wrapper (`sudo -g docker -E`).
+- 0e6b2a5: Document no pinned versions in AGENTS.md and related agent docs; point to package.json and config instead.
+- 0e6b2a5: Update AGENTS.md for FSD layout, boundaries, and scripts; remove pinned tool versions from agent docs.
+- a4e1db2: Require `pnpm run type-check` from the repo root in AGENTS.md pre-push checks.
+- 8ccd206: Add dotenvx-encrypted root `.env` for Compose (`POSTGRES_*`, `WEB_APP_PORT`), required interpolation, and in-app `load-env` with `convention=flow`. Document `dotenvx run -- docker compose` workflow.
+- 8ccd206: Add `@dotenvx/dotenvx` to root `devDependencies` for `pnpm exec dotenvx` when running Compose from the repo root.
+- 8ccd206: Move dotenvx load-env to `src/layers/shared/env`, drop ESLint `bootstrap` type, bind Vite via `server.host` for Compose, and declare `@dotenvx/dotenvx` only in `web-tanstack`.
+- 0e6b2a5: Migrate legacy `src/components`, `src/integrations`, and `src/db` into FSD layers (`app`, `shared`) and `scripts/`; remove legacy eslint boundary elements and standardize on `@/` imports.
+- 8ccd206: Simplify load-env to app-scoped flow config; use dotenvx on start only; remove start-server wrapper.
+- 0e6b2a5: Resync Postgres serial sequences after `db:seed` so inserts work immediately (drizzle-orm#3915).
+
 ## 0.1.2
 
 ### Patch Changes
