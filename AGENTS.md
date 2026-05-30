@@ -214,13 +214,26 @@ Use the same **`sg docker -c '…'`** pattern for **`down`**, **`logs`**, and **
 
 #### Docker daemon recovery (iptables / wedged networks)
 
-If **`docker compose up`**, **`docker network create`**, or similar fails with iptables errors (e.g. **`Couldn't load target 'DOCKER-ISOLATION-STAGE-2'`** / missing **`DOCKER-ISOLATION-STAGE-*`**), run:
+If **`docker compose up`**, **`docker network create`**, or similar fails with iptables errors (e.g. **`Couldn't load target 'DOCKER-ISOLATION-STAGE-2'`** / missing **`DOCKER-ISOLATION-STAGE-*`**), run these commands **one at a time** (do not chain into a single line):
 
 ```bash
-sudo service docker stop || true; sudo pkill -f dockerd || true; sudo rm -f /var/run/docker*.pid; sudo service docker start; sleep 3; if docker network create --driver bridge mynet1 >/dev/null 2>&1; then docker network rm mynet1 >/dev/null 2>&1; echo 'docker networking ok'; elif sg docker -c 'docker network create --driver bridge mynet1' >/dev/null 2>&1; then sg docker -c 'docker network rm mynet1' >/dev/null 2>&1; echo 'docker networking ok'; else echo 'docker networking not ok'; fi
+sudo service docker stop || true
+sudo pkill -f dockerd || true
+sudo rm -f /var/run/docker*.pid
+sudo service docker start
+sleep 3
+docker network create --driver bridge mynet1
+docker network rm mynet1
 ```
 
-Prints **`docker networking ok`** if **`mynet1`** is created after the restart (then removed); **`docker networking not ok`** otherwise. Then retry Compose.
+On Cloud Agent VMs where **`docker`** hits permission denied on the socket, use **`sg docker -c '…'`** for the network steps instead:
+
+```bash
+sg docker -c 'docker network create --driver bridge mynet1'
+sg docker -c 'docker network rm mynet1'
+```
+
+If both network commands succeed, Docker networking is healthy — retry Compose. If either fails, report **`docker networking not ok`** and stop before retrying Compose.
 
 ### Gotchas
 
