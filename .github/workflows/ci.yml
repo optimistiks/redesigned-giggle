@@ -8,11 +8,13 @@ jobs:
   check-and-build:
     runs-on: ubuntu-latest
     env:
-      CI: "true"
+      CI: 'true'
       SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
@@ -25,6 +27,17 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Validate commit messages (pull request)
+        if: github.event_name == 'pull_request'
+        run: pnpm run commitlint --from ${{ github.event.pull_request.base.sha }} --to HEAD --verbose
+
+      - name: Validate commit messages (push to master)
+        if: >-
+          github.event_name == 'push' &&
+          github.ref == 'refs/heads/master' &&
+          github.event.before != '0000000000000000000000000000000000000000'
+        run: pnpm run commitlint --from ${{ github.event.before }} --to ${{ github.event.after }} --verbose
 
       - name: Install age and sops
         run: |
