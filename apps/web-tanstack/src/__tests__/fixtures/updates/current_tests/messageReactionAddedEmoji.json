@@ -1,0 +1,26 @@
+{
+  "update_id": 10002,
+  "message_reaction": {
+    "chat": {
+      "id": 1111111,
+      "type": "private",
+      "first_name": "Test",
+      "username": "testuser"
+    },
+    "message_id": 42,
+    "date": 1741900100,
+    "old_reaction": [],
+    "new_reaction": [
+      {
+        "type": "emoji",
+        "emoji": "\ud83d\udd25"
+      }
+    ],
+    "user": {
+      "id": 1111111,
+      "is_bot": false,
+      "first_name": "Test",
+      "username": "testuser"
+    }
+  }
+}

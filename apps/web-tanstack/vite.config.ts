@@ -11,6 +11,9 @@ import { nitro } from 'nitro/vite'
 
 const config = defineConfig({
   resolve: { tsconfigPaths: true },
+  ssr: {
+    noExternal: ['@telegram-apps/telegram-ui'],
+  },
   server: {
     port: Number(process.env.PORT) || 3000,
   },
