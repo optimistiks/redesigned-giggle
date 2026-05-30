@@ -11,17 +11,18 @@ Environment variable reference: **[`README.md`](./README.md)**.
 From the repository root:
 
 ```bash
-cp apps/web-tanstack/.env.example apps/web-tanstack/.env
 pnpm install
+pnpm --filter web-tanstack env:decrypt   # requires SOPS_AGE_KEY or SOPS_AGE_KEY_FILE
 pnpm dev
 ```
 
-TanStack Start / Vite load **`apps/web-tanstack/.env`** automatically. Do not run alongside **Next** (`apps/web`) on the same host port (both default to **`PORT=3000`**).
+Committed **`apps/web-tanstack/.env`** holds non-secrets; **`env:decrypt`** writes secrets to gitignored **`.env.local`**. Vite merges the standard env chain (`.env` → `.env.local` → mode files). Do not run alongside **Next** (`apps/web`) on the same host port (both default to **`PORT=3000`**).
 
 ### Postgres (optional)
 
 ```bash
 cd apps/web-tanstack
+pnpm env:decrypt
 docker compose -f compose.dev.yaml up -d
 pnpm --filter web-tanstack db:migrate
 pnpm --filter web-tanstack db:seed   # optional
@@ -31,7 +32,7 @@ Without Postgres, **`pnpm dev`** still starts; DB routes fail until the containe
 
 ### DB commands
 
-Drizzle CLI and **`db:seed`** load **`.env`** via **`dotenv`** (`drizzle.config.ts`, **`scripts/db-seed.ts`**). Schema: **`src/layers/shared/db/schema.ts`**.
+Drizzle CLI and **`db:seed`** load **`.env`** + **`.env.local`** via inline **`dotenv`** in **`drizzle.config.ts`** / **`scripts/db-seed.ts`**. Schema: **`src/layers/shared/db/schema.ts`**.
 
 ```bash
 pnpm --filter web-tanstack db:migrate
@@ -76,7 +77,7 @@ Demo vertical slices: **`/fsd-demo`** (`src/layers/*/fsd-demo/`), **`/demo/todos
 
 ## Testing (Vitest)
 
-This package implements the **three Vitest projects** (unit / integration / browser) described in the root **[`AGENTS.md`](../../AGENTS.md)**. Config: **`vitest.config.ts`**. Single command: **`vitest run`**; env from **dotenv** / **`.env`**.
+This package implements the **three Vitest projects** (unit / integration / browser) described in the root **[`AGENTS.md`](../../AGENTS.md)**. Config: **`vitest.config.ts`**. Single command: **`vitest run`** (Vitest loads env; run **`env:decrypt`** first for secrets in **`.env.local`**).
 
 **This package only:** Vitest aliases **`@/layers/shared/db/client`** to **`src/__tests__/mocks/db-client.ts`** in tests (PGlite in-memory Postgres for integration tests).
 
@@ -87,7 +88,7 @@ This package implements the **three Vitest projects** (unit / integration / brow
 - **Config:** `playwright.config.ts`
 - **Specs:** `e2e/**/*.spec.ts`
 - **Projects:** **Desktop Chrome** (`channel: 'chromium'` — new headless mode) and **Mobile Safari** (`devices['iPhone 12']`)
-- **Command:** `pnpm run test:e2e` from repo root starts **`pnpm dev`** via `webServer` and loads **`.env`** (requires **`DATABASE_URL`** — local: **`compose.dev.yaml`** + **`db:migrate`**).
+- **Command:** `pnpm run test:e2e` from repo root starts **`pnpm dev`** via `webServer` (requires **`env:decrypt`** + **`DATABASE_URL`** in **`.env.local`** — local: **`compose.dev.yaml`** + **`db:migrate`**).
 - **WebKit install:** e.g. `pnpm --filter web-tanstack exec playwright install --with-deps webkit`
 
 ## Lint / type-check

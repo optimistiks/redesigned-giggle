@@ -17,6 +17,7 @@
     "db:push": "drizzle-kit push",
     "db:pull": "drizzle-kit pull",
     "db:studio": "drizzle-kit studio",
+    "env:decrypt": "sops decrypt --input-type dotenv --output-type dotenv .env.enc > .env.local",
     "lint": "eslint .",
     "format": "prettier --check . --ignore-path ../../.prettierignore",
     "format:fix": "prettier --write . --ignore-path ../../.prettierignore"
