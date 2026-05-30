@@ -6,7 +6,7 @@
 
 set -euxo pipefail
 
-echo ".cursor/install.sh@v22"
+echo ".cursor/install.sh@v23"
 
 # Configure Docker-in-Docker (DinD) to work in the Cursor agent environment
 # Disabled: /etc/docker/daemon.json is provisioned in .cursor/Dockerfile (see RUN … daemon.json).
