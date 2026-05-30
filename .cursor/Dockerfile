@@ -1,7 +1,8 @@
 FROM ubuntu:noble
-ARG NODE_VERSION=26.2
+# must be full version number <major>.<minor>.<patch>
+ARG NODE_VERSION=26.2.0
 
-RUN echo ".cursor/Dockerfile@v21"
+RUN echo ".cursor/Dockerfile@v22"
 
 # source: https://github.com/amacneil/cursor-cloud-agent-dind/blob/main/.cursor/Dockerfile
 # Install development tools
@@ -21,11 +22,11 @@ RUN apt-get update && apt-get install -y \
         openssh-client \
         curl
 
+# Docker setup for Cursor Cloud agents
 # source: https://cursor.com/docs/cloud-agent/setup#running-docker
 ########################################################
 # DOCKER INSTALLATION
 ########################################################
-
 # Install Docker
 RUN install -m 0755 -d /etc/apt/keyrings && \
     curl --retry 3 --retry-delay 5 -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg && \
@@ -40,7 +41,6 @@ RUN install -m 0755 -d /etc/apt/keyrings && \
     docker-buildx-plugin \
     docker-compose-plugin \
     && rm -rf /var/lib/apt/lists/*
-
 RUN apt-get update && apt-get install -y fuse-overlayfs && rm -rf /var/lib/apt/lists/*
 RUN mkdir -p /etc/docker && \
     printf '%s\n' '{' \
@@ -49,15 +49,12 @@ RUN mkdir -p /etc/docker && \
 RUN apt-get update && apt-get install -y iptables && rm -rf /var/lib/apt/lists/*
 RUN update-alternatives --set iptables /usr/sbin/iptables-legacy && \
     update-alternatives --set ip6tables /usr/sbin/ip6tables-legacy
-
 ########################################################
 # CONFIG UBUNTU USER
 ########################################################
-
 # ensure no password authentication
 RUN mkdir -p /etc/ssh/sshd_config.d
 RUN echo 'PasswordAuthentication no\nChallengeResponseAuthentication no\nUsePAM no' > /etc/ssh/sshd_config.d/disable_password_auth.conf
-
 # Create non-root user (only if it doesn't exist)
 RUN id -u ubuntu &>/dev/null || useradd -m -s /bin/bash ubuntu
 # Create docker group if it doesn't exist and add ubuntu user to it
@@ -67,8 +64,7 @@ RUN usermod -aG sudo ubuntu
 RUN echo "ubuntu ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/ubuntu
 # Set a password for ubuntu user
 RUN echo "ubuntu:ubuntu" | chpasswd
-
-# End of Docker setup for Cloud Agents
+# End of Docker setup for Cursor Cloud Agents
 
 # source: https://github.com/amacneil/cursor-cloud-agent-dind/blob/main/.cursor/Dockerfile
 # Switch user and configure environment
@@ -78,14 +74,14 @@ WORKDIR /home/ubuntu
 # source: https://gist.github.com/remarkablemark/aacf14c29b3f01d6900d13137b21db3a?permalink_comment_id=4279765#gistcomment-4279765
 # install nvm
 RUN mkdir -p /home/ubuntu/.nvm
-ENV NVM_DIR /home/ubuntu/.nvm
+ENV NVM_DIR=/home/ubuntu/.nvm
 RUN curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.4/install.sh | bash \
     && . $NVM_DIR/nvm.sh \
     && nvm install $NODE_VERSION \
     && nvm alias default $NODE_VERSION \
     && nvm use default
-ENV NODE_PATH $NVM_DIR/v$NODE_VERSION/lib/node_modules
-ENV PATH $NVM_DIR/versions/node/v$NODE_VERSION/bin:$PATH
+ENV NODE_PATH=$NVM_DIR/v$NODE_VERSION/lib/node_modules
+ENV PATH=$NVM_DIR/versions/node/v$NODE_VERSION/bin:$PATH
 # source: https://github.com/nvm-sh/nvm#installing-in-docker-for-cicd-jobs
 # set ENTRYPOINT for reloading nvm-environment
 ENTRYPOINT ["bash", "-c", "source $NVM_DIR/nvm.sh && exec \"$@\"", "--"]
@@ -94,7 +90,7 @@ RUN node -v && npm -v
 # end of nvm install
 
 # corepack & pnpm
-RUN npm install -g corepack && corepack enable && corepack prepare pnpm --activate
+RUN npm i -g corepack
 
 # playwright system deps
 RUN npx playwright install-deps

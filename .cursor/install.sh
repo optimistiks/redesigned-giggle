@@ -6,7 +6,7 @@
 
 set -euxo pipefail
 
-echo ".cursor/install.sh@v21"
+echo ".cursor/install.sh@v22"
 
 # Configure Docker-in-Docker (DinD) to work in the Cursor agent environment
 # Disabled: /etc/docker/daemon.json is provisioned in .cursor/Dockerfile (see RUN … daemon.json).
@@ -33,9 +33,5 @@ node -v && npm -v && pnpm -v
 pnpm install
 # playwright without system deps, install them in Dockerfile instead
 pnpm exec playwright install chromium webkit
-
-npm i -g vercel
-vercel link --repo --yes && vercel env pull --environment=production apps/web/.env.local
-cp apps/web/.env.local apps/web/.env.test
 
 echo ".cursor/install.sh completed successfully"
