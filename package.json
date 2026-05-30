@@ -25,12 +25,6 @@
     "env:decrypt": "turbo run env:decrypt --filter=!web",
     "prepare": "husky"
   },
-  "lint-staged": {
-    "*": [
-      "prettier --ignore-unknown --write",
-      "eslint --fix --no-warn-ignored"
-    ]
-  },
   "config": {
     "commitizen": {
       "path": "cz-conventional-changelog"
@@ -41,7 +35,6 @@
     "@playwright/test": "^1.60.0",
     "commitizen": "^4.3.1",
     "cz-conventional-changelog": "^3.3.0",
-    "eslint": "^9.39.4",
     "husky": "^9.1.7",
     "lint-staged": "^17.0.5",
     "prettier": "^3.8.1",
