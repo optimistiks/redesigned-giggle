@@ -66,3 +66,67 @@ jobs:
 
       - name: Run test
         run: pnpm run test
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: check-and-build
+    env:
+      CI: 'true'
+      SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+      DATABASE_URL: postgresql://postgres:web_tanstack_ci@127.0.0.1:5432/web_tanstack
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: web_tanstack_ci
+          POSTGRES_DB: web_tanstack
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d web_tanstack"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 26.2
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install age and sops
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y age
+          curl -fsSL "https://github.com/getsops/sops/releases/download/v3.13.1/sops-v3.13.1.linux.amd64" -o /tmp/sops
+          sudo install -m 755 /tmp/sops /usr/local/bin/sops
+
+      - name: Decrypt web-tanstack secrets
+        run: pnpm run env:decrypt
+
+      - name: Install Playwright browsers
+        run: pnpm e2e:install-browsers -- --with-deps
+
+      - name: Run database migrations
+        run: pnpm --filter web-tanstack db:migrate
+
+      - name: Run e2e tests
+        run: pnpm run e2e
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: apps/web-tanstack/playwright-report/
+          retention-days: 7

@@ -2,7 +2,7 @@ FROM ubuntu:noble
 # must be full version number <major>.<minor>.<patch>
 ARG NODE_VERSION=26.2.0
 
-RUN echo ".cursor/Dockerfile@v23"
+RUN echo ".cursor/Dockerfile@v24"
 
 # source: https://github.com/amacneil/cursor-cloud-agent-dind/blob/main/.cursor/Dockerfile
 # Install development tools
@@ -26,6 +26,9 @@ RUN apt-get update && apt-get install -y \
 # SOPS CLI for pnpm env:decrypt (binary install matches .github/workflows/ci.yml)
 RUN curl -fsSL "https://github.com/getsops/sops/releases/download/v3.13.1/sops-v3.13.1.linux.amd64" -o /usr/local/bin/sops \
     && chmod 755 /usr/local/bin/sops
+
+# act — run GitHub Actions locally (https://nektosact.com/installation/index.html#bash-script)
+RUN curl --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/nektos/act/master/install.sh | bash -s -- -b /usr/local/bin
 
 # Docker setup for Cursor Cloud agents
 # source: https://cursor.com/docs/cloud-agent/setup#running-docker
