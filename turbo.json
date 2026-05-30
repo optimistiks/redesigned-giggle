@@ -43,7 +43,8 @@
       "cache": false
     },
     "env:decrypt": {
-      "cache": false
+      "cache": false,
+      "passThroughEnv": ["SOPS_AGE_KEY", "SOPS_AGE_KEY_FILE"]
     },
   }
 }
