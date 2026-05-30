@@ -20,7 +20,12 @@ RUN apt-get update && apt-get install -y \
         wget \
         zip \
         openssh-client \
-        curl
+        curl \
+        age
+
+# SOPS CLI for pnpm env:decrypt (binary install matches .github/workflows/ci.yml)
+RUN curl -fsSL "https://github.com/getsops/sops/releases/download/v3.13.1/sops-v3.13.1.linux.amd64" -o /usr/local/bin/sops \
+    && chmod 755 /usr/local/bin/sops
 
 # Docker setup for Cursor Cloud agents
 # source: https://cursor.com/docs/cloud-agent/setup#running-docker
