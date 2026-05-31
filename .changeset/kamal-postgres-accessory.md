@@ -2,4 +2,4 @@
 'web-tanstack': patch
 ---
 
-Add Kamal production deploy: config/deploy.yml, GHCR, Postgres accessory, TLS proxy, DATABASE_URL override, and a Deploy workflow that runs after CI on master.
+Add Kamal production deploy with GHCR, Postgres accessory, TLS proxy, Deploy workflow after CI on master, and automated Telegram webhook registration.

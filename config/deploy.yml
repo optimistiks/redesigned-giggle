@@ -1,7 +1,7 @@
 # Kamal deploy config for web-tanstack (TanStack Start).
 #
 # DNS: bot.devmaxp.org → A record to KAMAL_SERVER_IP (ports 80/443 open).
-# Telegram webhook after deploy: https://bot.devmaxp.org/api/bot
+# Telegram webhook: set in Deploy workflow via set-webhook (https://bot.devmaxp.org/api/bot)
 #
 # Prerequisites (local Kamal CLI or CI):
 #   export KAMAL_SERVER_IP=203.0.113.10
