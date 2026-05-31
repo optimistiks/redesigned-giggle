@@ -1,24 +1,7 @@
-# Kamal deploy config for web-tanstack (TanStack Start).
+# Kamal base config for web-tanstack. Use destination `production`:
+#   kamal deploy -d production
 #
-# DNS: bot.devmaxp.org → A record to KAMAL_SERVER_IP (ports 80/443 open).
-# Telegram webhook: set in Deploy workflow via set-webhook (https://bot.devmaxp.org/api/bot)
-#
-# Prerequisites (local Kamal CLI or CI):
-#   export KAMAL_SERVER_IP=203.0.113.10
-#   cp .kamal/secrets.example .kamal/secrets
-#
-# Deploy from GitHub Actions (see .github/workflows/deploy.yml):
-#   Runs after CI succeeds on push to master. Secrets: KAMAL_SERVER_IP,
-#   KAMAL_SSH_PRIVATE_KEY, POSTGRES_PASSWORD, POSTGRES_DB, SOPS_AGE_KEY.
-#
-# First deploy (local machine, once):
-#   export KAMAL_SERVER_IP=...
-#   cp .kamal/secrets.example .kamal/secrets
-#   kamal accessory boot db && kamal setup && kamal deploy
-# Later deploys: push to master → CI → Deploy workflow (or `kamal deploy` locally).
-#
-# Production DATABASE_URL is set below (overrides SOPS .env.enc localhost URL).
-# BOT_* still come from .env.enc via SOPS_AGE_KEY at container start.
+# See config/deploy.production.yml for VPS host, proxy, and healthcheck.
 
 service: web-tanstack
 
@@ -39,32 +22,19 @@ builder:
 ssh:
   user: ubuntu
 
-proxy:
-  host: bot.devmaxp.org
-  ssl: true
-  app_port: 3000
-  forward_headers: true
-  healthcheck:
-    path: /
+require_destination: true
 
 env:
   clear:
     PORT: '3000'
-    DATABASE_URL: <%= "postgresql://postgres:#{CGI.escape(ENV.fetch("POSTGRES_PASSWORD"), true)}@web-tanstack-db:5432/#{ENV.fetch("POSTGRES_DB")}" %>
   secret:
     - SOPS_AGE_KEY
-
-servers:
-  web:
-    hosts:
-      - <%= ENV.fetch("KAMAL_SERVER_IP") %>
 
 accessories:
   db:
     image: postgres:17-alpine
     roles:
       - web
-    # Loopback-only on the VPS host; app reaches DB via Docker network hostname.
     port: '127.0.0.1:5432:5432'
     env:
       clear:

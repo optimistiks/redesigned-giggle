@@ -1,0 +1,23 @@
+# Production destination (merge with config/deploy.yml).
+#
+# First deploy (local):
+#   export KAMAL_SERVER_IP=<vps-ip>
+#   cp .kamal/secrets.example .kamal/secrets
+#   kamal accessory boot db -d production
+#   kamal setup -d production
+#   kamal deploy -d production
+#
+# CI: .github/workflows/deploy.yml runs `kamal deploy -d production` after master CI.
+
+servers:
+  web:
+    hosts:
+      - <%= ENV.fetch("KAMAL_SERVER_IP") %>
+
+proxy:
+  host: bot.devmaxp.org
+  ssl: true
+  app_port: 3000
+  forward_headers: true
+  healthcheck:
+    path: /up

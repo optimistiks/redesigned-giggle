@@ -48,7 +48,7 @@ pnpm --filter web-tanstack db:studio
 docker build -f apps/web-tanstack/Dockerfile -t web-tanstack .
 ```
 
-The image ships **`.env`**, **`.env.enc`** (SOPS ciphertext), and **`.sops.yaml`**. At start, **`docker-entrypoint.sh`** requires **`SOPS_AGE_KEY`** or **`SOPS_AGE_KEY_FILE`**, decrypts **`.env.enc`** → **`.env.local`** (ephemeral, not in the image), merges env (**.env** → **`.env.local`** → existing process env), then runs the Nitro server. **Kamal** / **`docker run -e`** vars already in the environment win over file values. Migrations are **not** run on container start.
+The production image ships **`.env`**, **`.env.production.enc`** (SOPS), and **`.sops.yaml`** (not **`.env.enc`**). At start, **`docker-entrypoint.sh`** decrypts **`.env.production.enc`** → **`.env.local`** via stdin + sops, then merges env and runs the Nitro server. **Kamal** / **`docker run -e`** vars already in the environment win over file values. Local **`env:decrypt`** still targets **`.env.enc`** for dev/CI. Migrations are **not** run on container start.
 
 ```bash
 docker run --rm -e SOPS_AGE_KEY -p 3000:3000 web-tanstack
@@ -81,7 +81,7 @@ Tests (`**/*.test.ts`**, `**/_.browser.test.ts`**, `\*\*/_.browser.test.tsx`**, 
 
 Telegram routes: **`/`**, **`/init-data`**, **`/launch-params`**, **`/theme-params`**, **`/ton-connect`**. API: **`POST /api/bot`**, **`GET /api/me`**. Demo layer code (`todos`, `fsd-demo`) remains under **`src/layers/`** without routes.
 
-Env: **`BOT_TOKEN`**, **`BOT_WEBHOOK_SECRET`** (SOPS **`.env.enc`**), **`DATABASE_URL`**. Webhook setup: **`scripts/set-webhook.ts`**.
+Env: dev **`BOT_*`** / **`DATABASE_URL`** in **`.env.enc`**; production in **`.env.production.enc`** (`DATABASE_URL` host **`web-tanstack-db`**). Webhook: **`scripts/set-webhook.ts`** (manual or local). Kamal: **`kamal deploy -d production`**; healthcheck **`GET /up`**.
 
 ## Testing (Vitest)
 
