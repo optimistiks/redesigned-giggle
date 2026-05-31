@@ -48,7 +48,7 @@ pnpm --filter web-tanstack db:studio
 docker build -f apps/web-tanstack/Dockerfile -t web-tanstack .
 ```
 
-The production image ships **`.env`**, **`.env.production.enc`** (SOPS), and **`.sops.yaml`** (not **`.env.enc`**). At start, **`docker-entrypoint.sh`** decrypts **`.env.production.enc`** → **`.env.local`** via stdin + sops, then merges env and runs the Nitro server. **Kamal** / **`docker run -e`** vars already in the environment win over file values. Local **`env:decrypt`** still targets **`.env.enc`** for dev/CI. Migrations are **not** run on container start.
+The production image ships **`.env`**, **`.env.production.enc`**, **`.sops.production.yaml`**, and **`.sops.yaml`** (dev only; **`.env.enc`** is not in the image). At start, **`docker-entrypoint.sh`** decrypts **`.env.production.enc`** with **`sops --config .sops.production.yaml`** → **`.env.local`**, then merges env and runs the Nitro server. **`SOPS_AGE_KEY`** at runtime must be a production age private key (recipients in **`.sops.production.yaml`**). **Kamal** / **`docker run -e`** vars already in the environment win over file values. Local **`env:decrypt`** still targets **`.env.enc`** for dev/CI. Migrations are **not** run on container start.
 
 ```bash
 docker run --rm -e SOPS_AGE_KEY -p 3000:3000 web-tanstack

@@ -1,0 +1,6 @@
+creation_rules:
+  - path_regex: \.env\.production(\.enc)?$
+    age:
+      - age1d0nwhsyd09kqj53hfm576yescg97ypng43wk2r52f60prnk7a3ls2myhpg
+      - age14ls46ch6gv9j24asev8j3aguuy0228tmy4let42yufaqx5csny6srxgmlm
+      - age1zvuaq2w54mmlq73hmu6hv429eg67cqa0eq3r2z3flrx92n0grgvq6v5px0
