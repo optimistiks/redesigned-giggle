@@ -81,7 +81,7 @@ Tests (`**/*.test.ts`**, `**/_.browser.test.ts`**, `\*\*/_.browser.test.tsx`**, 
 
 Telegram routes: **`/`**, **`/init-data`**, **`/launch-params`**, **`/theme-params`**, **`/ton-connect`**. API: **`POST /api/bot`**, **`GET /api/me`**. Demo layer code (`todos`, `fsd-demo`) remains under **`src/layers/`** without routes.
 
-Env: dev **`BOT_*`** / **`DATABASE_URL`** in **`.env.enc`**; production in **`.env.production.enc`** (`DATABASE_URL` host **`web-tanstack-db`**). Webhook: **`scripts/set-webhook.ts`** (manual or local). Kamal: **`kamal deploy -d production`** after **`sops exec-file`** writes **`.kamal/secrets.production`** (see **`config/deploy.production.yml`** / **`.github/workflows/deploy.yml`**); healthcheck **`GET /up`**.
+Env: dev **`BOT_*`** / **`DATABASE_URL`** in **`.env.enc`**; production in **`.env.production.enc`** (`DATABASE_URL` host **`web-tanstack-db`**). Webhook: **`scripts/set-webhook.ts`** (manual or local). Kamal: **`kamal deploy -d production`** with **`.kamal/secrets-common`** + decrypted **`.kamal/secrets.production`** (see **`config/deploy.production.yml`** / **`.github/workflows/deploy.yml`**); healthcheck **`GET /up`**.
 
 ## Testing (Vitest)
 

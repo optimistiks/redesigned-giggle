@@ -3,8 +3,8 @@
 # Required repository secrets:
 #   KAMAL_SERVER_IP, KAMAL_SSH_PRIVATE_KEY, SOPS_AGE_KEY (production age private key)
 #
-# Postgres credentials come from apps/web-tanstack/.env.production.enc (sops exec-file →
-# .kamal/secrets.production). Registry uses GITHUB_TOKEN in the workflow env.
+# .kamal/secrets-common (committed) passthrough for registry + SOPS_AGE_KEY.
+# .kamal/secrets.production is decrypted from apps/web-tanstack/.env.production.enc.
 #
 # First deploy: run locally (see config/deploy.production.yml).
 # Telegram webhook: register manually after deploy (set-webhook script).
@@ -61,16 +61,11 @@ jobs:
         with:
           ssh-private-key: ${{ secrets.KAMAL_SSH_PRIVATE_KEY }}
 
-      - name: Write Kamal production secrets
+      - name: Decrypt production secrets for Kamal
         run: |
           set -euo pipefail
-          sops exec-file --input-type dotenv --output-type dotenv apps/web-tanstack/.env.production.enc \
-            'bash -c "set -euo pipefail; mkdir -p .kamal; cp \"{}\" .kamal/secrets.production; chmod 600 .kamal/secrets.production"'
-          {
-            printf 'KAMAL_REGISTRY_USERNAME=%s\n' "$KAMAL_REGISTRY_USERNAME"
-            printf 'KAMAL_REGISTRY_PASSWORD=%s\n' "$KAMAL_REGISTRY_PASSWORD"
-            printf 'SOPS_AGE_KEY=%s\n' "$SOPS_AGE_KEY"
-          } >> .kamal/secrets.production
+          mkdir -p .kamal
+          sops decrypt --input-type dotenv --output-type dotenv apps/web-tanstack/.env.production.enc > .kamal/secrets.production
           chmod 600 .kamal/secrets.production
 
       - name: Deploy application
@@ -79,6 +74,6 @@ jobs:
       - name: Run database migrations
         run: kamal app exec -d production --reuse "pnpm run db:migrate"
 
-      - name: Remove Kamal production secrets
+      - name: Remove decrypted Kamal secrets
         if: always()
         run: rm -f .kamal/secrets.production

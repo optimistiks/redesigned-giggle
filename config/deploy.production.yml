@@ -4,18 +4,17 @@
 #   export KAMAL_SERVER_IP=<vps-ip>
 #   export SOPS_AGE_KEY=<production-age-private-key>
 #   export KAMAL_REGISTRY_USERNAME=... KAMAL_REGISTRY_PASSWORD=...
-#   sops exec-file --input-type dotenv --output-type dotenv apps/web-tanstack/.env.production.enc \
-#     'bash -c "set -euo pipefail; mkdir -p .kamal; cp \"{}\" .kamal/secrets.production; chmod 600 .kamal/secrets.production"'
-#   printf 'KAMAL_REGISTRY_USERNAME=%s\n' "$KAMAL_REGISTRY_USERNAME" >> .kamal/secrets.production
-#   printf 'KAMAL_REGISTRY_PASSWORD=%s\n' "$KAMAL_REGISTRY_PASSWORD" >> .kamal/secrets.production
-#   printf 'SOPS_AGE_KEY=%s\n' "$SOPS_AGE_KEY" >> .kamal/secrets.production
+#   mkdir -p .kamal
+#   sops decrypt --input-type dotenv --output-type dotenv apps/web-tanstack/.env.production.enc > .kamal/secrets.production
 #   chmod 600 .kamal/secrets.production
 #   kamal accessory boot db -d production
 #   kamal setup -d production
 #   kamal deploy -d production
 #   rm -f .kamal/secrets.production
 #
-# CI: .github/workflows/deploy.yml (same sops step, then kamal deploy / app exec).
+# Kamal also loads committed .kamal/secrets-common (registry + SOPS_AGE_KEY passthrough).
+#
+# CI: .github/workflows/deploy.yml
 
 servers:
   web:

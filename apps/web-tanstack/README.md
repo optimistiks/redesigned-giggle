@@ -89,15 +89,6 @@ docker run --rm -e SOPS_AGE_KEY -p 3000:3000 web-tanstack
 
 ## Kamal (production)
 
-Deploy from the **repository root** with production secrets from **`.env.production.enc`** (no duplicate `POSTGRES_*` in GitHub):
-
-```bash
-export KAMAL_SERVER_IP=<vps-ip>
-export SOPS_AGE_KEY=<production-age-private-key>
-export KAMAL_REGISTRY_USERNAME=... KAMAL_REGISTRY_PASSWORD=...
-./scripts/kamal-production.sh deploy -d production
-```
-
-**`scripts/kamal-production.sh`** uses **`sops exec-file`** to write **`.kamal/secrets.production`** (gitignored) from **`.env.production.enc`**, then runs Kamal. Export **`SOPS_AGE_KEY`** and registry credentials in the shell; the script appends them to the secrets file. CI uses the same flow (see **`.github/workflows/deploy.yml`**).
+Deploy from the **repository root**: **`sops decrypt`** → **`.kamal/secrets.production`**, plus committed **`.kamal/secrets-common`** for registry and **`SOPS_AGE_KEY`** (see **`config/deploy.production.yml`** or **`.github/workflows/deploy.yml`**).
 
 See **[`AGENTS.md`](./AGENTS.md)** and root **[`AGENTS.md`](/AGENTS.md)** for monorepo conventions.
