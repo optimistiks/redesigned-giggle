@@ -1,31 +1,6 @@
 #!/usr/bin/env ruby
-# frozen_string_literal: true
-
-# Run Drizzle migrations before new app containers boot (proxy healthcheck hits GET /up, which uses the DB).
-#
-# https://github.com/basecamp/kamal/pull/740#issuecomment-2068710617
-# https://gist.github.com/bibstha/cd3c8cf65425fc6fa0a5f2fe0766f815
-#
-# Kamal sets KAMAL_VERSION, KAMAL_DESTINATION, KAMAL_COMMAND, etc. — see kamal-deploy.org/docs/hooks/overview/
-
-if ENV['KAMAL_COMMAND'] == 'rollback'
+if ENV['KAMAL_COMMAND'] == 'rollback' || ENV['KAMAL_DESTINATION'] != 'production'
   exit 0
 end
-
-destination = ENV['KAMAL_DESTINATION']
-version = ENV['KAMAL_VERSION']
-
-if destination != 'production' || version.to_s.empty?
-  exit 0
-end
-
-cmd = [
-  'kamal', 'app', 'exec',
-  '-p',
-  '-q',
-  '-d', destination,
-  '--version', version,
-  'pnpm', 'run', 'db:migrate',
-]
-
-exit(1) unless system(*cmd)
+`kamal app exec -p -q -d #{ENV.fetch('KAMAL_DESTINATION')} --version #{ENV.fetch('KAMAL_VERSION')} "pnpm run db:migrate"`
+exit($?.exitstatus)
