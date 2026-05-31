@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Run Kamal with production secrets from .env.production.enc (no duplicate POSTGRES_* in GitHub).
+# Run Kamal with production secrets from .env.production.enc.
 #
-# Uses `sops exec-env`, which injects decrypted keys into the child process environment
-# (no plaintext file on disk). SOPS 3.13.1 chooses the input store from the filename
-# extension; `.enc` is treated as JSON, so we use a short-lived symlink ending in `.env`.
+# Uses `sops exec-file` (FIFO): decrypted dotenv is copied once into
+# .kamal/secrets.production (gitignored), then Kamal runs. Registry + SOPS_AGE_KEY
+# are appended from the shell (not stored in the committed enc file).
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -20,10 +20,24 @@ if [[ ! -f $enc_file ]]; then
   exit 1
 fi
 
-env_link="apps/web-tanstack/.env.production.sops.env"
-ln -sf .env.production.enc "$env_link"
-trap 'rm -f "$root/$env_link"' EXIT
+kamal_quoted=$(printf '%q ' "$@")
+secrets_file=".kamal/secrets.production"
 
-# exec-env requires exactly two positional args: file and a single command string.
-kamal_cmd=$(printf 'exec kamal %q ' "$@")
-sops exec-env "$env_link" "$kamal_cmd"
+# exec-file: exactly two positional args (file, command). {} is the decrypted FIFO path.
+sops_cmd=$(
+  cat <<EOF
+bash -c 'set -euo pipefail
+mkdir -p .kamal
+cp "{}" "$secrets_file"
+chmod 600 "$secrets_file"
+{
+  printf "KAMAL_REGISTRY_USERNAME=%s\n" "\${KAMAL_REGISTRY_USERNAME:-}"
+  printf "KAMAL_REGISTRY_PASSWORD=%s\n" "\${KAMAL_REGISTRY_PASSWORD:-}"
+  printf "SOPS_AGE_KEY=%s\n" "\${SOPS_AGE_KEY:-}"
+} >> "$secrets_file"
+trap "rm -f $secrets_file" EXIT INT TERM
+exec kamal $kamal_quoted'
+EOF
+)
+
+sops exec-file --input-type dotenv --output-type dotenv "$enc_file" "$sops_cmd"

@@ -4,7 +4,7 @@
 #   KAMAL_SERVER_IP, KAMAL_SSH_PRIVATE_KEY, SOPS_AGE_KEY (production age private key)
 #
 # Postgres credentials come from apps/web-tanstack/.env.production.enc via scripts/kamal-production.sh
-# (.kamal/secrets-common passthrough). Registry uses GITHUB_TOKEN in the workflow env.
+# (sops exec-file → .kamal/secrets.production). Registry uses GITHUB_TOKEN in the workflow env.
 #
 # First deploy: run locally with scripts/kamal-production.sh (see config/deploy.production.yml).
 # Telegram webhook: register manually after deploy (set-webhook script).
