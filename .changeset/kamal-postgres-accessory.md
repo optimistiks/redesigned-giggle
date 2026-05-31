@@ -2,4 +2,4 @@
 'web-tanstack': patch
 ---
 
-Add initial Kamal config with a Postgres accessory on the VPS (`config/deploy.yml`) and `.kamal/secrets.example` for database credentials.
+Add initial Kamal config: Postgres accessory on the VPS, local registry (`localhost:5555`), and monorepo builder (`apps/web-tanstack/Dockerfile`).

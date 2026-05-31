@@ -1,14 +1,29 @@
 # Kamal deploy config for web-tanstack (TanStack Start).
-# Slice 1: Postgres accessory on the same VPS (option A).
 #
-# Set your VPS IP before booting accessories:
+# Prerequisites:
 #   export KAMAL_SERVER_IP=203.0.113.10
+#   cp .kamal/secrets.example .kamal/secrets   # fill POSTGRES_*
 #
-# App connects to Postgres on the Kamal Docker network at:
-#   web-tanstack-db:5432  (service name + accessory name)
-# DATABASE_URL override via Kamal app env comes in a later step.
+# Local registry (no Docker Hub / GHCR):
+#   kamal registry setup    # once — starts registry on localhost:5555
+#   kamal accessory boot db # Postgres on the VPS
+#   kamal setup             # later — app + proxy
+#   kamal deploy
+#
+# App → Postgres on the Kamal Docker network: web-tanstack-db:5432
+# DATABASE_URL and SOPS_AGE_KEY via app env come in a later step.
 
 service: web-tanstack
+
+image: web-tanstack
+
+registry:
+  server: localhost:5555
+
+builder:
+  arch: amd64
+  context: .
+  dockerfile: apps/web-tanstack/Dockerfile
 
 servers:
   web:
