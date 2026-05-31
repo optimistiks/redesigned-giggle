@@ -1,14 +1,16 @@
 # Kamal deploy config for web-tanstack (TanStack Start).
 #
+# DNS: bot.devmaxp.org → A record to KAMAL_SERVER_IP (ports 80/443 open).
+# Telegram webhook after deploy: https://bot.devmaxp.org/api/bot
+#
 # Prerequisites (local Kamal CLI or CI):
 #   export KAMAL_SERVER_IP=203.0.113.10
-#   export KAMAL_SSH_USER=deploy
 #   cp .kamal/secrets.example .kamal/secrets
 #
 # Deploy from GitHub Actions (GHCR):
 #   - image pushed to ghcr.io/optimistiks/web-tanstack
 #   - KAMAL_REGISTRY_USERNAME / KAMAL_REGISTRY_PASSWORD in workflow env
-#   - SSH private key secret + KAMAL_SERVER_IP / KAMAL_SSH_USER
+#   - SSH private key secret + KAMAL_SERVER_IP (user: ubuntu)
 #
 # Manual flow:
 #   kamal accessory boot db
@@ -35,7 +37,15 @@ builder:
   dockerfile: apps/web-tanstack/Dockerfile
 
 ssh:
-  user: <%= ENV.fetch("KAMAL_SSH_USER") %>
+  user: ubuntu
+
+proxy:
+  host: bot.devmaxp.org
+  ssl: true
+  app_port: 3000
+  forward_headers: true
+  healthcheck:
+    path: /
 
 servers:
   web:
