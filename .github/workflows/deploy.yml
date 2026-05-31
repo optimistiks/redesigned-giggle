@@ -3,10 +3,10 @@
 # Required repository secrets:
 #   KAMAL_SERVER_IP, KAMAL_SSH_PRIVATE_KEY, SOPS_AGE_KEY (production age private key)
 #
-# Postgres credentials come from apps/web-tanstack/.env.production.enc via scripts/kamal-production.sh
-# (sops exec-file → .kamal/secrets.production). Registry uses GITHUB_TOKEN in the workflow env.
+# Postgres credentials come from apps/web-tanstack/.env.production.enc (sops exec-file →
+# .kamal/secrets.production). Registry uses GITHUB_TOKEN in the workflow env.
 #
-# First deploy: run locally with scripts/kamal-production.sh (see config/deploy.production.yml).
+# First deploy: run locally (see config/deploy.production.yml).
 # Telegram webhook: register manually after deploy (set-webhook script).
 
 name: Deploy
@@ -61,8 +61,24 @@ jobs:
         with:
           ssh-private-key: ${{ secrets.KAMAL_SSH_PRIVATE_KEY }}
 
+      - name: Write Kamal production secrets
+        run: |
+          set -euo pipefail
+          sops exec-file --input-type dotenv --output-type dotenv apps/web-tanstack/.env.production.enc \
+            'bash -c "set -euo pipefail; mkdir -p .kamal; cp \"{}\" .kamal/secrets.production; chmod 600 .kamal/secrets.production"'
+          {
+            printf 'KAMAL_REGISTRY_USERNAME=%s\n' "$KAMAL_REGISTRY_USERNAME"
+            printf 'KAMAL_REGISTRY_PASSWORD=%s\n' "$KAMAL_REGISTRY_PASSWORD"
+            printf 'SOPS_AGE_KEY=%s\n' "$SOPS_AGE_KEY"
+          } >> .kamal/secrets.production
+          chmod 600 .kamal/secrets.production
+
       - name: Deploy application
-        run: ./scripts/kamal-production.sh deploy -d production
+        run: kamal deploy -d production
 
       - name: Run database migrations
-        run: ./scripts/kamal-production.sh app exec -d production --reuse "pnpm run db:migrate"
+        run: kamal app exec -d production --reuse "pnpm run db:migrate"
+
+      - name: Remove Kamal production secrets
+        if: always()
+        run: rm -f .kamal/secrets.production
