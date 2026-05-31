@@ -2,4 +2,4 @@
 'web-tanstack': patch
 ---
 
-Add Kamal production destination, `.sops.production.yaml` + `.env.production.enc`, GET `/up` DB healthcheck, and production-only container decrypt.
+Add Kamal production destination, `.env.production.enc`, unified `.sops.yaml` dev/prod rules, GET `/up` healthcheck, and production container decrypt.
