@@ -46,5 +46,3 @@ accessories:
         - POSTGRES_DB
     directories:
       - db-data:/var/lib/postgresql/data
-    options:
-      restart: unless-stopped

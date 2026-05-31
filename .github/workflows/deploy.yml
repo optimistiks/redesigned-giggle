@@ -6,6 +6,7 @@
 # .kamal/secrets-common (committed) passthrough for registry credentials.
 # .kamal/secrets.production is decrypted from apps/web-tanstack/.env.production.enc.
 #
+# Migrations: .kamal/hooks/pre-deploy (before app boots).
 # First deploy: run locally (see config/deploy.production.yml).
 # Telegram webhook: register manually after deploy (set-webhook script).
 
@@ -71,9 +72,6 @@ jobs:
 
       - name: Deploy application
         run: kamal deploy -d production
-
-      - name: Run database migrations
-        run: kamal app exec -d production --reuse "pnpm run db:migrate"
 
       - name: Remove decrypted Kamal secrets
         if: always()

@@ -89,6 +89,6 @@ docker run --rm -p 3000:3000 --env-file .env.local web-tanstack
 
 ## Kamal (production)
 
-Deploy from the **repository root**: **`sops decrypt`** → **`.kamal/secrets.production`**, plus committed **`.kamal/secrets-common`** for registry credentials (see **`config/deploy.production.yml`** or **`.github/workflows/deploy.yml`**).
+Deploy from the **repository root**: **`sops decrypt`** → **`.kamal/secrets.production`**, plus committed **`.kamal/secrets-common`** for registry credentials (see **`config/deploy.production.yml`** or **`.github/workflows/deploy.yml`**). **`.kamal/hooks/pre-deploy`** runs **`pnpm run db:migrate`** on the primary host before new containers boot.
 
 See **[`AGENTS.md`](./AGENTS.md)** and root **[`AGENTS.md`](/AGENTS.md)** for monorepo conventions.

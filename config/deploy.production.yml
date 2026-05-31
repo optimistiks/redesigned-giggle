@@ -9,7 +9,7 @@
 #   chmod 600 .kamal/secrets.production
 #   kamal accessory boot db -d production
 #   kamal setup -d production
-#   kamal deploy -d production
+#   kamal deploy -d production   # pre-deploy hook runs db:migrate before app boots
 #   rm -f .kamal/secrets.production
 #
 # Kamal also loads committed .kamal/secrets-common (registry passthrough).
