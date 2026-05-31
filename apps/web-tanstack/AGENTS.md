@@ -16,7 +16,7 @@ pnpm --filter web-tanstack env:decrypt   # requires SOPS_AGE_KEY or SOPS_AGE_KEY
 pnpm dev
 ```
 
-Committed **`apps/web-tanstack/.env`** holds non-secrets; **`env:decrypt`** writes secrets to gitignored **`.env.local`**. Vite merges the standard env chain (`.env` → `.env.local` → mode files). Dev server uses **`PORT`** from **`.env`** (default **3000**).
+Committed **`apps/web-tanstack/.env`** holds **`PORT`** only; **`env:decrypt`** writes Postgres + bot config from **`.env.enc`** to gitignored **`.env.local`**. Vite merges (`.env` → `.env.local` → mode files). Dev server uses **`PORT`** from **`.env`** (default **3000**).
 
 ### Postgres (optional)
 
@@ -32,7 +32,7 @@ Without Postgres, **`pnpm dev`** still starts; DB routes fail until the containe
 
 ### DB commands
 
-Drizzle CLI and **`db:seed`** load **`.env`** + **`.env.local`** via inline **`dotenv`** in **`drizzle.config.ts`** / **`scripts/db-seed.ts`**. Schema: **`src/layers/shared/db/schema.ts`**.
+Drizzle CLI and **`db:seed`** load **`.env.local`** (and **`.env`** for **`PORT`** where needed) via **`dotenv`** in **`drizzle.config.ts`** / **`scripts/db-seed.ts`**. Schema: **`src/layers/shared/db/schema.ts`**.
 
 ```bash
 pnpm --filter web-tanstack db:migrate
