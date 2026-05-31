@@ -2,8 +2,8 @@
 #
 # First deploy (local, from repository root):
 #   export KAMAL_SERVER_IP=<vps-ip>
-#   export SOPS_AGE_KEY=<production-age-private-key>
 #   export KAMAL_REGISTRY_USERNAME=... KAMAL_REGISTRY_PASSWORD=...
+#   export SOPS_AGE_KEY=<production-age-private-key>   # decrypt step only
 #   mkdir -p .kamal
 #   sops decrypt --input-type dotenv --output-type dotenv apps/web-tanstack/.env.production.enc > .kamal/secrets.production
 #   chmod 600 .kamal/secrets.production
@@ -12,7 +12,8 @@
 #   kamal deploy -d production
 #   rm -f .kamal/secrets.production
 #
-# Kamal also loads committed .kamal/secrets-common (registry + SOPS_AGE_KEY passthrough).
+# Kamal also loads committed .kamal/secrets-common (registry passthrough).
+# App env (BOT_*, DATABASE_URL) and DB accessory env come from .kamal/secrets.production.
 #
 # CI: .github/workflows/deploy.yml
 

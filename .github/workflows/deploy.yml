@@ -3,7 +3,7 @@
 # Required repository secrets:
 #   KAMAL_SERVER_IP, KAMAL_SSH_PRIVATE_KEY, SOPS_AGE_KEY_PRODUCTION
 #
-# .kamal/secrets-common (committed) passthrough for registry + SOPS_AGE_KEY.
+# .kamal/secrets-common (committed) passthrough for registry credentials.
 # .kamal/secrets.production is decrypted from apps/web-tanstack/.env.production.enc.
 #
 # First deploy: run locally (see config/deploy.production.yml).
@@ -32,7 +32,6 @@ jobs:
       KAMAL_SERVER_IP: ${{ secrets.KAMAL_SERVER_IP }}
       KAMAL_REGISTRY_USERNAME: ${{ github.actor }}
       KAMAL_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
-      SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY_PRODUCTION }}
       DOCKER_BUILDKIT: 1
     steps:
       - name: Checkout repository
@@ -62,6 +61,8 @@ jobs:
           ssh-private-key: ${{ secrets.KAMAL_SSH_PRIVATE_KEY }}
 
       - name: Decrypt production secrets for Kamal
+        env:
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY_PRODUCTION }}
         run: |
           set -euo pipefail
           mkdir -p .kamal

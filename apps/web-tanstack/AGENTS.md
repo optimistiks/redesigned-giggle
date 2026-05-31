@@ -48,12 +48,10 @@ pnpm --filter web-tanstack db:studio
 docker build -f apps/web-tanstack/Dockerfile -t web-tanstack .
 ```
 
-The production image ships **`.env`**, **`.env.production.enc`**, and **`.sops.yaml`** (not **`.env.enc`**). At start, **`docker-entrypoint.sh`** decrypts **`.env.production.enc`** → **`.env.local`** (stdin + sops; production age key). **`SOPS_AGE_KEY`** at runtime must match production recipients in **`.sops.yaml`** (`path_regex` for `.env.production*`). Local **`env:decrypt`** uses **`.env.enc`** (dev recipients). Migrations are **not** run on container start.
+The production image runs **`node .output/server/index.mjs`**; **`BOT_*`** and **`DATABASE_URL`** come from Kamal (**`config/deploy.yml`** `env.secret` ← **`.kamal/secrets.production`**). **`.env.production.enc`** is not baked into the image. Local **`env:decrypt`** uses **`.env.enc`** (dev). Migrations are **not** run on container start.
 
 ```bash
-docker run --rm -e SOPS_AGE_KEY -p 3000:3000 web-tanstack
-# Optional overrides (beat .env / decrypted secrets):
-docker run --rm -e SOPS_AGE_KEY -e DATABASE_URL=postgresql://... -p 3000:3000 web-tanstack
+docker run --rm -p 3000:3000 --env-file .env.local web-tanstack
 ```
 
 ## Architecture (FSD + TanStack Start)
@@ -81,7 +79,7 @@ Tests (`**/*.test.ts`**, `**/_.browser.test.ts`**, `\*\*/_.browser.test.tsx`**, 
 
 Telegram routes: **`/`**, **`/init-data`**, **`/launch-params`**, **`/theme-params`**, **`/ton-connect`**. API: **`POST /api/bot`**, **`GET /api/me`**. Demo layer code (`todos`, `fsd-demo`) remains under **`src/layers/`** without routes.
 
-Env: dev **`BOT_*`** / **`DATABASE_URL`** in **`.env.enc`**; production in **`.env.production.enc`** (`DATABASE_URL` host **`web-tanstack-db`**). Webhook: **`scripts/set-webhook.ts`** (manual or local). Kamal: **`kamal deploy -d production`** with **`.kamal/secrets-common`** + decrypted **`.kamal/secrets.production`** (see **`config/deploy.production.yml`** / **`.github/workflows/deploy.yml`**); healthcheck **`GET /up`**.
+Env: dev **`BOT_*`** / **`DATABASE_URL`** in **`.env.enc`**; production in **`.env.production.enc`** (`DATABASE_URL` host **`web-tanstack-db`**) → Kamal **`.kamal/secrets.production`**. Webhook: **`scripts/set-webhook.ts`** (manual or local). Kamal: **`kamal deploy -d production`** with **`.kamal/secrets-common`** + decrypted **`.kamal/secrets.production`**; healthcheck **`GET /up`**.
 
 ## Testing (Vitest)
 

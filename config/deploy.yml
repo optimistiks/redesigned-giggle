@@ -28,7 +28,9 @@ env:
   clear:
     PORT: '3000'
   secret:
-    - SOPS_AGE_KEY
+    - BOT_TOKEN
+    - BOT_WEBHOOK_SECRET
+    - DATABASE_URL
 
 accessories:
   db:
