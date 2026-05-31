@@ -1,9 +1,12 @@
 # Deploy web-tanstack with Kamal after CI succeeds on push to master.
 #
 # Required repository secrets:
-#   KAMAL_SERVER_IP, KAMAL_SSH_PRIVATE_KEY, POSTGRES_PASSWORD, POSTGRES_DB, SOPS_AGE_KEY
+#   KAMAL_SERVER_IP, KAMAL_SSH_PRIVATE_KEY, SOPS_AGE_KEY (production age private key)
 #
-# First deploy: run locally with `kamal setup -d production` (see config/deploy.production.yml).
+# Postgres credentials come from apps/web-tanstack/.env.production.enc via scripts/kamal-production.sh
+# (.kamal/secrets-common passthrough). Registry uses GITHUB_TOKEN in the workflow env.
+#
+# First deploy: run locally with scripts/kamal-production.sh (see config/deploy.production.yml).
 # Telegram webhook: register manually after deploy (set-webhook script).
 
 name: Deploy
@@ -29,6 +32,7 @@ jobs:
       KAMAL_SERVER_IP: ${{ secrets.KAMAL_SERVER_IP }}
       KAMAL_REGISTRY_USERNAME: ${{ github.actor }}
       KAMAL_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+      SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
       DOCKER_BUILDKIT: 1
     steps:
       - name: Checkout repository
@@ -45,29 +49,20 @@ jobs:
       - name: Install Kamal
         run: gem install kamal
 
+      - name: Install age and sops
+        run: |
+          curl -fsSL "https://github.com/FiloSottile/age/releases/download/v1.1.1/age-v1.1.1-linux-amd64.tar.gz" | tar -xz -C /tmp
+          sudo install -m 755 /tmp/age/age /tmp/age/age-keygen /usr/local/bin/
+          curl -fsSL "https://github.com/getsops/sops/releases/download/v3.13.1/sops-v3.13.1.linux.amd64" -o /tmp/sops
+          sudo install -m 755 /tmp/sops /usr/local/bin/sops
+
       - name: Configure SSH
         uses: webfactory/ssh-agent@v0.9.0
         with:
           ssh-private-key: ${{ secrets.KAMAL_SSH_PRIVATE_KEY }}
 
-      - name: Write Kamal secrets
-        env:
-          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
-          POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
-          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
-        run: |
-          mkdir -p .kamal
-          {
-            printf 'KAMAL_REGISTRY_USERNAME=%s\n' "$KAMAL_REGISTRY_USERNAME"
-            printf 'KAMAL_REGISTRY_PASSWORD=%s\n' "$KAMAL_REGISTRY_PASSWORD"
-            printf 'POSTGRES_PASSWORD=%s\n' "$POSTGRES_PASSWORD"
-            printf 'POSTGRES_DB=%s\n' "$POSTGRES_DB"
-            printf 'SOPS_AGE_KEY=%s\n' "$SOPS_AGE_KEY"
-          } > .kamal/secrets
-          chmod 600 .kamal/secrets
-
       - name: Deploy application
-        run: kamal deploy -d production
+        run: ./scripts/kamal-production.sh deploy -d production
 
       - name: Run database migrations
-        run: kamal app exec -d production --reuse "pnpm run db:migrate"
+        run: ./scripts/kamal-production.sh app exec -d production --reuse "pnpm run db:migrate"

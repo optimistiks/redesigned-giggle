@@ -2,10 +2,11 @@
 #
 # First deploy (local):
 #   export KAMAL_SERVER_IP=<vps-ip>
-#   cp .kamal/secrets.example .kamal/secrets
-#   kamal accessory boot db -d production
-#   kamal setup -d production
-#   kamal deploy -d production
+#   export SOPS_AGE_KEY=<production-age-private-key>
+#   export KAMAL_REGISTRY_USERNAME=... KAMAL_REGISTRY_PASSWORD=...
+#   ./scripts/kamal-production.sh accessory boot db -d production
+#   ./scripts/kamal-production.sh setup -d production
+#   ./scripts/kamal-production.sh deploy -d production
 #
 # CI: .github/workflows/deploy.yml runs `kamal deploy -d production` after master CI.
 

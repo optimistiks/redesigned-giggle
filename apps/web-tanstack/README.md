@@ -87,4 +87,17 @@ The production image decrypts **`.env.production.enc`** (requires a **production
 docker run --rm -e SOPS_AGE_KEY -p 3000:3000 web-tanstack
 ```
 
+## Kamal (production)
+
+Deploy from the **repository root** with production secrets from **`.env.production.enc`** (no duplicate `POSTGRES_*` in GitHub):
+
+```bash
+export KAMAL_SERVER_IP=<vps-ip>
+export SOPS_AGE_KEY=<production-age-private-key>
+export KAMAL_REGISTRY_USERNAME=... KAMAL_REGISTRY_PASSWORD=...
+./scripts/kamal-production.sh deploy -d production
+```
+
+**`.kamal/secrets-common`** passthrough + **`scripts/kamal-production.sh`** (in-memory SOPS decrypt) supply `POSTGRES_PASSWORD` / `POSTGRES_DB` to the Postgres accessory. Export **`SOPS_AGE_KEY`** separately for decrypt and for the app container. CI uses the same script (see **`.github/workflows/deploy.yml`**).
+
 See **[`AGENTS.md`](./AGENTS.md)** and root **[`AGENTS.md`](/AGENTS.md)** for monorepo conventions.
