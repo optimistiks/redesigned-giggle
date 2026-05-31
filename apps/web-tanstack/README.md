@@ -80,7 +80,7 @@ Build from the **repository root** (monorepo context):
 docker build -f apps/web-tanstack/Dockerfile -t web-tanstack .
 ```
 
-The production image decrypts **`.env.production.enc`** → **`.env.local`** at start (requires **`SOPS_AGE_KEY`**). Env precedence: **`.env`** → **`.env.local`** → variables already set by Kamal / **`docker run -e`** (highest). Local dev uses **`env:decrypt`** on **`.env.enc`** only. Migrations are not run on container start.
+The production image decrypts **`.env.production.enc`** with **`sops --config .sops.production.yaml`** (requires a **production** **`SOPS_AGE_KEY`**). Local dev uses **`env:decrypt`** on **`.env.enc`** only (**.sops.yaml`**). Migrations are not run on container start.
 
 ```bash
 docker run --rm -e SOPS_AGE_KEY -p 3000:3000 web-tanstack
