@@ -1,13 +1,18 @@
 # Kamal deploy config for web-tanstack (TanStack Start).
 #
-# Prerequisites:
+# Prerequisites (local Kamal CLI or CI):
 #   export KAMAL_SERVER_IP=203.0.113.10
-#   cp .kamal/secrets.example .kamal/secrets   # fill POSTGRES_*
+#   export KAMAL_SSH_USER=deploy
+#   cp .kamal/secrets.example .kamal/secrets
 #
-# Local registry (no Docker Hub / GHCR):
-#   kamal registry setup    # once — starts registry on localhost:5555
-#   kamal accessory boot db # Postgres on the VPS
-#   kamal setup             # later — app + proxy
+# Deploy from GitHub Actions (GHCR):
+#   - image pushed to ghcr.io/optimistiks/web-tanstack
+#   - KAMAL_REGISTRY_USERNAME / KAMAL_REGISTRY_PASSWORD in workflow env
+#   - SSH private key secret + KAMAL_SERVER_IP / KAMAL_SSH_USER
+#
+# Manual flow:
+#   kamal accessory boot db
+#   kamal setup
 #   kamal deploy
 #
 # App → Postgres on the Kamal Docker network: web-tanstack-db:5432
@@ -15,15 +20,22 @@
 
 service: web-tanstack
 
-image: web-tanstack
+image: ghcr.io/optimistiks/web-tanstack
 
 registry:
-  server: localhost:5555
+  server: ghcr.io
+  username:
+    - KAMAL_REGISTRY_USERNAME
+  password:
+    - KAMAL_REGISTRY_PASSWORD
 
 builder:
   arch: amd64
   context: .
   dockerfile: apps/web-tanstack/Dockerfile
+
+ssh:
+  user: <%= ENV.fetch("KAMAL_SSH_USER") %>
 
 servers:
   web:
