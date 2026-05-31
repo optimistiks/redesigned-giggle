@@ -31,6 +31,7 @@ export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
 node -v && npm -v && pnpm -v
 
 pnpm install
+pnpm prepare
 # playwright without system deps, install them in Dockerfile instead
 pnpm e2e:install-browsers
 
