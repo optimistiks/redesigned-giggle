@@ -7,10 +7,9 @@
 #   export KAMAL_SERVER_IP=203.0.113.10
 #   cp .kamal/secrets.example .kamal/secrets
 #
-# Deploy from GitHub Actions (GHCR):
-#   - image pushed to ghcr.io/optimistiks/web-tanstack
-#   - KAMAL_REGISTRY_USERNAME / KAMAL_REGISTRY_PASSWORD in workflow env
-#   - SSH private key secret + KAMAL_SERVER_IP (user: ubuntu)
+# Deploy from GitHub Actions (see .github/workflows/deploy.yml):
+#   Runs after CI succeeds on push to master. Secrets: KAMAL_SERVER_IP,
+#   KAMAL_SSH_PRIVATE_KEY, POSTGRES_PASSWORD, POSTGRES_DB, SOPS_AGE_KEY.
 #
 # Manual flow:
 #   kamal accessory boot db

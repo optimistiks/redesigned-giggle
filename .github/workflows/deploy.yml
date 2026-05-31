@@ -1,0 +1,82 @@
+# Deploy web-tanstack with Kamal after CI succeeds on push to master.
+#
+# Required repository secrets:
+#   KAMAL_SERVER_IP      — VPS public IP (also used in config/deploy.yml ERB)
+#   KAMAL_SSH_PRIVATE_KEY — private key for ubuntu@VPS (password SSH disabled)
+#   POSTGRES_PASSWORD    — production Postgres password (accessory + DATABASE_URL)
+#   POSTGRES_DB          — production database name (e.g. web_tanstack)
+#   SOPS_AGE_KEY         — age key for apps/web-tanstack/.env.enc (BOT_* at runtime)
+#
+# GHCR: KAMAL_REGISTRY_* come from github.actor + GITHUB_TOKEN (packages: write).
+#
+# First-time VPS: ensure DNS bot.devmaxp.org → KAMAL_SERVER_IP and ubuntu can run
+# docker (group or sudo). If proxy is not installed yet, run `kamal setup` once locally.
+
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [master]
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  kamal:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      KAMAL_SERVER_IP: ${{ secrets.KAMAL_SERVER_IP }}
+      KAMAL_REGISTRY_USERNAME: ${{ github.actor }}
+      KAMAL_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+      DOCKER_BUILDKIT: 1
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: false
+
+      - name: Install Kamal
+        run: gem install kamal
+
+      - name: Configure SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.KAMAL_SSH_PRIVATE_KEY }}
+
+      - name: Write Kamal secrets
+        env:
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+        run: |
+          mkdir -p .kamal
+          {
+            printf 'KAMAL_REGISTRY_USERNAME=%s\n' "$KAMAL_REGISTRY_USERNAME"
+            printf 'KAMAL_REGISTRY_PASSWORD=%s\n' "$KAMAL_REGISTRY_PASSWORD"
+            printf 'POSTGRES_PASSWORD=%s\n' "$POSTGRES_PASSWORD"
+            printf 'POSTGRES_DB=%s\n' "$POSTGRES_DB"
+            printf 'SOPS_AGE_KEY=%s\n' "$SOPS_AGE_KEY"
+          } > .kamal/secrets
+          chmod 600 .kamal/secrets
+
+      - name: Boot Postgres accessory
+        run: kamal accessory boot db
+
+      - name: Deploy application
+        run: kamal deploy
+
+      - name: Run database migrations
+        run: kamal app exec --reuse "pnpm run db:migrate"
