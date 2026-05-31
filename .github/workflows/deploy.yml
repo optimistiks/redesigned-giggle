@@ -9,8 +9,17 @@
 #
 # GHCR: KAMAL_REGISTRY_* come from github.actor + GITHUB_TOKEN (packages: write).
 #
-# First-time VPS: ensure DNS bot.devmaxp.org → KAMAL_SERVER_IP and ubuntu can run
-# docker (group or sudo). If proxy is not installed yet, run `kamal setup` once locally.
+# First deploy: run from your machine (not CI):
+#   export KAMAL_SERVER_IP=...
+#   cp .kamal/secrets.example .kamal/secrets  # fill values
+#   kamal accessory boot db
+#   kamal setup
+#   kamal deploy
+# CI Deploy workflow assumes setup has already been done at least once.
+#
+# Ongoing: push to master → CI → Deploy workflow (accessory boot, deploy, migrate, webhook).
+#
+# VPS: DNS bot.devmaxp.org → KAMAL_SERVER_IP; ubuntu in docker group (or sudo).
 
 name: Deploy
 
