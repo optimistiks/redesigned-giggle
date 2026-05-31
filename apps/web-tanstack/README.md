@@ -4,8 +4,6 @@ Minimal [TanStack Start](https://tanstack.com/start) sample in this monorepo (Ni
 
 ## Environment
 
-Env uses the standard Vite chain: committed **`.env`** (non-secrets), **`.env.enc`** (SOPS/age secrets), and gitignored **`.env.local`** (decrypted secrets).
-
 | File                  | In git | Purpose                                                                |
 | --------------------- | ------ | ---------------------------------------------------------------------- |
 | `.env`                | Yes    | `PORT`, `POSTGRES_USER`, `POSTGRES_DB`, etc.                           |
