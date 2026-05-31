@@ -36,9 +36,11 @@ WORKDIR /repo/apps/web-tanstack
 ENV NODE_ENV=production
 COPY apps/web-tanstack/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod 755 /usr/local/bin/docker-entrypoint.sh
-USER node
 COPY --from=build --chown=node:node /repo/package.json /repo/pnpm-lock.yaml /repo/pnpm-workspace.yaml /repo/turbo.json /repo/
 COPY --from=build --chown=node:node /repo/node_modules /repo/node_modules
 COPY --from=build --chown=node:node /repo/apps/web-tanstack ./
+# WORKDIR was created as root; ensure node can write runtime .env.local
+RUN chown -R node:node /repo/apps/web-tanstack
+USER node
 EXPOSE 3000
 ENTRYPOINT ["docker-entrypoint.sh"]
