@@ -79,6 +79,10 @@ Build from the **repository root** (monorepo context):
 docker build -f apps/web-tanstack/Dockerfile -t web-tanstack .
 ```
 
-Pass **`DATABASE_URL`** and **`PORT`** at runtime. Migrations are not run on container start.
+Pass **`SOPS_AGE_KEY`** (or **`SOPS_AGE_KEY_FILE`**) at runtime so the entrypoint can decrypt **`.env.enc`** to **`.env.local`**. Env precedence: **`.env`** → **`.env.local`** → variables already set by Kamal / **`docker run -e`** (highest). You can override e.g. **`DATABASE_URL`** via deploy env without editing SOPS. Migrations are not run on container start.
+
+```bash
+docker run --rm -e SOPS_AGE_KEY -p 3000:3000 web-tanstack
+```
 
 See **[`AGENTS.md`](./AGENTS.md)** and root **[`AGENTS.md`](/AGENTS.md)** for monorepo conventions.
