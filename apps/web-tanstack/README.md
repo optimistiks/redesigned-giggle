@@ -43,7 +43,7 @@ Edit non-secret defaults in committed **`.env`** via a normal PR.
 
 ### CI
 
-GitHub Actions needs repo secret **`SOPS_AGE_KEY`** (age private key for a listed recipient). The workflow runs `env:decrypt` before tests.
+GitHub Actions needs repo secrets **`SOPS_AGE_KEY_DEV`** (decrypt **`.env.enc`** in CI) and **`SOPS_AGE_KEY_PRODUCTION`** (deploy workflow + Kamal runtime). Each value is the matching age private key for recipients in **`.sops.yaml`**.
 
 ## Local dev
 
@@ -87,6 +87,6 @@ docker run --rm -e SOPS_AGE_KEY -p 3000:3000 web-tanstack
 
 ## Kamal (production)
 
-Deploy from the **repository root**: **`sops decrypt`** → **`.kamal/secrets.production`**, plus committed **`.kamal/secrets-common`** for registry and **`SOPS_AGE_KEY`** (see **`config/deploy.production.yml`** or **`.github/workflows/deploy.yml`**).
+Deploy from the **repository root**: **`sops decrypt`** → **`.kamal/secrets.production`**, plus committed **`.kamal/secrets-common`** for registry and production **`SOPS_AGE_KEY`** (export **`SOPS_AGE_KEY_PRODUCTION`** locally; see **`config/deploy.production.yml`** or **`.github/workflows/deploy.yml`**).
 
 See **[`AGENTS.md`](./AGENTS.md)** and root **[`AGENTS.md`](/AGENTS.md)** for monorepo conventions.

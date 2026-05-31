@@ -1,7 +1,7 @@
 # Deploy web-tanstack with Kamal after CI succeeds on push to master.
 #
 # Required repository secrets:
-#   KAMAL_SERVER_IP, KAMAL_SSH_PRIVATE_KEY, SOPS_AGE_KEY (production age private key)
+#   KAMAL_SERVER_IP, KAMAL_SSH_PRIVATE_KEY, SOPS_AGE_KEY_PRODUCTION
 #
 # .kamal/secrets-common (committed) passthrough for registry + SOPS_AGE_KEY.
 # .kamal/secrets.production is decrypted from apps/web-tanstack/.env.production.enc.
@@ -32,7 +32,7 @@ jobs:
       KAMAL_SERVER_IP: ${{ secrets.KAMAL_SERVER_IP }}
       KAMAL_REGISTRY_USERNAME: ${{ github.actor }}
       KAMAL_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
-      SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+      SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY_PRODUCTION }}
       DOCKER_BUILDKIT: 1
     steps:
       - name: Checkout repository
