@@ -1,5 +1,28 @@
 # web-tanstack
 
+## 0.3.0
+
+### Minor Changes
+
+- 852d760: Port the Telegram Mini App and grammY bot feature set from `apps/web`: webhook bot handlers, TMA pages, `/api/me`, TON Connect, react-i18next, mock env, Vitest and Playwright coverage.
+- 5f89154: Add three-project Vitest setup (unit, PGlite integration, browser), Playwright E2E (Chromium + Mobile Safari), and a `/demo/todos` FSD vertical slice with one passing test per type.
+
+### Patch Changes
+
+- 7e46ae6: Document Docker daemon recovery in root AGENTS.md as explicit step-by-step commands instead of a one-line script.
+- f93483d: Remove legacy `apps/web` references from agent docs; document web-tanstack-only bootstrap, root `check`/`lint:fix`, and `--filter=!web`.
+- 852d760: Add `BOT_TOKEN` and `BOT_WEBHOOK_SECRET` to SOPS `.env.enc`.
+- bde33cd: Add a dependent CI job that runs Playwright E2E tests against a Postgres GitHub Actions service container, with job-level `DATABASE_URL` overriding decrypted env.
+- 5f89154: Replace auto-run GitHub workflows with a slim CI job (format, lint, type-check, build) that excludes `apps/web`. Previous workflows moved to `.github/workflows/legacy/` and are manual-only.
+- 7e46ae6: Add Commitlint with Husky commit-msg hook and CI validation for conventional commits on pull requests and pushes to master.
+- bde33cd: Install nektos/act in the Cursor Cloud Agent image for local GitHub Actions workflow testing.
+- 3bc705b: Add Husky and lint-staged at the repo root with per-package lint-staged configs to run Prettier and ESLint on staged files before commit.
+- f8cf04e: Restore the Changesets release workflow on master (Version Packages PR only, no npm publish), ignore Version Packages commits in commitlint, ensure the Husky pre-commit hook is executable, and run `pnpm prepare` in Cloud Agent install so commit hooks are active before agents commit.
+- abc27af: Pass `SOPS_AGE_KEY` and `SOPS_AGE_KEY_FILE` through Turbo for `env:decrypt` so CI and local decrypt work when invoked via `pnpm run env:decrypt`. Install `age` and `sops` in the Cursor Cloud Agent image (`.cursor/Dockerfile`). Bump Cursor env cache-bust markers to v23.
+- bb96de1: Add production Docker entrypoint: decrypt `.env.enc` to `.env.local` at container start (requires `SOPS_AGE_KEY`), merge with committed `.env`, and preserve Kamal / `docker run -e` overrides. Fix app WORKDIR ownership so the `node` user can write `.env.local`. Move Postgres config into `.env.enc`; `.env` keeps `PORT` only.
+- b74c255: Inline dotenv (`.env` + `.env.local`) in Drizzle config and db-seed only; gitignore ephemeral `secrets.env`.
+- b74c255: Add SOPS/age secrets for local dev: committed public `.env`, encrypted `.env.enc`, `env:decrypt` to `.env.local`, Vite env chain for tooling, Compose dual `env_file`, and CI decrypt plus Vitest.
+
 ## 0.2.0
 
 ### Minor Changes
