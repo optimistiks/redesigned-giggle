@@ -13,7 +13,7 @@ if [ ! -f .env.production.enc ]; then
   exit 1
 fi
 
-cat .env.production.enc | sops decrypt --input-type dotenv --output-type dotenv > .env.local
+sops decrypt --input-type dotenv --output-type dotenv .env.production.enc > .env.local
 chmod 600 .env.local
 
 exec node ./scripts/docker-entrypoint.mjs
