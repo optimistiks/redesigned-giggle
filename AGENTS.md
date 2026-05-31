@@ -139,7 +139,7 @@ Agent-facing docs (**`AGENTS.md`**, nested **`apps/*/AGENTS.md`**, and similar) 
 #### Conventional commits
 
 - Humans: **`pnpm commit`** (interactive). Agents: use **`git commit`** with conventional messages—follow **`.agents/skills/conventional-commit/SKILL.md`**.
-- **Commitlint** (Husky **`commit-msg`** + CI) enforces **`@commitlint/config-conventional`**; merge commits (`Merge …`) are ignored. Config: root **`commitlint.config.mjs`**; hook: **`pnpm run commitlint --edit`**; CI: **`pnpm run commitlint --from … --to …`**.
+- **Commitlint** (Husky **`commit-msg`** + CI) enforces **`@commitlint/config-conventional`**; merge commits (`Merge …`) and Changesets version PR commits (`Version Packages …`) are ignored. Config: root **`commitlint.config.mjs`**; hook: **`pnpm run commitlint --edit`**; CI: **`pnpm run commitlint --from … --to …`**.
 
 #### Changesets
 
@@ -172,8 +172,9 @@ The **update script** (runs automatically on VM startup) handles:
 1. **Node.js** via nvm (version from root **`package.json`** **`engines`**, installed as nvm default).
 2. **corepack** enabled; **pnpm** activated from root **`package.json`** **`packageManager`**.
 3. **`pnpm install`** for all workspace dependencies.
-4. **Playwright browsers** (chromium + webkit with system deps).
-5. **`pnpm run env:decrypt`** for **`web-tanstack`** (requires **`SOPS_AGE_KEY`** or **`SOPS_AGE_KEY_FILE`**).
+4. **`pnpm prepare`** (Husky: sets **`core.hooksPath`** to **`.husky/_`** for pre-commit / commit-msg hooks).
+5. **Playwright browsers** (chromium + webkit with system deps).
+6. **`pnpm run env:decrypt`** for **`web-tanstack`** (requires **`SOPS_AGE_KEY`** or **`SOPS_AGE_KEY_FILE`**).
 
 ### Running services
 
