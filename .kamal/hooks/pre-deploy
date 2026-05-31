@@ -2,5 +2,4 @@
 if ENV['KAMAL_COMMAND'] == 'rollback' || ENV['KAMAL_DESTINATION'] != 'production'
   exit 0
 end
-`kamal app exec -p -q -d #{ENV.fetch('KAMAL_DESTINATION')} --version #{ENV.fetch('KAMAL_VERSION')} "pnpm run db:migrate"`
-exit($?.exitstatus)
+system('kamal app exec -p -q -d $KAMAL_DESTINATION --version $KAMAL_VERSION "pnpm run db:migrate"') || exit(1)
