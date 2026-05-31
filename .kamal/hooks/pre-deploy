@@ -1,5 +1,37 @@
-#!/usr/bin/env ruby
-if ENV['KAMAL_COMMAND'] == 'rollback' || ENV['KAMAL_DESTINATION'] != 'production'
+#!/usr/bin/env bash
+# Run DB migrations before new app containers boot (see Kamal PR #740).
+# Nested `kamal app exec` opens a second SSH session; retry on transient disconnects.
+set -euo pipefail
+
+if [[ "${KAMAL_COMMAND:-}" == "rollback" ]] || [[ "${KAMAL_DESTINATION:-}" != "production" ]]; then
   exit 0
-end
-system('kamal app exec -p -q -d $KAMAL_DESTINATION --version $KAMAL_VERSION "pnpm run db:migrate"') || exit(1)
+fi
+
+# setup/boot has no running app yet; migrate on the first `kamal deploy`.
+if [[ "${KAMAL_COMMAND:-}" == "setup" ]]; then
+  exit 0
+fi
+
+if [[ -z "${KAMAL_VERSION:-}" ]]; then
+  echo "pre-deploy: KAMAL_VERSION is not set" >&2
+  exit 1
+fi
+
+run_migrate() {
+  kamal app exec -p -q -d "${KAMAL_DESTINATION}" --version "${KAMAL_VERSION}" "pnpm run db:migrate"
+}
+
+for attempt in 1 2 3; do
+  if run_migrate; then
+    exit 0
+  fi
+  echo "pre-deploy: migrate failed (attempt ${attempt}/3)" >&2
+  if [[ "${attempt}" -lt 3 ]]; then
+    sleep 5
+  fi
+done
+
+echo "pre-deploy: migrate failed after 3 attempts." >&2
+echo "  Deploy without hooks: kamal deploy -d production --skip-hooks" >&2
+echo "  Then migrate manually: kamal app exec -p -q -d production --version \$KAMAL_VERSION \"pnpm run db:migrate\"" >&2
+exit 1
