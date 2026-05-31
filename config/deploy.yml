@@ -5,7 +5,8 @@
 
 service: web-tanstack
 
-image: ghcr.io/optimistiks/web-tanstack
+# Name only — Kamal prefixes registry.server (ghcr.io).
+image: optimistiks/web-tanstack
 
 registry:
   server: ghcr.io
