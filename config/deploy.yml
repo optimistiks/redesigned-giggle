@@ -11,10 +11,11 @@
 #   Runs after CI succeeds on push to master. Secrets: KAMAL_SERVER_IP,
 #   KAMAL_SSH_PRIVATE_KEY, POSTGRES_PASSWORD, POSTGRES_DB, SOPS_AGE_KEY.
 #
-# Manual flow:
-#   kamal accessory boot db
-#   kamal setup
-#   kamal deploy
+# First deploy (local machine, once):
+#   export KAMAL_SERVER_IP=...
+#   cp .kamal/secrets.example .kamal/secrets
+#   kamal accessory boot db && kamal setup && kamal deploy
+# Later deploys: push to master → CI → Deploy workflow (or `kamal deploy` locally).
 #
 # Production DATABASE_URL is set below (overrides SOPS .env.enc localhost URL).
 # BOT_* still come from .env.enc via SOPS_AGE_KEY at container start.
