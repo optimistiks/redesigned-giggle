@@ -48,7 +48,13 @@ pnpm --filter web-tanstack db:studio
 docker build -f apps/web-tanstack/Dockerfile -t web-tanstack .
 ```
 
-Runtime expects **`DATABASE_URL`** and **`PORT`** from the container environment. Migrations are **not** run on container start.
+The image ships **`.env`**, **`.env.enc`** (SOPS ciphertext), and **`.sops.yaml`**. At start, **`docker-entrypoint.sh`** requires **`SOPS_AGE_KEY`** or **`SOPS_AGE_KEY_FILE`**, decrypts **`.env.enc`** → **`.env.local`** (ephemeral, not in the image), merges env (**.env** → **`.env.local`** → existing process env), then runs the Nitro server. **Kamal** / **`docker run -e`** vars already in the environment win over file values. Migrations are **not** run on container start.
+
+```bash
+docker run --rm -e SOPS_AGE_KEY -p 3000:3000 web-tanstack
+# Optional overrides (beat .env / decrypted secrets):
+docker run --rm -e SOPS_AGE_KEY -e DATABASE_URL=postgresql://... -p 3000:3000 web-tanstack
+```
 
 ## Architecture (FSD + TanStack Start)
 
