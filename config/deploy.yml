@@ -1,0 +1,34 @@
+# Kamal deploy config for web-tanstack (TanStack Start).
+# Slice 1: Postgres accessory on the same VPS (option A).
+#
+# Set your VPS IP before booting accessories:
+#   export KAMAL_SERVER_IP=203.0.113.10
+#
+# App connects to Postgres on the Kamal Docker network at:
+#   web-tanstack-db:5432  (service name + accessory name)
+# DATABASE_URL override via Kamal app env comes in a later step.
+
+service: web-tanstack
+
+servers:
+  web:
+    hosts:
+      - <%= ENV.fetch("KAMAL_SERVER_IP") %>
+
+accessories:
+  db:
+    image: postgres:17-alpine
+    roles:
+      - web
+    # Loopback-only on the VPS host; app reaches DB via Docker network hostname.
+    port: '127.0.0.1:5432:5432'
+    env:
+      clear:
+        POSTGRES_USER: postgres
+      secret:
+        - POSTGRES_PASSWORD
+        - POSTGRES_DB
+    directories:
+      - db-data:/var/lib/postgresql/data
+    options:
+      restart: unless-stopped
