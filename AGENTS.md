@@ -139,7 +139,7 @@ Agent-facing docs (**`AGENTS.md`**, nested **`apps/*/AGENTS.md`**, and similar) 
 #### Conventional commits
 
 - Humans: **`pnpm commit`** (interactive). Agents: use **`git commit`** with conventional messages—follow **`.agents/skills/conventional-commit/SKILL.md`**.
-- **Commitlint** (Husky **`commit-msg`** + CI) enforces **`@commitlint/config-conventional`**; merge commits (`Merge …`) are ignored. Config: root **`commitlint.config.mjs`**; hook: **`pnpm run commitlint --edit`**; CI: **`pnpm run commitlint --from … --to …`**.
+- **Commitlint** (Husky **`commit-msg`** + CI) enforces **`@commitlint/config-conventional`**; merge commits (`Merge …`) and Changesets version PR commits (`Version Packages …`) are ignored. Config: root **`commitlint.config.mjs`**; hook: **`pnpm run commitlint --edit`**; CI: **`pnpm run commitlint --from … --to …`**.
 
 #### Changesets
 

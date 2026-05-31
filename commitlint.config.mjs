@@ -1,5 +1,8 @@
 /** @type {import('@commitlint/types').UserConfig} */
 export default {
   extends: ['@commitlint/config-conventional'],
-  ignores: [(message) => message.startsWith('Merge')],
+  ignores: [
+    (message) => message.startsWith('Merge'),
+    (message) => message.startsWith('Version Packages'),
+  ],
 };
