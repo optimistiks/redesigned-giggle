@@ -17,8 +17,8 @@
 #   kamal setup
 #   kamal deploy
 #
-# App → Postgres on the Kamal Docker network: web-tanstack-db:5432
-# DATABASE_URL and SOPS_AGE_KEY via app env come in a later step.
+# Production DATABASE_URL is set below (overrides SOPS .env.enc localhost URL).
+# BOT_* still come from .env.enc via SOPS_AGE_KEY at container start.
 
 service: web-tanstack
 
@@ -46,6 +46,13 @@ proxy:
   forward_headers: true
   healthcheck:
     path: /
+
+env:
+  clear:
+    PORT: '3000'
+    DATABASE_URL: <%= "postgresql://postgres:#{CGI.escape(ENV.fetch("POSTGRES_PASSWORD"), true)}@web-tanstack-db:5432/#{ENV.fetch("POSTGRES_DB")}" %>
+  secret:
+    - SOPS_AGE_KEY
 
 servers:
   web:

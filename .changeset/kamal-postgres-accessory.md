@@ -2,4 +2,4 @@
 'web-tanstack': patch
 ---
 
-Add initial Kamal config: Postgres accessory, GHCR, SSH as ubuntu, TLS proxy for bot.devmaxp.org, and monorepo builder.
+Add initial Kamal config: Postgres accessory, GHCR, ubuntu SSH, TLS proxy, production DATABASE_URL override, and SOPS_AGE_KEY secret.
