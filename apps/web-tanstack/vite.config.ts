@@ -9,7 +9,7 @@ import viteReact from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { nitro } from 'nitro/vite'
 
-const config = defineConfig({
+const config = defineConfig(({ mode }) => ({
   resolve: { tsconfigPaths: true },
   ssr: {
     noExternal: ['@telegram-apps/telegram-ui'],
@@ -20,11 +20,14 @@ const config = defineConfig({
   plugins: [
     devtoolsJson({ projectRoot: path.resolve(__dirname, '../..') }),
     devtools(),
-    nitro({ rollupConfig: { external: [/^@sentry\//] } }),
+    nitro({
+      preset: mode === 'production' ? 'node_cluster' : undefined,
+      rollupConfig: { external: [/^@sentry\//] },
+    }),
     tailwindcss(),
     tanstackStart(),
     viteReact(),
   ],
-})
+}))
 
 export default config
