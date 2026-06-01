@@ -1,79 +1,72 @@
 ---
 name: conventional-commit
-description: Write git commit messages and PR titles that pass commitlint (@commitlint/config-conventional). Use before every git commit and when setting a pull request title (squash merges use the PR title as the commit on master).
+description: 'Prompt and workflow for generating conventional commit messages using a structured XML format. Guides users to create standardized, descriptive commit messages in line with the Conventional Commits specification, including instructions, examples, and validation.'
 ---
 
-# Conventional commits (commitlint)
+### Instructions
 
-This repository enforces [**Conventional Commits**](https://www.conventionalcommits.org/) via **commitlint** (Husky `commit-msg` locally, CI on PRs and pushes to `master`). Config: root `commitlint.config.mjs` (extends `@commitlint/config-conventional`).
-
-## Header format
-
-```
-<type>(<optional-scope>): <subject>
+```xml
+	<description>This file contains a prompt template for generating conventional commit messages. It provides instructions, examples, and formatting guidelines to help users write standardized, descriptive commit messages in accordance with the Conventional Commits specification.</description>
 ```
 
-- **type** (required, lowercase): one of `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`
-- **scope** (optional, lowercase): e.g. `web-tanstack`, `ci`, `deploy`
-- **subject** (required): short summary, **no period** at the end, max **100** characters for the full header
+### Workflow
 
-## Subject case (most common agent failure)
+**Follow these steps:**
 
-**The subject must start with a lowercase letter.**
-
-Commitlint’s `subject-case` rule rejects subjects that begin in sentence-case, Title Case, PascalCase, or ALL CAPS. Capital letters **later** in the subject are allowed.
-
-| Fails                                                   | Passes                                                  |
-| ------------------------------------------------------- | ------------------------------------------------------- |
-| `feat(web-tanstack): Kamal production deploy with SOPS` | `feat(web-tanstack): kamal production deploy with sops` |
-| `feat(web-tanstack): SOPS decrypt at container start`   | `feat(web-tanstack): sops decrypt at container start`   |
-| `fix(ci): Run migrations in pre-deploy hook`            | `fix(ci): run migrations in pre-deploy hook`            |
-
-Use lowercase for the first word even when it is an acronym or product name: `sops`, `kamal`, `ghcr`, not `SOPS`, `Kamal`, `GHCR`.
-
-## Pull request titles (squash merge)
-
-GitHub **squash merges** use the **PR title** as the single commit on `master`. That commit is **not** created on your machine, so the Husky hook does not run. CI validates it on push to `master` — a Title Case PR title breaks `master` CI after merge.
-
-**PR title must be a valid commitlint header** (same rules as above). Before opening or updating a PR:
+1. Run `git status` to review changed files.
+2. Run `git diff` or `git diff --cached` to inspect changes.
+3. Stage your changes with `git add <file>`.
+4. Construct your commit message using the following XML structure.
+5. After generating your commit message, Copilot will automatically run the following command in your integrated terminal (no confirmation needed):
 
 ```bash
-echo 'feat(web-tanstack): kamal production deploy with sops' | pnpm exec commitlint
+git commit -m "type(scope): description"
 ```
 
-Exit code `0` means the header passes.
+6. Just execute this prompt and Copilot will handle the commit for you in the terminal.
 
-## Local commits
+### Commit Message Structure
 
-Before `git commit`:
-
-```bash
-echo 'feat(scope): your subject in lowercase' | pnpm exec commitlint
+```xml
+<commit-message>
+	<type>feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert</type>
+	<scope>()</scope>
+	<description>A short, imperative summary of the change</description>
+	<body>(optional: more detailed explanation)</body>
+	<footer>(optional: e.g. BREAKING CHANGE: details, or issue references)</footer>
+</commit-message>
 ```
 
-Do **not** use `git commit --no-verify` to skip hooks unless the user explicitly asks.
+### Examples
 
-Humans can use interactive **`pnpm commit`** (Commitizen).
-
-## Body and footer
-
-- Prefer a blank line between header and body.
-- Body/footer lines must be **≤ 100** characters (`body-max-line-length`, `footer-max-line-length`).
-- Merge commits (`Merge …`) and Changesets **`Version Packages`** commits are ignored by commitlint.
-
-## Examples
-
-```
-feat(web-tanstack): add kamal production destination
-fix(deploy): use registry-relative image name for ghcr
-docs(web-tanstack): document github secrets for deploy workflow
-chore(ci): validate pull request titles with commitlint
+```xml
+<examples>
+	<example>feat(parser): add ability to parse arrays</example>
+	<example>fix(ui): correct button alignment</example>
+	<example>docs: update README with usage instructions</example>
+	<example>refactor: improve performance of data processing</example>
+	<example>chore: update dependencies</example>
+	<example>feat!: send email on registration (BREAKING CHANGE: email service required)</example>
+</examples>
 ```
 
-## Checklist
+### Validation
 
-1. Pick the right **type** and optional **scope**.
-2. Subject starts with a **lowercase** letter; no trailing period.
-3. Full header ≤ **100** characters.
-4. Run `echo '<header>' | pnpm exec commitlint` before commit **and** before setting the PR title.
-5. Add a **changeset** when the repo change requires one (see root `AGENTS.md`).
+```xml
+<validation>
+	<type>Must be one of the allowed types. See <reference>https://www.conventionalcommits.org/en/v1.0.0/#specification</reference></type>
+	<scope>Optional, but recommended for clarity.</scope>
+	<description>Required. Use the imperative mood (e.g., "add", not "added").</description>
+	<body>Optional. Use for additional context.</body>
+	<footer>Use for breaking changes or issue references.</footer>
+</validation>
+```
+
+### Final Step
+
+```xml
+<final-step>
+	<cmd>git commit -m "type(scope): description"</cmd>
+	<note>Replace with your constructed message. Include body and footer if needed.</note>
+</final-step>
+```
