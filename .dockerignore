@@ -21,3 +21,7 @@ test-results
 **/.env.keys
 .env*.local
 **/.env*.local
+.env.enc
+**/.env.enc
+.env.production.enc
+**/.env.production.enc

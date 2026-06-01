@@ -1,0 +1,78 @@
+# Deploy web-tanstack with Kamal after CI succeeds on push to master.
+#
+# Required repository secrets:
+#   KAMAL_SERVER_IP, KAMAL_SSH_PRIVATE_KEY, SOPS_AGE_KEY_PRODUCTION
+#
+# .kamal/secrets-common (committed) passthrough for registry credentials.
+# .kamal/secrets.production is decrypted from apps/web-tanstack/.env.production.enc.
+#
+# Migrations: .kamal/hooks/pre-deploy (before app boots).
+# First deploy: run locally (see config/deploy.production.yml).
+# Telegram webhook: register manually after deploy (set-webhook script).
+
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [master]
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  kamal:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      KAMAL_SERVER_IP: ${{ secrets.KAMAL_SERVER_IP }}
+      KAMAL_REGISTRY_USERNAME: ${{ github.actor }}
+      KAMAL_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+      DOCKER_BUILDKIT: 1
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: false
+
+      - name: Install Kamal
+        run: gem install kamal
+
+      - name: Install age and sops
+        run: |
+          curl -fsSL "https://github.com/FiloSottile/age/releases/download/v1.1.1/age-v1.1.1-linux-amd64.tar.gz" | tar -xz -C /tmp
+          sudo install -m 755 /tmp/age/age /tmp/age/age-keygen /usr/local/bin/
+          curl -fsSL "https://github.com/getsops/sops/releases/download/v3.13.1/sops-v3.13.1.linux.amd64" -o /tmp/sops
+          sudo install -m 755 /tmp/sops /usr/local/bin/sops
+
+      - name: Configure SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.KAMAL_SSH_PRIVATE_KEY }}
+
+      - name: Decrypt production secrets for Kamal
+        env:
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY_PRODUCTION }}
+        run: |
+          set -euo pipefail
+          mkdir -p .kamal
+          sops decrypt --input-type dotenv --output-type dotenv apps/web-tanstack/.env.production.enc > .kamal/secrets.production
+          chmod 600 .kamal/secrets.production
+
+      - name: Deploy application
+        run: kamal deploy -d production
+
+      - name: Remove decrypted Kamal secrets
+        if: always()
+        run: rm -f .kamal/secrets.production

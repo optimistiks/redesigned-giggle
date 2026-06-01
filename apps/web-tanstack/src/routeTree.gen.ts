@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as UpRouteImport } from './routes/up'
 import { Route as TonConnectRouteImport } from './routes/ton-connect'
 import { Route as ThemeParamsRouteImport } from './routes/theme-params'
 import { Route as LaunchParamsRouteImport } from './routes/launch-params'
@@ -17,6 +18,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiMeRouteImport } from './routes/api/me'
 import { Route as ApiBotRouteImport } from './routes/api/bot'
 
+const UpRoute = UpRouteImport.update({
+  id: '/up',
+  path: '/up',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TonConnectRoute = TonConnectRouteImport.update({
   id: '/ton-connect',
   path: '/ton-connect',
@@ -59,6 +65,7 @@ export interface FileRoutesByFullPath {
   '/launch-params': typeof LaunchParamsRoute
   '/theme-params': typeof ThemeParamsRoute
   '/ton-connect': typeof TonConnectRoute
+  '/up': typeof UpRoute
   '/api/bot': typeof ApiBotRoute
   '/api/me': typeof ApiMeRoute
 }
@@ -68,6 +75,7 @@ export interface FileRoutesByTo {
   '/launch-params': typeof LaunchParamsRoute
   '/theme-params': typeof ThemeParamsRoute
   '/ton-connect': typeof TonConnectRoute
+  '/up': typeof UpRoute
   '/api/bot': typeof ApiBotRoute
   '/api/me': typeof ApiMeRoute
 }
@@ -78,6 +86,7 @@ export interface FileRoutesById {
   '/launch-params': typeof LaunchParamsRoute
   '/theme-params': typeof ThemeParamsRoute
   '/ton-connect': typeof TonConnectRoute
+  '/up': typeof UpRoute
   '/api/bot': typeof ApiBotRoute
   '/api/me': typeof ApiMeRoute
 }
@@ -89,6 +98,7 @@ export interface FileRouteTypes {
     | '/launch-params'
     | '/theme-params'
     | '/ton-connect'
+    | '/up'
     | '/api/bot'
     | '/api/me'
   fileRoutesByTo: FileRoutesByTo
@@ -98,6 +108,7 @@ export interface FileRouteTypes {
     | '/launch-params'
     | '/theme-params'
     | '/ton-connect'
+    | '/up'
     | '/api/bot'
     | '/api/me'
   id:
@@ -107,6 +118,7 @@ export interface FileRouteTypes {
     | '/launch-params'
     | '/theme-params'
     | '/ton-connect'
+    | '/up'
     | '/api/bot'
     | '/api/me'
   fileRoutesById: FileRoutesById
@@ -117,12 +129,20 @@ export interface RootRouteChildren {
   LaunchParamsRoute: typeof LaunchParamsRoute
   ThemeParamsRoute: typeof ThemeParamsRoute
   TonConnectRoute: typeof TonConnectRoute
+  UpRoute: typeof UpRoute
   ApiBotRoute: typeof ApiBotRoute
   ApiMeRoute: typeof ApiMeRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/up': {
+      id: '/up'
+      path: '/up'
+      fullPath: '/up'
+      preLoaderRoute: typeof UpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ton-connect': {
       id: '/ton-connect'
       path: '/ton-connect'
@@ -181,6 +201,7 @@ const rootRouteChildren: RootRouteChildren = {
   LaunchParamsRoute: LaunchParamsRoute,
   ThemeParamsRoute: ThemeParamsRoute,
   TonConnectRoute: TonConnectRoute,
+  UpRoute: UpRoute,
   ApiBotRoute: ApiBotRoute,
   ApiMeRoute: ApiMeRoute,
 }

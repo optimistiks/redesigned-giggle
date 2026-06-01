@@ -1,4 +1,8 @@
+import { config as loadDotenv } from 'dotenv'
 import { Bot } from 'grammy'
+
+loadDotenv({ path: '.env.local' })
+loadDotenv()
 
 async function main() {
   const webhookUrl = process.argv[2]

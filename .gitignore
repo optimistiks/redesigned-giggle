@@ -31,6 +31,10 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
+# kamal (generated at deploy; see .github/workflows/deploy.yml)
+.kamal/secrets
+.kamal/secrets.production
+
 # local env files
 .env*.local
 .env.keys

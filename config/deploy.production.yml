@@ -1,0 +1,35 @@
+# Production destination (merge with config/deploy.yml).
+#
+# First deploy (local, from repository root):
+#   export KAMAL_SERVER_IP=<vps-ip>
+#   export KAMAL_REGISTRY_USERNAME=... KAMAL_REGISTRY_PASSWORD=...
+#   export SOPS_AGE_KEY=<production-age-private-key>   # decrypt step only
+#   mkdir -p .kamal
+#   sops decrypt --input-type dotenv --output-type dotenv apps/web-tanstack/.env.production.enc > .kamal/secrets.production
+#   chmod 600 .kamal/secrets.production
+#   kamal accessory boot db -d production
+#   kamal setup -d production
+#   kamal deploy -d production   # pre-deploy hook runs db:migrate before app boots
+#
+# DNS: point bot.devmaxp.org at KAMAL_SERVER_IP (grey cloud is simplest with Kamal TLS).
+# If Cloudflare is proxied (orange), origin must be the VPS IP and SSL mode Full;
+# 522 from Telegram means Cloudflare cannot reach the origin on 443.
+#   rm -f .kamal/secrets.production
+#
+# Kamal also loads committed .kamal/secrets-common (registry passthrough).
+# App env (BOT_*, DATABASE_URL) and DB accessory env come from .kamal/secrets.production.
+#
+# CI: .github/workflows/deploy.yml
+
+servers:
+  web:
+    hosts:
+      - <%= ENV.fetch("KAMAL_SERVER_IP") %>
+
+proxy:
+  host: bot.devmaxp.org
+  ssl: true
+  app_port: 3000
+  forward_headers: true
+  healthcheck:
+    path: /up

@@ -174,7 +174,7 @@ The **update script** (runs automatically on VM startup) handles:
 3. **`pnpm install`** for all workspace dependencies.
 4. **`pnpm prepare`** (Husky: sets **`core.hooksPath`** to **`.husky/_`** for pre-commit / commit-msg hooks).
 5. **Playwright browsers** (chromium + webkit with system deps).
-6. **`pnpm run env:decrypt`** for **`web-tanstack`** (requires **`SOPS_AGE_KEY`** or **`SOPS_AGE_KEY_FILE`**).
+6. **`pnpm run env:decrypt`** for **`web-tanstack`** (requires dev **`SOPS_AGE_KEY`** or **`SOPS_AGE_KEY_FILE`**; GitHub CI secret **`SOPS_AGE_KEY_DEV`**, deploy **`SOPS_AGE_KEY_PRODUCTION`**).
 
 ### Running services
 

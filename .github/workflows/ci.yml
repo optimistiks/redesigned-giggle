@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       CI: 'true'
-      SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+      SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY_DEV }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -72,7 +72,7 @@ jobs:
     needs: check-and-build
     env:
       CI: 'true'
-      SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+      SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY_DEV }}
       DATABASE_URL: postgresql://postgres:web_tanstack_ci@127.0.0.1:5432/web_tanstack
     services:
       postgres:

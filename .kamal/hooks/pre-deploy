@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Run DB migrations before new app containers boot (see Kamal PR #740).
+set -euo pipefail
+
+if [[ "${KAMAL_COMMAND:-}" == "rollback" ]] || [[ "${KAMAL_DESTINATION:-}" != "production" ]]; then
+  exit 0
+fi
+
+if [[ "${KAMAL_COMMAND:-}" == "setup" ]]; then
+  exit 0
+fi
+
+exec kamal app exec -p -q -d "${KAMAL_DESTINATION}" --version "${KAMAL_VERSION}" "pnpm run db:migrate"
