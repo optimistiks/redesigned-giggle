@@ -2,4 +2,4 @@
 'web-tanstack': patch
 ---
 
-Add seven mattpocock agent skills (tdd, grill-with-docs, to-issues, diagnose, setup-matt-pocock-skills, triage, zoom-out).
+Add mattpocock agent skills for engineering without an issue tracker (tdd, grill-with-docs, diagnose, zoom-out).

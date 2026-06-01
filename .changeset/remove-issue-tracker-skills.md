@@ -2,4 +2,4 @@
 'web-tanstack': patch
 ---
 
-Remove setup-matt-pocock-skills and triage agent skills (no issue tracker at this stage).
+Remove issue-tracker-dependent mattpocock agent skills (setup, triage, to-issues, to-prd).
