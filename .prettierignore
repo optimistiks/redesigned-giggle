@@ -12,3 +12,4 @@ pnpm-lock.yaml
 **/routeTree.gen.ts
 compose.override.yaml.example
 config/deploy.yml
+.agents/skills
