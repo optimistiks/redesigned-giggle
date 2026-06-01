@@ -88,10 +88,10 @@ Agents should read the **nearest `AGENTS.md`** to the files they edit, in additi
 - **Node.js** version is pinned in root **`package.json`** **`engines`**. The update script installs it as the nvm default.
 - **pnpm** is managed via **corepack** (reads **`packageManager`** from root **`package.json`**). No global pnpm install needed.
 - **Root scripts** are run from the **workspace root** and dispatched via **Turborepo** (`turbo.json`). See root **`package.json`** for the full list; common ones: `dev`, `build`, `start`, `lint`, `lint:fix`, `type-check`, `test`, `e2e`, `fmt`, `fmt:check`, `check`, `env:decrypt`. Individual packages opt in via their own `package.json` `scripts`.
-- **Turbo filters:** Most root turbo scripts use **`--filter=!web`** so the legacy **`web`** workspace package is excluded until it is removed. **`start`** uses **`--filter=web-tanstack`** only. After **`web`** is deleted, drop **`--filter=!web`** from root scripts.
+- **`start`** uses **`--filter=web-tanstack`** only (production Nitro server).
 - **Format:** `pnpm run fmt` / `pnpm run fmt:check` — Prettier across packages that define `fmt` / `fmt:check`.
 - **Lint (auto-fix):** `pnpm run lint:fix` — ESLint **`--fix`** in packages that define `lint:fix`.
-- **CI-style batch:** `pnpm run check` — runs **`fmt:check`**, **`lint`**, **`type-check`**, **`build`**, and **`test`** via Turborepo (same **`--filter=!web`**). Does **not** run **`e2e`**; run **`pnpm run e2e`** separately when needed.
+- **CI-style batch:** `pnpm run check` — runs **`fmt:check`**, **`lint`**, **`type-check`**, **`build`**, and **`test`** via Turborepo. Does **not** run **`e2e`**; run **`pnpm run e2e`** separately when needed.
 
 #### Testing
 

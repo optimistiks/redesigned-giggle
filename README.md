@@ -1,155 +1,69 @@
-# Telegram Mini Apps Next.js Template
+# redesigned-giggle
 
-This template demonstrates how developers can implement a web application on the
-Telegram Mini Apps platform using the following technologies and libraries:
+Monorepo for a [Telegram Mini App](https://docs.telegram-mini-apps.com/) with a **grammY** bot webhook. The app lives in **`apps/web-tanstack`** ([TanStack Start](https://tanstack.com/start), Vite, Nitro, Drizzle, Postgres).
 
-- [Next.js](https://nextjs.org/)
+Stack highlights:
+
+- [TanStack Start](https://tanstack.com/start) / [TanStack Router](https://tanstack.com/router)
 - [TypeScript](https://www.typescriptlang.org/)
 - [TON Connect](https://docs.ton.org/develop/dapps/ton-connect/overview)
-- [@telegram-apps SDK](https://docs.telegram-mini-apps.com/packages/telegram-apps-sdk/2-x)
+- [@tma.js/sdk-react](https://docs.telegram-mini-apps.com/packages/tma-js-sdk-react)
 - [Telegram UI](https://github.com/Telegram-Mini-Apps/TelegramUI)
 
-> The template was created using [pnpm](https://pnpm.io/). Therefore, it is
-> required to use it for this project as well. Using other package managers, you
-> will receive a corresponding error.
+> This repo uses [pnpm](https://pnpm.io/) workspaces and [Turborepo](https://turbo.build/). Use **pnpm** at the root (see root **`package.json`** **`packageManager`**).
 
-## Install Dependencies
-
-If you have just cloned this template, you should install the project
-dependencies using the command:
-
-```Bash
-pnpm install
-```
-
-## Local dev (TanStack Start)
-
-Copy env and install, then run from the repo root:
+## Install
 
 ```bash
 pnpm install
+```
+
+## Local dev
+
+From the repository root:
+
+```bash
 pnpm --filter web-tanstack env:decrypt   # requires age key; see apps/web-tanstack/README.md
 pnpm dev
 ```
 
-Root **`pnpm dev`** runs all workspace **`dev`** scripts except legacy **`apps/web`** (Next.js). The TanStack app runs on the host (not Docker). Optional Postgres: see [`apps/web-tanstack/README.md`](apps/web-tanstack/README.md).
+**`pnpm dev`** runs the **`web-tanstack`** dev server on the host (default port **3000** from **`.env`**). Optional Postgres: [`apps/web-tanstack/README.md`](apps/web-tanstack/README.md).
 
-Details: [`apps/web-tanstack/README.md`](apps/web-tanstack/README.md).
+## Root scripts
 
-## Scripts
+| Script        | Purpose                                            |
+| ------------- | -------------------------------------------------- |
+| `dev`         | Development server(s) via Turborepo                |
+| `build`       | Production build                                   |
+| `start`       | Production server (`web-tanstack` only)            |
+| `test`        | Vitest (unit, integration, browser)                |
+| `e2e`         | Playwright E2E                                     |
+| `lint`        | ESLint                                             |
+| `type-check`  | TypeScript                                         |
+| `fmt`         | Prettier                                           |
+| `check`       | `fmt:check`, `lint`, `type-check`, `build`, `test` |
+| `env:decrypt` | Decrypt SOPS secrets for packages that define it   |
 
-This project contains the following scripts:
-
-- `dev`. Runs the application in development mode.
-- `dev:https`. Runs the application in development mode using self-signed SSL
-  certificate.
-- `build`. Builds the application for production.
-- `start`. Starts the Next.js server in production mode.
-- `lint`. Runs [eslint](https://eslint.org/) to ensure the code quality meets
-  the required
-  standards.
-
-To run a script, use the `pnpm run` command:
-
-```Bash
+```bash
 pnpm run {script}
 # Example: pnpm run build
 ```
 
-## Create Bot and Mini App
+Agent and CI conventions: root [`AGENTS.md`](AGENTS.md). Package details: [`apps/web-tanstack/README.md`](apps/web-tanstack/README.md).
 
-Before you start, make sure you have already created a Telegram Bot. Here is
-a [comprehensive guide](https://docs.telegram-mini-apps.com/platform/creating-new-app)
-on how to do it.
+## Bot and Mini App
 
-## Run
+Create a Telegram bot first — see the [platform guide](https://docs.telegram-mini-apps.com/platform/creating-new-app).
 
-Although Mini Apps are designed to be opened
-within [Telegram applications](https://docs.telegram-mini-apps.com/platform/about#supported-applications),
-you can still develop and test them outside of Telegram during the development
-process.
+Mini Apps are meant to run inside Telegram, but you can develop in a normal browser. Outside Telegram, **`mockEnv`** in `apps/web-tanstack` simulates the Telegram environment in development only — do not enable that in production.
 
-To run the application in the development mode, use the `dev` script:
-
-```bash
-pnpm run dev
-```
-
-After this, you will see a similar message in your terminal:
-
-```bash
-▲ Next.js 14.2.3
-- Local:        http://localhost:3000
-
-✓ Starting...
-✓ Ready in 2.9s
-```
-
-To view the application, you need to open the `Local`
-link (`http://localhost:3000` in this example) in your browser.
-
-It is important to note that some libraries in this template, such as
-`@telegram-apps/sdk`, are not intended for use outside of Telegram.
-
-Nevertheless, they appear to function properly. This is because the
-`src/hooks/useTelegramMock.ts` file, which is imported in the application's
-`Root` component, employs the `mockTelegramEnv` function to simulate the
-Telegram environment. This trick convinces the application that it is
-running in a Telegram-based environment. Therefore, be cautious not to use this
-function in production mode unless you fully understand its implications.
-
-### Run Inside Telegram
-
-Although it is possible to run the application outside of Telegram, it is
-recommended to develop it within Telegram for the most accurate representation
-of its real-world functionality.
-
-To run the application inside Telegram, [@BotFather](https://t.me/botfather)
-requires an HTTPS link.
-
-This template already provides a solution.
-
-To retrieve a link with the HTTPS protocol, consider using the `dev:https`
-script:
-
-```bash
-$ pnpm run dev:https
-
-▲ Next.js 14.2.3
-- Local:        https://localhost:3000
-
-✓ Starting...
-✓ Ready in 2.4s
-```
-
-Visiting the `Local` link (`https://localhost:3000` in this example) in your
-browser, you will see the following warning:
-
-![SSL Warning](assets/ssl-warning.png)
-
-This browser warning is normal and can be safely ignored as long as the site is
-secure. Click the `Proceed to localhost (unsafe)` button to continue and view
-the application.
-
-Once the application is displayed correctly, submit the
-link `https://127.0.0.1:3000` (`https://localhost:3000` is considered as invalid
-by BotFather) as the Mini App link to [@BotFather](https://t.me/botfather).
-Then, navigate to [https://web.telegram.org/k/](https://web.telegram.org/k/),
-find your bot, and launch the Telegram Mini App. This approach provides the full
-development experience.
+For in-Telegram testing, [@BotFather](https://t.me/botfather) needs an HTTPS Mini App URL. Use a tunnel or your deployed host; see [`apps/web-tanstack/README.md`](apps/web-tanstack/README.md) for env and webhook setup.
 
 ## Deploy
 
-The easiest way to deploy your Next.js app is to use
-the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme)
-from the creators of Next.js.
+Production deploy uses **Kamal** and the **`apps/web-tanstack`** Docker image (see **`config/deploy.yml`** and **`apps/web-tanstack/AGENTS.md`**).
 
-Check out
-the [Next.js deployment documentation](https://nextjs.org/docs/deployment) for
-more details.
-
-## Useful Links
+## Useful links
 
 - [Platform documentation](https://docs.telegram-mini-apps.com/)
-- [@telegram-apps/sdk-react documentation](https://docs.telegram-mini-apps.com/packages/telegram-apps-sdk-react)
 - [Telegram developers community chat](https://t.me/devs)

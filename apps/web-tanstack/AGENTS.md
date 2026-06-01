@@ -1,6 +1,6 @@
 # AGENTS.md — `apps/web-tanstack` (TanStack Start)
 
-Package name: **`web-tanstack`**. **TanStack Start** app with **Telegram Mini App** UI and **grammY** bot webhook (ported from `apps/web`).
+Package name: **`web-tanstack`**. **TanStack Start** app with **Telegram Mini App** UI and **grammY** bot webhook.
 
 Also read the **root [`AGENTS.md`](../../AGENTS.md)** for monorepo-wide rules, Changesets, and FSD layer semantics.
 
