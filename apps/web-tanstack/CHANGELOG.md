@@ -1,5 +1,19 @@
 # web-tanstack
 
+## 0.4.0
+
+### Minor Changes
+
+- 54e1496: Add Kamal production deploy: GHCR image, Postgres accessory, `.env.production.enc`, unified `.sops.yaml`, `GET /up` healthcheck, `.kamal/hooks/pre-deploy` for migrations before boot, CI deploy workflow (`SOPS_AGE_KEY_DEV` / `SOPS_AGE_KEY_PRODUCTION`), and Kamal-injected runtime env (no in-container SOPS).
+
+### Patch Changes
+
+- b5adda2: Run `set-webhook` at the end of the Deploy workflow after Kamal deploy, using the existing sops decrypt for production bot secrets.
+
+  Add explicit `src/server.ts` with production-only `FastResponse`, Nitro `node_cluster` preset for production builds, and `NITRO_CLUSTER_WORKERS` (default 2) in Kamal env.
+
+- 54e1496: Simplify Kamal pre-deploy hook: bash with a single `kamal app exec` migrate, no retries or extra logging.
+
 ## 0.3.0
 
 ### Minor Changes
