@@ -138,8 +138,10 @@ Agent-facing docs (**`AGENTS.md`**, nested **`apps/*/AGENTS.md`**, and similar) 
 
 #### Conventional commits
 
-- Humans: **`pnpm commit`** (interactive). Agents: use **`git commit`** with conventional messages—follow **`.agents/skills/conventional-commit/SKILL.md`**.
-- **Commitlint** (Husky **`commit-msg`** + CI) enforces **`@commitlint/config-conventional`**; merge commits (`Merge …`) and Changesets version PR commits (`Version Packages …`) are ignored. Config: root **`commitlint.config.mjs`**; hook: **`pnpm run commitlint --edit`**; CI: **`pnpm run commitlint --from … --to …`**.
+- Humans: **`pnpm commit`** (interactive). Agents: use **`git commit`** with conventional messages—follow **`.agents/skills/conventional-commit/SKILL.md`** (required reading before any commit or PR).
+- **Commitlint** (Husky **`commit-msg`** + CI) enforces **`@commitlint/config-conventional`**; merge commits (`Merge …`) and Changesets version PR commits (`Version Packages …`) are ignored. Config: root **`commitlint.config.mjs`**; hook: **`pnpm run commitlint --edit`**; CI: **`pnpm run commitlint --from … --to …`** and **PR title** lint on pull requests (squash-merge titles become the commit on `master`).
+- **Subject case:** the subject after `type(scope):` must **start with a lowercase letter** (`subject-case`). Example that **fails**: `feat(web-tanstack): Kamal production deploy with SOPS`; **passes**: `feat(web-tanstack): kamal production deploy with sops`. Acronyms and product names in the **first word** are still lowercase (`sops`, `kamal`).
+- **Validate before commit or PR:** `echo 'feat(scope): your subject' | pnpm exec commitlint` (exit 0 required). Do not use **`--no-verify`** unless the user explicitly asks.
 
 #### Changesets
 
