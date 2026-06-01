@@ -28,6 +28,7 @@ require_destination: true
 env:
   clear:
     PORT: '3000'
+    NITRO_CLUSTER_WORKERS: '2'
   secret:
     - BOT_TOKEN
     - BOT_WEBHOOK_SECRET

@@ -8,7 +8,7 @@
 #
 # Migrations: .kamal/hooks/pre-deploy (before app boots).
 # First deploy: run locally (see config/deploy.production.yml).
-# Telegram webhook: register manually after deploy (set-webhook script).
+# After deploy: set-webhook (production .env.production.enc via sops).
 
 name: Deploy
 
@@ -73,6 +73,28 @@ jobs:
       - name: Deploy application
         run: kamal deploy -d production
 
-      - name: Remove decrypted Kamal secrets
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 26.2
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Set Telegram webhook
+        env:
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY_PRODUCTION }}
+        run: |
+          set -euo pipefail
+          sops decrypt --input-type dotenv --output-type dotenv apps/web-tanstack/.env.production.enc > apps/web-tanstack/.env.local
+          chmod 600 apps/web-tanstack/.env.local
+          pnpm --filter web-tanstack set-webhook https://bot.devmaxp.org/api/bot
+
+      - name: Remove decrypted secrets
         if: always()
-        run: rm -f .kamal/secrets.production
+        run: |
+          rm -f .kamal/secrets.production apps/web-tanstack/.env.local
