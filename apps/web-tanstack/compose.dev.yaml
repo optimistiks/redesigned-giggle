@@ -1,7 +1,9 @@
-# Dev-only Postgres for local web-tanstack development.
-# From apps/web-tanstack: docker compose -f compose.dev.yaml up -d
+# Dev Postgres + monitoring (Prometheus, Grafana, node_exporter).
+# From apps/web-tanstack (after `pnpm env:decrypt` for secrets in .env.local):
 #
-# Run `pnpm env:decrypt` first (creates .env.local from .env.enc). App runs on host via pnpm dev.
+#   docker compose --env-file .env --env-file .env.local -f compose.dev.yaml up -d
+#
+# App runs on host via pnpm dev. Monitoring: http://127.0.0.1:9090 , http://127.0.0.1:3001
 
 name: web-tanstack-dev
 
@@ -9,9 +11,10 @@ services:
   postgres:
     image: postgres:17-alpine
     restart: unless-stopped
-    env_file:
-      - .env
-      - .env.local
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
@@ -23,5 +26,60 @@ services:
       retries: 10
       start_period: 15s
 
+  node_exporter:
+    image: prom/node-exporter
+    restart: unless-stopped
+    command:
+      - '--path.procfs=/host/proc'
+      - '--path.sysfs=/host/sys'
+      - '--path.rootfs=/rootfs'
+      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    ports:
+      - '127.0.0.1:9100:9100'
+    networks:
+      default:
+        aliases:
+          - web-tanstack-node_exporter
+
+  prometheus:
+    image: prom/prometheus
+    restart: unless-stopped
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+    volumes:
+      - ../../monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - '127.0.0.1:9090:9090'
+    depends_on:
+      - node_exporter
+    networks:
+      default:
+        aliases:
+          - web-tanstack-prometheus
+
+  grafana:
+    image: grafana/grafana
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GF_SECURITY_ADMIN_PASSWORD:?GF_SECURITY_ADMIN_PASSWORD is required}
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+    volumes:
+      - ../../monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ../../monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    ports:
+      - '127.0.0.1:3001:3000'
+    depends_on:
+      - prometheus
+
 volumes:
   postgres_data:
+  prometheus_data:
+  grafana_data:

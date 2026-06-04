@@ -191,7 +191,7 @@ Docker and Docker Compose are pre-installed on Cloud Agent VMs. Dev Postgres for
 ```bash
 cd apps/web-tanstack
 pnpm env:decrypt   # requires SOPS_AGE_KEY or SOPS_AGE_KEY_FILE
-docker compose -f compose.dev.yaml up -d
+docker compose --env-file .env --env-file .env.local -f compose.dev.yaml up -d
 ```
 
 If **`SOPS_AGE_KEY`** and **`SOPS_AGE_KEY_FILE`** are unset, **stop and ask the user** to provide an age private key before DB- or Compose-dependent work. Do not copy **`.env.example`** for secrets.
@@ -210,7 +210,7 @@ If **`docker compose`** fails with **permission denied** on **`unix:///var/run/d
 
 ```bash
 cd apps/web-tanstack
-sg docker -c 'docker compose -f compose.dev.yaml up -d'
+sg docker -c 'docker compose --env-file .env --env-file .env.local -f compose.dev.yaml up -d'
 ```
 
 Use the same **`sg docker -c '…'`** pattern for **`down`**, **`logs`**, and **`config`**. On a normal host where **`groups`** already includes **`docker`**, plain **`docker compose …`** is enough.

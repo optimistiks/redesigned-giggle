@@ -1,0 +1,60 @@
+# Monitoring (Prometheus + Grafana)
+
+Shared config for **local dev** (`apps/web-tanstack/compose.dev.yaml`) and **production** (Kamal accessories in `config/deploy.yml`).
+
+## Local
+
+From `apps/web-tanstack`:
+
+```bash
+pnpm env:decrypt   # GF_SECURITY_ADMIN_PASSWORD and POSTGRES_* in .env.local
+docker compose --env-file .env --env-file .env.local -f compose.dev.yaml up -d
+```
+
+| Service    | URL                   | Notes                                                 |
+| ---------- | --------------------- | ----------------------------------------------------- |
+| Prometheus | http://127.0.0.1:9090 | Targets: **Status → Targets**                         |
+| Grafana    | http://127.0.0.1:3001 | Login `admin` / `GF_SECURITY_ADMIN_PASSWORD` from env |
+| Dashboard  | Folder **Monitoring** | **Host overview (PoC)**                               |
+
+Grafana password: **`GF_SECURITY_ADMIN_PASSWORD`** in `.env.enc` (decrypted to `.env.local`). Compose fails if it is missing or empty.
+
+## Production (Kamal)
+
+Accessories bind to loopback on the VPS (same pattern as Postgres). Use SSH port forwarding, for example:
+
+```bash
+ssh -L 9090:127.0.0.1:9090 -L 3001:127.0.0.1:3001 ubuntu@<vps-ip>
+```
+
+### CI and deploy workflow
+
+Each production deploy (`.github/workflows/deploy.yml`) runs **`kamal accessory boot all -d production`** before **`kamal deploy`**. Kamal skips accessories that already have a container, so routine deploys are no-ops for Postgres and monitoring. **New** accessories in `config/deploy.yml` are started automatically on the next merge to `master`.
+
+`kamal deploy` does **not** update running accessories. After changing files under `monitoring/` or an accessory image, reboot explicitly:
+
+```bash
+kamal accessory reboot prometheus -d production
+kamal accessory reboot grafana -d production
+# or: kamal accessory reboot all -d production
+```
+
+### Manual (local or one-off)
+
+```bash
+kamal accessory boot all -d production
+```
+
+Add **`GF_SECURITY_ADMIN_PASSWORD`** to `apps/web-tanstack/.env.production.enc` (via `sops edit`) before Grafana can boot in production.
+
+## Retention
+
+Prometheus keeps metrics for **7 days** (`storage.tsdb.retention.time` in `prometheus/prometheus.yml`). Older data is dropped automatically. Reload or restart Prometheus after changing retention.
+
+## Layout
+
+- `prometheus/prometheus.yml` — scrape Prometheus + node_exporter
+- `grafana/provisioning/` — datasource + dashboard provider
+- `grafana/dashboards/host-overview.json` — CPU % and 1m load
+
+Compose uses network aliases (`web-tanstack-prometheus`, `web-tanstack-node_exporter`) so hostnames match Kamal’s `{service}-{accessory}` naming.

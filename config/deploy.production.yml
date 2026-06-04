@@ -7,9 +7,12 @@
 #   mkdir -p .kamal
 #   sops decrypt --input-type dotenv --output-type dotenv apps/web-tanstack/.env.production.enc > .kamal/secrets.production
 #   chmod 600 .kamal/secrets.production
-#   kamal accessory boot db -d production
+#   kamal accessory boot all -d production
 #   kamal setup -d production
 #   kamal deploy -d production   # pre-deploy hook runs db:migrate before app boots
+#
+# Ongoing deploys: CI runs accessory boot all, then deploy (see .github/workflows/deploy.yml).
+# Accessory config/image updates: kamal accessory reboot <name> -d production (not deploy).
 #
 # DNS: point bot.devmaxp.org at KAMAL_SERVER_IP (grey cloud is simplest with Kamal TLS).
 # If Cloudflare is proxied (orange), origin must be the VPS IP and SSL mode Full;
