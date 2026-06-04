@@ -27,14 +27,25 @@ Accessories bind to loopback on the VPS (same pattern as Postgres). Use SSH port
 ssh -L 9090:127.0.0.1:9090 -L 3001:127.0.0.1:3001 ubuntu@<vps-ip>
 ```
 
-Boot or reboot after config changes (accessories are not updated on `kamal deploy`):
+### CI and deploy workflow
+
+Each production deploy (`.github/workflows/deploy.yml`) runs **`kamal accessory boot all -d production`** before **`kamal deploy`**. Kamal skips accessories that already have a container, so routine deploys are no-ops for Postgres and monitoring. **New** accessories in `config/deploy.yml` are started automatically on the next merge to `master`.
+
+`kamal deploy` does **not** update running accessories. After changing files under `monitoring/` or an accessory image, reboot explicitly:
 
 ```bash
-kamal accessory boot node_exporter prometheus grafana -d production
-# or: kamal accessory reboot prometheus -d production
+kamal accessory reboot prometheus -d production
+kamal accessory reboot grafana -d production
+# or: kamal accessory reboot all -d production
 ```
 
-Add **`GF_SECURITY_ADMIN_PASSWORD`** to `apps/web-tanstack/.env.production.enc` (via `sops edit`) before booting Grafana in production.
+### Manual (local or one-off)
+
+```bash
+kamal accessory boot all -d production
+```
+
+Add **`GF_SECURITY_ADMIN_PASSWORD`** to `apps/web-tanstack/.env.production.enc` (via `sops edit`) before Grafana can boot in production.
 
 ## Retention
 

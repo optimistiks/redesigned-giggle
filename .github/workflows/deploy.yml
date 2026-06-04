@@ -7,6 +7,8 @@
 # .kamal/secrets.production is decrypted from apps/web-tanstack/.env.production.enc.
 #
 # Migrations: .kamal/hooks/pre-deploy (before app boots).
+# Accessories: kamal accessory boot all (idempotent; starts new accessories only).
+# Config/image changes to accessories need kamal accessory reboot <name> (see monitoring/README.md).
 # First deploy: run locally (see config/deploy.production.yml).
 # After deploy: set-webhook (production .env.production.enc via sops).
 
@@ -69,6 +71,9 @@ jobs:
           mkdir -p .kamal
           sops decrypt --input-type dotenv --output-type dotenv apps/web-tanstack/.env.production.enc > .kamal/secrets.production
           chmod 600 .kamal/secrets.production
+
+      - name: Ensure Kamal accessories
+        run: kamal accessory boot all -d production
 
       - name: Deploy application
         run: kamal deploy -d production

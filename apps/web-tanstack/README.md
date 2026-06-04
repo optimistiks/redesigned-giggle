@@ -93,6 +93,6 @@ docker run --rm -p 3000:3000 --env-file .env.local web-tanstack
 
 Deploy from the **repository root**: **`sops decrypt`** → **`.kamal/secrets.production`**, plus committed **`.kamal/secrets-common`** for registry credentials (see **`config/deploy.production.yml`** or **`.github/workflows/deploy.yml`**). **`.kamal/hooks/pre-deploy`** runs **`pnpm run db:migrate`** on the primary host before new containers boot.
 
-**Monitoring** (Prometheus, Grafana, node_exporter) runs as Kamal accessories on loopback ports; boot with **`kamal accessory boot node_exporter prometheus grafana -d production`** after adding **`GF_SECURITY_ADMIN_PASSWORD`** to **`.env.production.enc`**. See **[`monitoring/README.md`](../../monitoring/README.md)**.
+**Monitoring** (Prometheus, Grafana, node_exporter) runs as Kamal accessories on loopback ports. CI runs **`kamal accessory boot all`** before each deploy; add **`GF_SECURITY_ADMIN_PASSWORD`** to **`.env.production.enc`** before Grafana can start. Reboot accessories after changing **`monitoring/`** config — see **[`monitoring/README.md`](../../monitoring/README.md)**.
 
 See **[`AGENTS.md`](./AGENTS.md)** and root **[`AGENTS.md`](/AGENTS.md)** for monorepo conventions.
