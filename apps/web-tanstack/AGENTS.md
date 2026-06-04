@@ -23,7 +23,7 @@ Committed **`apps/web-tanstack/.env`** holds non-secrets; **`env:decrypt`** writ
 ```bash
 cd apps/web-tanstack
 pnpm env:decrypt
-docker compose -f compose.dev.yaml up -d
+docker compose --env-file .env --env-file .env.local -f compose.dev.yaml up -d
 pnpm --filter web-tanstack db:migrate
 pnpm --filter web-tanstack db:seed   # optional
 ```

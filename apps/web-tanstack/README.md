@@ -64,12 +64,14 @@ Optional local Postgres via **[`compose.dev.yaml`](./compose.dev.yaml)**:
 ```bash
 cd apps/web-tanstack
 pnpm env:decrypt
-docker compose -f compose.dev.yaml up -d
+docker compose --env-file .env --env-file .env.local -f compose.dev.yaml up -d
 pnpm --filter web-tanstack db:migrate
 pnpm --filter web-tanstack db:seed   # optional
 ```
 
-Compose loads **`.env`** and **`.env.local`**. Postgres publishes **`127.0.0.1:5432`**. Stop with **`docker compose -f compose.dev.yaml down`**.
+Compose interpolates **`.env`** and **`.env.local`** into explicit service env (Postgres: `POSTGRES_*`; Grafana: `GF_SECURITY_ADMIN_PASSWORD`). Postgres publishes **`127.0.0.1:5432`**. Stop with the same `--env-file` flags on **`docker compose … down`**.
+
+The same compose file starts **Prometheus**, **Grafana**, and **node_exporter** using shared config under **`monitoring/`** (repo root). After `up -d`, open **http://127.0.0.1:3001** (Grafana) and **http://127.0.0.1:9090** (Prometheus). See **[`monitoring/README.md`](../../monitoring/README.md)**.
 
 ## Production Docker image
 
@@ -90,5 +92,7 @@ docker run --rm -p 3000:3000 --env-file .env.local web-tanstack
 ## Kamal (production)
 
 Deploy from the **repository root**: **`sops decrypt`** → **`.kamal/secrets.production`**, plus committed **`.kamal/secrets-common`** for registry credentials (see **`config/deploy.production.yml`** or **`.github/workflows/deploy.yml`**). **`.kamal/hooks/pre-deploy`** runs **`pnpm run db:migrate`** on the primary host before new containers boot.
+
+**Monitoring** (Prometheus, Grafana, node_exporter) runs as Kamal accessories on loopback ports; boot with **`kamal accessory boot node_exporter prometheus grafana -d production`** after adding **`GF_SECURITY_ADMIN_PASSWORD`** to **`.env.production.enc`**. See **[`monitoring/README.md`](../../monitoring/README.md)**.
 
 See **[`AGENTS.md`](./AGENTS.md)** and root **[`AGENTS.md`](/AGENTS.md)** for monorepo conventions.
