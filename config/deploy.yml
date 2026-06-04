@@ -90,5 +90,6 @@ accessories:
     directories:
       - grafana-data:/var/lib/grafana
     files:
-      - monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
-      - monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
+      - monitoring/grafana/provisioning/datasources/prometheus.yml:/etc/grafana/provisioning/datasources/prometheus.yml:ro
+      - monitoring/grafana/provisioning/dashboards/default.yml:/etc/grafana/provisioning/dashboards/default.yml:ro
+      - monitoring/grafana/dashboards/host-overview.json:/etc/grafana/dashboards/host-overview.json:ro
