@@ -1,7 +1,6 @@
 name: CI
 
 on:
-  push:
   pull_request:
 
 jobs:
@@ -29,21 +28,12 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Validate pull request title (squash merge commit)
-        if: github.event_name == 'pull_request'
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: printf '%s\n' "$PR_TITLE" | pnpm exec commitlint --verbose
 
       - name: Validate commit messages (pull request)
-        if: github.event_name == 'pull_request'
         run: pnpm run commitlint --from ${{ github.event.pull_request.base.sha }} --to HEAD --verbose
-
-      - name: Validate commit messages (push to master)
-        if: >-
-          github.event_name == 'push' &&
-          github.ref == 'refs/heads/master' &&
-          github.event.before != '0000000000000000000000000000000000000000'
-        run: pnpm run commitlint --from ${{ github.event.before }} --to ${{ github.event.after }} --verbose
 
       - name: Install age and sops
         run: |

@@ -29,7 +29,7 @@ ssh -L 9090:127.0.0.1:9090 -L 3001:127.0.0.1:3001 ubuntu@<vps-ip>
 
 ### CI and deploy workflow
 
-Each production deploy (`.github/workflows/deploy.yml`) runs **`kamal accessory boot all -d production`** before **`kamal deploy`**. Kamal skips accessories that already have a container, so routine deploys are no-ops for Postgres and monitoring. **New** accessories in `config/deploy.yml` are started automatically on the next merge to `master`.
+Each push to **`master`** runs **Deploy** (`.github/workflows/deploy.yml`): **`kamal accessory boot all`**, then **`kamal deploy`**. Kamal skips accessories that already have a container. **New** accessories in `config/deploy.yml` start on the next deploy. **CI** runs on pull requests only.
 
 `kamal deploy` does **not** update running accessories. After changing files under `monitoring/` or an accessory image, reboot explicitly:
 
@@ -60,3 +60,5 @@ Prometheus keeps metrics for **7 days** (`storage.tsdb.retention.time` in `prome
 Compose uses network aliases (`web-tanstack-prometheus`, `web-tanstack-node_exporter`) so hostnames match Kamal’s `{service}-{accessory}` naming.
 
 Kamal `node_exporter` omits `--collector.filesystem.mount-points-exclude` (regex parentheses break `bash -c` over SSH). Dev compose may still set that flag.
+
+Grafana `files` in `config/deploy.yml` list each path explicitly (Kamal cannot upload directories in accessory `files`; see [kamal#1854](https://github.com/basecamp/kamal/issues/1854)). Add a line per new dashboard JSON.
