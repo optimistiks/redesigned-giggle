@@ -58,3 +58,5 @@ Prometheus keeps metrics for **7 days** (`storage.tsdb.retention.time` in `prome
 - `grafana/dashboards/host-overview.json` — CPU % and 1m load
 
 Compose uses network aliases (`web-tanstack-prometheus`, `web-tanstack-node_exporter`) so hostnames match Kamal’s `{service}-{accessory}` naming.
+
+Kamal `node_exporter` omits `--collector.filesystem.mount-points-exclude` (regex parentheses break `bash -c` over SSH). Dev compose may still set that flag.
