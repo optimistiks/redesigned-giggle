@@ -62,3 +62,5 @@ Compose uses network aliases (`web-tanstack-prometheus`, `web-tanstack-node_expo
 Kamal `node_exporter` omits `--collector.filesystem.mount-points-exclude` (regex parentheses break `bash -c` over SSH). Dev compose may still set that flag.
 
 Grafana `files` in `config/deploy.yml` list each path explicitly (Kamal cannot upload directories in accessory `files`; see [kamal#1854](https://github.com/basecamp/kamal/issues/1854)). Add a line per new dashboard JSON.
+
+Prometheus and Grafana `directories` set host `owner` to match the official image users (`65534` for `prom/prometheus`, `472` for `grafana/grafana` — verify with `docker run --rm <image> id`). If accessories previously crashed with permission errors, run `kamal accessory reboot prometheus grafana -d production` after deploy, or `chown` existing host data dirs once before reboot.
