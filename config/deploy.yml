@@ -72,7 +72,10 @@ accessories:
       --config.file=/etc/prometheus/prometheus.yml
       --storage.tsdb.path=/prometheus
     directories:
-      - prometheus-data:/prometheus
+      - local: prometheus-data
+        remote: /prometheus
+        mode: '0755'
+        owner: '65534:65534'
     files:
       - monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
 
@@ -88,7 +91,10 @@ accessories:
       secret:
         - GF_SECURITY_ADMIN_PASSWORD
     directories:
-      - grafana-data:/var/lib/grafana
+      - local: grafana-data
+        remote: /var/lib/grafana
+        mode: '0755'
+        owner: '472:472'
     files:
       - monitoring/grafana/provisioning/datasources/prometheus.yml:/etc/grafana/provisioning/datasources/prometheus.yml:ro
       - monitoring/grafana/provisioning/dashboards/default.yml:/etc/grafana/provisioning/dashboards/default.yml:ro
