@@ -1,5 +1,20 @@
 # web-tanstack
 
+## 0.4.1
+
+### Patch Changes
+
+- 1027289: Replace the custom conventional-commit agent skill with the github/awesome-copilot skill from skills.sh.
+- b82ac65: Run `kamal accessory boot all` in the production deploy workflow so new Kamal accessories start on the next CI deploy; document reboot for config changes.
+- 02df9a9: Set Kamal accessory data directory owners for Prometheus (65534) and Grafana (472) so TSDB and Grafana data paths are writable.
+- efc6b32: Run Prometheus and Grafana Kamal accessories as UID 1000 so bind-mounted data dirs owned by the SSH user are writable.
+- 988ca08: Remove filesystem mount-points-exclude from Kamal node_exporter cmd to avoid bash syntax errors over SSH.
+- 080ed75: List Grafana provisioning files explicitly for Kamal accessory upload; run deploy on push to master and CI on pull requests only.
+- 941fd30: Add mattpocock agent skills for engineering without an issue tracker (tdd, grill-with-docs, diagnose, zoom-out).
+- b82ac65: Add Prometheus, Grafana, and node_exporter for local dev compose and Kamal production accessories with a shared host-overview dashboard, 7-day Prometheus TSDB retention, and explicit compose env vars with `--env-file .env --env-file .env.local`.
+- 941fd30: Remove issue-tracker-dependent mattpocock agent skills (setup, triage, to-issues, to-prd).
+- 67dfc0f: Remove legacy Next.js `apps/web` package, manual Vercel legacy workflows, and root turbo `--filter=!web` exclusions. Replace `nitro-nightly` with the stable `nitro` npm package.
+
 ## 0.4.0
 
 ### Minor Changes
